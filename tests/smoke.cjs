@@ -1,0 +1,76 @@
+// Prueba automática del juego (sin internet), como en los ports: menú → elegir habilidad → jugar con piloto automático
+// (subidas de nivel incluidas) → brecha: entrar, vencer al jefe, abrir el cofre y elegir recompensa → volver → jefe final.
+// Falla (y GitHub no publica la APK) si hay errores de JS, archivos que faltan o peticiones a internet.
+// uso: node tests/smoke.cjs [carpeta www] [carpeta de capturas]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const WWW = path.resolve(process.argv[2] || 'app/src/main/assets/www'), SHOTS = process.argv[3] || '';
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', md: 'text/plain' };
+const fail = [];
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(WWW, p);
+  if (!f.startsWith(WWW) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { fail.push('falta ' + p); r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'Content-Type': MIME[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+}).listen(0, '127.0.0.1', main);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function main() {
+  const base = 'http://127.0.0.1:' + srv.address().port + '/';
+  const b = await chromium.launch();
+  const page = await b.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  page.on('pageerror', e => fail.push('JS: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') fail.push('consola: ' + m.text()); });
+  await page.route('**/*', r => (r.request().url().startsWith(base) ? r.continue() : (fail.push('internet: ' + r.request().url()), r.abort())));
+  const shot = async n => SHOTS && (fs.mkdirSync(SHOTS, { recursive: true }), await page.screenshot({ path: path.join(SHOTS, n + '.png') }));
+  const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
+  await page.goto(base); await sleep(1200); await shot('1-menu');
+  await page.click('#btn-jugar'); await sleep(300); await shot('2-elegir');
+  await elegirCarta(); await sleep(200);
+  if (!(await page.evaluate(() => J && J.modo === 'juego'))) fail.push('no empezó la partida');
+  // piloto: camina en círculos y elige la primera carta cuando sube de nivel
+  const piloto = async (seg, foto) => {
+    for (let i = 0; i < seg * 4; i++) {
+      const k = ['w', 'd', 's', 'a'][Math.floor(i / 6) % 4];
+      await page.keyboard.down(k); await sleep(250); await page.keyboard.up(k);
+      await elegirCarta();
+      await page.evaluate(() => { if (J && J.p.vida < 40) J.p.vida = J.p.vidaMax; });   // la prueba no busca morir
+      if (foto && i === seg * 2) await shot(foto);
+    }
+  };
+  await piloto(12, '3-partida');
+  await page.evaluate(() => { J.t = 200; J.hab.bola_fuego = J.hab.bola_fuego || { nivel: 1, t: 0, evo: false }; J.hab.cuchillas = { nivel: 3, t: 0, evo: false }; J.sigBrecha = J.t; });
+  await sleep(400);
+  if (!(await page.evaluate(() => !!J.portal))) fail.push('no apareció la brecha');
+  await shot('4-portal');
+  await page.evaluate(() => { J.p.x = J.portal.x; J.p.y = J.portal.y; });
+  await sleep(2200);
+  const enB = await page.evaluate(() => [J.mundo, !!J.jefe]);
+  if (enB[0] === 'pradera' || !enB[1]) fail.push('no entró a la brecha o no salió el jefe: ' + enB);
+  await piloto(3, '5-brecha');
+  await page.evaluate(() => { J.jefe.vida = 1; });
+  await piloto(2);
+  const cofre = await page.evaluate(() => !!J.cofre || J.modo === 'elegir');
+  if (!cofre) fail.push('el jefe no soltó el cofre');
+  await page.evaluate(() => { if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } });
+  await sleep(500); await shot('6-recompensa');
+  const tit = await page.evaluate(() => document.getElementById('cartas-titulo').textContent);
+  if (!/brecha/i.test(tit)) fail.push('no salió la recompensa (título: ' + tit + ')');
+  await elegirCarta(); await sleep(300);
+  const vuelta = await page.evaluate(() => [J.mundo, J.brechas, J.sin.length + J.rel.size + Object.values(J.hab).filter(h => h.evo).length]);
+  if (vuelta[0] !== 'pradera' || vuelta[1] !== 1 || vuelta[2] !== 1) fail.push('al volver: ' + vuelta);
+  await piloto(3);
+  await page.evaluate(() => { J.t = AJUSTES_PARTIDA.duracion; });
+  await sleep(600);
+  if (!(await page.evaluate(() => J.jefe && J.jefe.final))) fail.push('no salió el jefe final');
+  await shot('7-final');
+  await page.evaluate(() => { J.jefe.vida = 1; J.jefe.x = J.p.x + 20; J.jefe.y = J.p.y; });
+  await piloto(2);
+  await sleep(900);
+  if (!(await page.evaluate(() => document.getElementById('fin').style.display === 'flex'))) fail.push('no terminó la partida al vencer al jefe final');
+  await shot('8-fin');
+  const back = await page.evaluate(() => { document.getElementById('btn-fin').click(); return window.psBack(); });
+  if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
+  await b.close(); srv.close();
+  if (fail.length) { console.log('✗ FALLÓ:\n  - ' + [...new Set(fail)].join('\n  - ')); process.exit(1); }
+  console.log('✓ Todo bien: menú, partida, niveles, brecha, jefe, recompensa, jefe final y fin');
+}

@@ -1,0 +1,47 @@
+# Brechas Survivor
+
+Juego propio tipo survivor (Android y navegador). Sobrevive 15 minutos en la Pradera de Valdren; cada pocos minutos
+se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una **sinergia**, una **evolución** o una
+**reliquia**. A los 15 minutos llega el **Rey de las brechas**.
+
+## Fase 1 (esta versión)
+
+- **Personaje:** el Caminante (sprites LPC). Eliges tu primera habilidad entre 9, una por elemento.
+- **9 elementos** con efecto propio en cada golpe: fuego (quema), hielo (ralentiza), rayo (salta), veneno (se acumula),
+  sombra (roba vida), luz (crítico y más daño a jefes), roca (aturde), viento (empuja), agua (ralentiza y cura).
+- **9 habilidades** (proyectil, cadena, aura, órbita, pilar, lanza, buscadores, ola) con 5 niveles y **8 objetos**;
+  hasta 6 de cada uno. Al subir de nivel eliges 1 de 3.
+- **Enemigos LPC:** zombi, esqueleto, goblin, lobo y orco; un orco jefe cada minuto.
+- **Brechas** cada 2:30 (duran 45 s abiertas, con flecha en el borde): Fragua del volcán (Minotauro),
+  Pantano podrido (Troll), Cripta helada (Liche) y Ruinas de otro tiempo (Caballero sin nombre). Cada jefe tiene
+  patrones: embestida, salto, anillo de disparos e invocación.
+- **Recompensas de brecha** (eliges 1 de 3):
+  - **Evolución:** habilidad al nivel 5 + su objeto (Meteoro, Ventisca, Juicio del trueno, Pantano, Huracán,
+    Terremoto, Lanza solar, Enjambre, Maremoto).
+  - **Sinergia:** dos habilidades se funden. Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s
+    sale el ataque combinado. Las 36 parejas tienen nombre (Magma, Tormenta helada, Eclipse…).
+  - **Reliquia:** Corazón de brecha, Ojo del vacío, Reloj roto, Cáliz de sangre, Corona del errante, Prisma, Espejo,
+    Ancla, Ojo de halcón.
+- **App:** pantalla completa, botón Atrás (pausa / cierra ventanas / pregunta al salir), actualizador que baja solo lo
+  que cambió (Opciones), récords guardados en el teléfono.
+
+## Cómo está hecho
+
+- `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los
+  números; `juego.js` la lógica; `dibujo.js` el dibujo; `ui.js` las pantallas; `motor.js` lienzo, controles y hojas.
+- `tools/lpc_componer.py`: arma las hojas de personajes con el generador LPC (capas y paletas, como la web) y escribe
+  los créditos. `python3 tools/lpc_componer.py <repo del generador> app/src/main/assets/www/assets/pj app/src/main/assets/www/CREDITOS-LPC.md`
+- `tests/smoke.cjs`: prueba la partida completa (brecha, jefe, recompensa, jefe final). GitHub la corre antes de
+  compilar; si falla, no publica.
+- Cada subida a `main` compila la APK y la publica en *Releases*; la app se actualiza sola.
+
+## Pendiente (siguientes fases)
+
+Tiles LPC para el mapa (ahora el suelo se dibuja por código), sonido y música (Kenney CC0), efectos KanaWorks
+(falta confirmar el permiso para este juego), más personajes con pasiva propia, mejoras permanentes, más brechas.
+
+## Créditos
+
+- Sprites: Universal LPC Spritesheet Character Generator y sus autores (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY);
+  lista completa en `app/src/main/assets/www/CREDITOS-LPC.md`. Las hojas derivadas se comparten con la misma licencia.
+- Código del juego: moportor6-art.

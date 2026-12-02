@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Arma las hojas de personajes y enemigos con las piezas del Universal LPC Spritesheet Character Generator
+(github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), igual que el generador web:
+capas por zPos y recolor por paleta. Salida por personaje: una hoja 576x320 (filas 0-3 caminar arriba/izq/abajo/der,
+9 cuadros; fila 4 herido, 6 cuadros) y los créditos de cada pieza en CREDITOS-LPC.md (las licencias lo exigen).
+Uso: python3 tools/lpc_componer.py <repo del generador> <carpeta de salida> <CREDITOS-LPC.md>"""
+import json, os, subprocess, sys
+from PIL import Image
+
+# Personajes: (definición, color o {color_1, color_2}). body = tipo de cuerpo del generador.
+PJ = {
+    'caminante': ('male', [('body/body.json', 'light'), ('head/heads/human/heads_human_male.json', {'color_1': 'light', 'color_2': 'brown'}),
+                           ('head/faces/face_neutral.json', {'color_1': 'light', 'color_2': 'brown'}), ('legs/pants/legs_pants.json', 'navy'),
+                           ('feet/boots/feet_boots_basic.json', 'brown'), ('torso/armour/torso_armour_leather.json', {'color_1': 'leather', 'color_2': 'steel'}),
+                           ('hair/spiky/hair_halfmessy.json', 'chestnut'), ('torso/cape/cape_solid.json', 'red')]),
+    'esqueleto': ('male', [('body/special/body_skeleton.json', 'white'), ('head/heads/undead/heads_skeleton.json', None)]),
+    'zombi': ('male', [('body/body.json', 'zombie'), ('head/heads/undead/heads_zombie.json', 'zombie'), ('legs/pants/legs_pants.json', 'gray')]),
+    'goblin': ('male', [('body/body.json', 'green'), ('head/heads/fantasy/heads_goblin.json', 'green'), ('legs/pants/legs_pants.json', 'brown')]),
+    'orco': ('muscular', [('body/body.json', 'dark_green'), ('head/heads/fantasy/heads_orc_male.json', 'dark_green'), ('legs/pants/legs_pants.json', 'walnut'),
+                          ('feet/boots/feet_boots_basic.json', 'black')]),
+    'lobo': ('male', [('body/body.json', 'fur_grey'), ('head/heads/beast/heads_wolf_male.json', 'fur_grey'), ('legs/pants/legs_pants.json', 'charcoal')]),
+    # jefes de brecha
+    'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
+    'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
+    'caballero': ('male', [('body/body.json', 'black'), ('head/heads/human/heads_human_male.json', {'color_1': 'black', 'color_2': 'red'}),
+                           ('legs/pants/legs_pants.json', 'black'), ('feet/boots/feet_boots_basic.json', 'black'),
+                           ('torso/armour/torso_armour_plate.json', 'iron'), ('headwear/helmets/helmets/hat_helmet_barbuta.json', 'iron'),
+                           ('torso/cape/cape_solid.json', 'black')]),
+    'liche': ('male', [('body/special/body_skeleton.json', 'white'), ('head/heads/undead/heads_skeleton.json', None),
+                       ('torso/cape/cape_solid.json', 'purple'), ('headwear/hats/magic/hat_magic_wizard.json', 'purple')]),
+}
+ANIMS = [('walk', 4, 9), ('hurt', 1, 6)]
+W = 64
+
+
+def hexrgb(h): h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+class Gen:
+    def __init__(self, raiz):
+        self.r = raiz
+        self.pal = {}
+
+    def paleta(self, material, nombre):
+        """'green' → paleta por defecto del material; 'ulpc.green' / 'body.ulpc' → explícita."""
+        meta = json.load(open(f'{self.r}/palette_definitions/{material}/meta_{material}.json'))
+        fuente, clave = (nombre.split('.', 1) if '.' in nombre else (None, nombre))
+        for f in ([fuente] if fuente else []) + [meta.get('default', 'ulpc'), 'ulpc', 'lpcr']:
+            p = f'{self.r}/palette_definitions/{material}/{material}_{f}.json'
+            if os.path.exists(p):
+                d = self.pal.setdefault(p, json.load(open(p)))
+                if clave in d: return d[clave]
+        raise KeyError(f'{material}: sin color {nombre}')
+
+    def base(self, rec):
+        meta = json.load(open(f'{self.r}/palette_definitions/{rec["material"]}/meta_{rec["material"]}.json'))
+        return self.paleta(rec['material'], rec.get('base') or meta['base'])
+
+    def bajar(self, rutas):   # el clon es parcial: trae solo los PNG que hacen falta
+        faltan = [p for p in rutas if not os.path.exists(f'{self.r}/{p}')]
+        if faltan: subprocess.run(['git', '-C', self.r, 'checkout', '-q', 'HEAD', '--'] + faltan, check=True, stderr=subprocess.DEVNULL)
+
+    def capas(self, body, items, lista):
+        out = []
+        for defi, color in items:
+            d = json.load(open(f'{self.r}/sheet_definitions/{defi}'))
+            for k in sorted(k for k in d if k.startswith('layer_')):
+                L = d[k]
+                ruta = (L.get(body) or L.get('male')).replace('${head}', 'male')
+                out.append((L['zPos'], ruta, d, color))
+        rutas = []
+        for _, ruta, d, color in out:
+            for a, _, _ in ANIMS:
+                v, var = f'spritesheets/{ruta}{a}.png', f'spritesheets/{ruta}{a}/{color}.png'
+                if d.get('variants') and isinstance(color, str) and var in lista: rutas.append(var)   # variante de color: su propio PNG
+                elif v in lista: rutas.append(v)
+        self.bajar(rutas)
+        return sorted(out, key=lambda c: c[0])
+
+    def recolor(self, im, d, color):
+        rec = d.get('recolors')
+        if not rec or color is None or d.get('variants'): return im
+        pares = [(rec, color)] if 'material' in rec else [(rec[k], color.get(k) if isinstance(color, dict) else color) for k in sorted(rec) if k.startswith('color_')]
+        mapa = {}
+        for r, c in pares:
+            if c is None: continue
+            for a, b in zip(self.base(r), self.paleta(r['material'], c)): mapa.setdefault(hexrgb(a), hexrgb(b))
+        if not mapa: return im
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                p = px[x, y]
+                if p[3] and p[:3] in mapa: px[x, y] = mapa[p[:3]] + (p[3],)
+        return im
+
+    def hoja(self, body, items, lista):
+        capas = self.capas(body, items, lista)
+        hoja = Image.new('RGBA', (9 * W, 5 * W))
+        y0 = 0
+        for a, filas, n in ANIMS:
+            for _, ruta, d, color in capas:
+                f = f'{self.r}/spritesheets/{ruta}{a}.png'
+                if d.get('variants') and isinstance(color, str) and os.path.exists(f'{self.r}/spritesheets/{ruta}{a}/{color}.png'):
+                    f = f'{self.r}/spritesheets/{ruta}{a}/{color}.png'
+                if not os.path.exists(f): continue
+                im = self.recolor(Image.open(f).convert('RGBA'), d, color).crop((0, 0, n * W, filas * W))
+                hoja.alpha_composite(im, (0, y0))
+            y0 += filas * W
+        return hoja, [json.load(open(f'{self.r}/sheet_definitions/{d}')) for d, _ in items]
+
+
+if __name__ == '__main__':
+    raiz, sal, cred = sys.argv[1:4]
+    os.makedirs(sal, exist_ok=True)
+    lista = set(subprocess.run(['git', '-C', raiz, 'ls-tree', '-r', '--name-only', 'HEAD', 'spritesheets'], capture_output=True, text=True).stdout.split())
+    g, creditos = Gen(raiz), {}
+    for nombre, (body, items) in PJ.items():
+        hoja, defs = g.hoja(body, items, lista)
+        assert hoja.getbbox(), nombre + ' salió vacío'   # autocomprobación
+        hoja.save(f'{sal}/{nombre}.png', optimize=True)
+        for d in defs:
+            for c in d.get('credits', []): creditos[c['file']] = c
+    with open(cred, 'w') as f:
+        f.write('# Créditos de los sprites LPC\n\nPersonajes y enemigos armados con piezas del Universal LPC Spritesheet Character Generator\n'
+                '(https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Licencias por pieza abajo;\n'
+                'las hojas derivadas se comparten bajo CC-BY-SA 4.0 / GPL 3.0, como piden.\n\n')
+        for k in sorted(creditos):
+            c = creditos[k]
+            f.write(f'- **{k}** — {", ".join(c.get("authors", []))}. Licencias: {", ".join(c.get("licenses", []))}. {" ".join(c.get("urls", []))}\n')
+    print(len(PJ), 'hojas,', len(creditos), 'créditos')
