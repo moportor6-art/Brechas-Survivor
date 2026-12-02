@@ -8,11 +8,12 @@ function nuevaPartida(pj = 'caminante', inicial = 'bola_fuego') {
     p: { x: 0, y: 0, vida: 100, vidaMax: 100, vel: 92, dir: 'abajo', paso: 0, inv: 0, fx: 0, fy: 1, revivir: false },
     hab: {}, obj: {}, rel: new Set(), sin: [],
     enem: [], proy: [], balas: [], gemas: [], textos: [], parts: [], marcas: [],
+    mapa: generarMapa(String(Math.floor(Math.random() * 1e9)), 'pradera'),
     portal: null, guardado: null, cofre: null, jefe: null, spawnT: 0, eliteT: 60,
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
   };
   J.hab[inicial] = { nivel: 1, t: 0.5, evo: false };
-  cam.x = cam.y = 0;
+  [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
 }
 
 // ── Estadísticas del jugador (objetos y reliquias) ──
@@ -110,8 +111,8 @@ function aparecer(dt) {
   J.spawnT = Math.max(0.25, 1.0 - m * 0.06);
   const tanda = 1 + Math.floor(m / 3), ola = OLEADAS[Math.min(m, OLEADAS.length - 1)];
   for (let i = 0; i < tanda; i++) {
-    const a = Math.random() * 6.28, r = Math.hypot(VW, VH) / 2 + 30;
-    crearEnemigo(elegirPeso(ola), J.p.x + Math.cos(a) * r, J.p.y + Math.sin(a) * r);
+    const r = Math.hypot(VW, VH) / 2 + 30, [x, y] = puntoLibre(J.p.x, J.p.y, r, r + 60);
+    crearEnemigo(elegirPeso(ola), x, y);
   }
 }
 function moverEnemigos(dt) {
@@ -129,9 +130,10 @@ function moverEnemigos(dt) {
     if (e.lento > 0) e.lento -= dt;
     e.x += dx / l * v * dt; e.y += dy / l * v * dt;
     e.paso += v * dt / 9; e.dir = dirDe(dx, dy);
+    enSuelo(e, e.radio * 0.7);
     if (l < e.radio + 10) tocarJugador(e);
-    // lejos de la pantalla: se reubica delante (no se acumulan atrás)
-    if (l > Math.hypot(VW, VH) * 0.9) { const a = Math.random() * 6.28, r = Math.hypot(VW, VH) / 2 + 20; e.x = p.x + Math.cos(a) * r; e.y = p.y + Math.sin(a) * r; }
+    // lejos de la pantalla: se reubica cerca (no se acumulan atrás)
+    if (l > Math.hypot(VW, VH) * 0.9) { const r = Math.hypot(VW, VH) / 2 + 20; [e.x, e.y] = puntoLibre(p.x, p.y, r, r + 60); }
   }
   // que no se encimen del todo (empuje suave entre vecinos)
   for (const e of J.enem) {
@@ -191,7 +193,7 @@ function iaJefe(e, dt) {
     if (ia.t <= 0) Object.assign(ia, { fase: 'andar', t: 2.2 });
   }
   if (l < e.radio + 12) tocarJugador(e);
-  if (J.mundo !== 'pradera') limitarArena(e);
+  enSuelo(e, e.radio * 0.7);
 }
 function disparosAnillo(e, n) {
   const col = ELEMENTOS[e.def.elem].color;
@@ -356,8 +358,8 @@ function aplicarOpcion(o) {
 function brechas(dt) {
   if (J.mundo !== 'pradera') return;
   if (!J.portal && J.t >= J.sigBrecha && !J.final) {
-    const a = Math.random() * 6.28;
-    J.portal = { x: J.p.x + Math.cos(a) * 200, y: J.p.y + Math.sin(a) * 140, v: AJUSTES_PARTIDA.brechaAbierta, mundo: ORDEN_BRECHAS[J.brechaIdx % ORDEN_BRECHAS.length] };
+    const [x, y] = puntoLibre(J.p.x, J.p.y, 150, 230);
+    J.portal = { x, y, v: AJUSTES_PARTIDA.brechaAbierta, mundo: ORDEN_BRECHAS[J.brechaIdx % ORDEN_BRECHAS.length] };
     aviso('¡Se abrió una brecha! Entra antes de que se cierre');
   }
   if (J.portal) {
@@ -366,25 +368,23 @@ function brechas(dt) {
     if (J.portal.v <= 0) { J.portal = null; J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha; aviso('La brecha se cerró…'); }
   }
 }
-const ARENA_R = 300;
 function entrarBrecha() {
   const m = J.portal.mundo;
-  J.guardado = { enem: J.enem, gemas: J.gemas, x: J.p.x, y: J.p.y };
+  J.guardado = { enem: J.enem, gemas: J.gemas, x: J.p.x, y: J.p.y, mapa: J.mapa };
   J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.portal = null;
-  J.mundo = m; J.p.x = 0; J.p.y = 140; cam.x = 0; cam.y = 140;
+  J.mundo = m; J.mapa = generarMapa(J.mapa.semilla + '|' + m + J.brechaIdx, m);
+  [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
   J.brechaT = 1.2; J.esbirrosT = 6;
   aviso(MUNDOS[m].nombre);
 }
 function enBrecha(dt) {
-  if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) crearJefe(MUNDOS[J.mundo].jefe, 0, -110);
+  if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) crearJefe(MUNDOS[J.mundo].jefe, J.mapa.jefe[0], J.mapa.jefe[1]);
   if (J.jefe && (J.esbirrosT -= dt) <= 0) {   // unos pocos esbirros para ir sumando experiencia
     J.esbirrosT = 5;
-    for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28; crearEnemigo(elegir(['esqueleto', 'goblin', 'zombi']), Math.cos(a) * (ARENA_R - 20), Math.sin(a) * (ARENA_R - 20)); }
+    for (let i = 0; i < 3; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(['esqueleto', 'goblin', 'zombi']), x, y); }
   }
-  limitarArena(J.p);
   if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; mostrarRecompensa(opcionesRecompensa()); }
 }
-function limitarArena(o) { const l = Math.hypot(o.x, o.y); if (l > ARENA_R - 10) { o.x *= (ARENA_R - 10) / l; o.y *= (ARENA_R - 10) / l; } }
 function opcionesRecompensa() {
   const evo = Object.keys(J.hab).filter(id => J.hab[id].nivel >= MAX_NIVEL && !J.hab[id].evo && nObj(EVOLUCIONES[id].obj) > 0).map(id => ({ tipo: 'evo', id }));
   const libres = Object.keys(J.hab).filter(id => !sinergiaDe(id) && J.hab[id].nivel >= 2), sin = [];
@@ -399,7 +399,7 @@ function opcionesRecompensa() {
 }
 function salirBrecha() {
   const g = J.guardado;
-  J.enem = g.enem; J.gemas = g.gemas; J.proy = []; J.balas = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
+  J.enem = g.enem; J.gemas = g.gemas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
   J.mundo = 'pradera'; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
   J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha;
   aviso('Vuelves a la Pradera de Valdren');
@@ -412,6 +412,7 @@ function paso(dt) {
   J.tb += dt;
   const p = J.p, [dx, dy] = direccion();
   if (dx || dy) { p.x += dx * st.vel() * dt; p.y += dy * st.vel() * dt; p.paso += st.vel() * dt / 9; p.dir = dirDe(dx, dy); p.fx = dx; p.fy = dy; }
+  enSuelo(p, 10);
   if (p.inv > 0) p.inv -= dt;
   const reg = nObj('corazon') * OBJETOS.corazon.val / 40;
   if (reg) curar(reg * dt);
@@ -420,8 +421,8 @@ function paso(dt) {
   if (J.mundo === 'pradera') {
     J.t += dt; J.eliteT -= dt;
     aparecer(dt);
-    if (J.eliteT <= 0) { J.eliteT = 60; const a = Math.random() * 6.28; crearEnemigo('orco', p.x + Math.cos(a) * 300, p.y + Math.sin(a) * 220, { vidaX: 8, xpX: 12, escala: 1.4 }); aviso('¡Un orco jefe se acerca!'); }
-    if (!J.final && J.t >= AJUSTES_PARTIDA.duracion) { J.final = true; J.portal = null; crearJefe(AJUSTES_PARTIDA.jefeFinal, p.x, p.y - 220, true); aviso('¡El Rey de las brechas!'); }
+    if (J.eliteT <= 0) { J.eliteT = 60; const [ex, ey] = puntoLibre(p.x, p.y, 280, 340); crearEnemigo('orco', ex, ey, { vidaX: 8, xpX: 12, escala: 1.4 }); aviso('¡Un orco jefe se acerca!'); }
+    if (!J.final && J.t >= AJUSTES_PARTIDA.duracion) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy, true); aviso('¡El Rey de las brechas!'); }
     brechas(dt);
   } else enBrecha(dt);
   llenarRejilla(J.enem);

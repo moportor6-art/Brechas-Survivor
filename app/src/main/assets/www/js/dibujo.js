@@ -1,6 +1,6 @@
 'use strict';
 // ─── Dibujo: suelo de cada mundo, adornos, portal, personajes, ataques, efectos y HUD ───
-// shortcut: suelo y adornos dibujados por código; cuando estén los tiles LPC (OpenGameArt) se cambian aquí.
+// shortcut: suelo dibujado por código; cuando estén los tiles LPC (OpenGameArt) se cambian aquí.
 const SUELOS = {};
 function sueloDe(m) {
   if (SUELOS[m]) return SUELOS[m];
@@ -14,46 +14,15 @@ function sueloDe(m) {
   g.globalAlpha = 1;
   return SUELOS[m] = ctx.createPattern(c, 'repeat');
 }
-const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; };
-function adornos(m) {
-  const P = 96, x0 = Math.floor((cam.x - VW / 2) / P) - 1, x1 = Math.floor((cam.x + VW / 2) / P) + 1, y0 = Math.floor((cam.y - VH / 2) / P) - 1, y1 = Math.floor((cam.y + VH / 2) / P) + 1;
-  const tipo = MUNDOS[m].props;
-  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
-    const h = hash(i, j); if (h > 0.22) continue;
-    const x = i * P + hash(j, i) * P, y = j * P + hash(i + 7, j) * P;
-    if (m !== 'pradera' && Math.hypot(x, y) > ARENA_R - 30) continue;
-    if (tipo === 'bosque') { if (h < 0.12) arbol(x, y); else piedra(x, y, '#7b7b7b'); }
-    else if (tipo === 'rocas') { piedra(x, y, '#5a3a32'); if (h < 0.08) brasa(x, y); }
-    else if (tipo === 'charcos') charco(x, y);
-    else if (tipo === 'lapidas') lapida(x, y);
-    else if (tipo === 'columnas') columna(x, y);
-  }
-}
-function arbol(x, y) {
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 12, y - 2, 24, 5);
-  ctx.fillStyle = '#5b3b22'; ctx.fillRect(x - 3, y - 16, 6, 16);
-  ctx.fillStyle = '#2f5a2a'; ctx.beginPath(); ctx.arc(x, y - 28, 15, 0, 6.28); ctx.fill();
-  ctx.fillStyle = '#3d7334'; ctx.beginPath(); ctx.arc(x - 4, y - 32, 9, 0, 6.28); ctx.fill();
-}
-function piedra(x, y, c) { ctx.fillStyle = c; ctx.fillRect(x - 6, y - 5, 12, 6); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(x - 5, y - 5, 6, 2); }
 function brasa(x, y) { ctx.fillStyle = `rgba(255,${100 + Math.sin(J.tb * 4 + x) * 40 | 0},40,.8)`; ctx.fillRect(x + 8, y - 2, 3, 3); }
-function charco(x, y) { ctx.fillStyle = 'rgba(70,110,50,.6)'; ctx.beginPath(); ctx.ellipse(x, y, 18, 7, 0, 0, 6.28); ctx.fill(); }
 function lapida(x, y) { ctx.fillStyle = '#5d6676'; ctx.fillRect(x - 5, y - 14, 10, 14); ctx.fillRect(x - 6, y - 2, 12, 3); ctx.fillStyle = '#3c4350'; ctx.fillRect(x - 1, y - 11, 2, 6); ctx.fillRect(x - 3, y - 9, 6, 2); }
-function columna(x, y) { ctx.fillStyle = '#3e3760'; ctx.fillRect(x - 6, y - 30, 12, 30); ctx.fillStyle = '#c79bff'; ctx.globalAlpha = 0.4 + Math.sin(J.tb * 2 + x) * 0.2; ctx.fillRect(x - 2, y - 26, 4, 22); ctx.globalAlpha = 1; }
 
 function dibujar() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#0b0a14'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
   if (!J) return;
   aMundo();
-  const m = J.mundo;
-  ctx.fillStyle = sueloDe(m);
-  if (m === 'pradera') ctx.fillRect(cam.x - VW / 2 - 64, cam.y - VH / 2 - 64, VW + 128, VH + 128);
-  else {   // arena redonda flotando en el vacío
-    ctx.beginPath(); ctx.arc(0, 0, ARENA_R, 0, 6.28); ctx.fill();
-    ctx.strokeStyle = MUNDOS[m].detalle; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + Math.sin(J.tb * 3) * 0.3; ctx.stroke(); ctx.globalAlpha = 1;
-  }
-  adornos(m);
+  dibujarMapa();   // suelo, orilla, decoración y obstáculos generados (mundo.js)
   for (const k of J.marcas) if (k.tipo === 'zona') { ctx.fillStyle = k.color; ctx.globalAlpha = 0.25 + 0.25 * (1 - k.v / k.max); ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r, k.r * 0.7, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
   for (const g of J.gemas) { ctx.fillStyle = g.v >= 10 ? '#ff5c8a' : g.v >= 3 ? '#6cff8f' : '#6fd0ff'; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 3, 4, 6); }
   if (J.portal) portal(J.portal.x, J.portal.y, MUNDOS[J.portal.mundo].detalle);

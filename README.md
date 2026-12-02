@@ -11,6 +11,10 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   sombra (roba vida), luz (crítico y más daño a jefes), roca (aturde), viento (empuja), agua (ralentiza y cura).
 - **9 habilidades** (proyectil, cadena, aura, órbita, pilar, lanza, buscadores, ola) con 5 niveles y **8 objetos**;
   hasta 6 de cada uno. Al subir de nivel eliges 1 de 3.
+- **Mundo generado con WorldGen** (`js/worldgen.js` + `js/mundo.js`): cada partida es una Pradera nueva (isla con
+  árboles, rocas, ruinas y casas) y cada brecha genera su arena con obstáculos de su mundo (rocas y obsidiana, árboles
+  secos y troncos, lápidas y sarcófagos, columnas y muros). Se valida que el 97% del suelo se pueda recorrer.
+  Los obstáculos frenan al jugador y a los enemigos; los disparos los atraviesan.
 - **Enemigos LPC:** zombi, esqueleto, goblin, lobo y orco; un orco jefe cada minuto.
 - **Brechas** cada 2:30 (duran 45 s abiertas, con flecha en el borde): Fragua del volcán (Minotauro),
   Pantano podrido (Troll), Cripta helada (Liche) y Ruinas de otro tiempo (Caballero sin nombre). Cada jefe tiene
@@ -37,7 +41,7 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 
 ## Pendiente (siguientes fases)
 
-Tiles LPC para el mapa (ahora el suelo se dibuja por código), sonido y música (Kenney CC0), efectos KanaWorks
+Tiles LPC para el suelo y los obstáculos (la forma del mapa ya la genera WorldGen; falta el arte), sonido y música (Kenney CC0), efectos KanaWorks
 (falta confirmar el permiso para este juego), más personajes con pasiva propia, mejoras permanentes, más brechas.
 
 ## Créditos
