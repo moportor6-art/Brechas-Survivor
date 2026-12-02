@@ -16,7 +16,9 @@ const srv = http.createServer((q, r) => {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function main() {
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
-  const b = await chromium.launch();
+  // en GitHub se usa el Chrome que ya trae el runner (sin bajar navegadores de Playwright)
+  const exe = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find(p => fs.existsSync(p));
+  const b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
   const page = await b.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   page.on('pageerror', e => fail.push('JS: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') fail.push('consola: ' + m.text()); });
