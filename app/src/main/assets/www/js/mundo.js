@@ -9,7 +9,7 @@ const BIOMAS_BR = {
   pradera: { rx: 1500, ry: 1100, rugosidad: 0.38, detalle: 1.6, separacion: 135, fuera: '#2a5d86', orilla: '#d9c48c',
     obstaculos: [{ tipo: 'arbol', peso: 6, color: '#2f5a2a', r: [15, 21], largo: [0, 0] }, { tipo: 'roca', peso: 2, color: '#7b7b74', r: [16, 28], largo: [0, 26] },
       { tipo: 'ruina', peso: 1, color: '#9a9180', r: [9, 12], largo: [90, 190] }, { tipo: 'casa', peso: 1, color: '#7a4b30', r: [26, 34], largo: [30, 70] }],
-    decoracion: [{ tipo: 'flores', color: '#f2d14b', separacion: 120 }, { tipo: 'arbusto', color: '#3d7334', separacion: 95 }, { tipo: 'hongo', color: '#d9543c', separacion: 320 }] },
+    decoracion: [{ tipo: 'flores', color: '#f2d14b', separacion: 120 }, { tipo: 'arbusto', color: '#3d7334', separacion: 180 }, { tipo: 'hongo', color: '#d9543c', separacion: 320 }] },
   volcan: { rx: 400, ry: 300, rugosidad: 0.45, detalle: 2, separacion: 85, fuera: '#120606', orilla: '#ff6a2a',
     obstaculos: [{ tipo: 'roca', peso: 4, color: '#4a2c26', r: [18, 28], largo: [0, 24] }, { tipo: 'obsidiana', peso: 2, color: '#1d1420', r: [9, 12], largo: [50, 110] }],
     decoracion: [{ tipo: 'brasa', color: '#ff7a2e', separacion: 60 }, { tipo: 'grieta', color: '#ff4a1a', separacion: 110 }] },
@@ -96,57 +96,67 @@ function puntoLibre(x, y, rMin, rMax, intentos = 14) {
   return [o.x, o.y];
 }
 
-// ── Dibujo del mapa ──
+// ── Dibujo del mapa (arte LPC de assets/mundo, tools/recursos_mundo.py) ──
+const MIMG = {};
+const mimg = n => MIMG[n] || (MIMG[n] = Object.assign(new Image(), { src: 'assets/mundo/' + n + '.png' }));
+const SPR_OBST = {
+  arbol: ['pino', 'roble', 'arbol_redondo', 'arbol_chico', 'arbol_redondo'], roca: ['roca_gris1', 'roca_gris2', 'roca_alta', 'pena'],
+  ruina: ['columna_rota', 'roca_gris2', 'columna'], casa: ['muro_roto'], obsidiana: ['menhir'], seco: ['arbol_seco', 'arbol_otono', 'arbol_seco'],
+  tronco: ['tocon'], lapida: ['lapida', 'cruz', 'lapida_redonda', 'cruz_madera', 'lapida_triple'], sarcofago: ['tumba'],
+  pilar: ['columna', 'columna_hiedra'], columna: ['columna_hiedra', 'columna', 'columna_rota'], muro: ['columna', 'columna_hiedra'],
+};
+const SPR_DECO = { flores: ['flor_blanca', 'flores_amarillas', 'flor_roja', 'flores_azules', 'flores_campo'], arbusto: ['arbusto'], hongo: ['hongos'], junco: ['juncos'] };
+const SUELO_IMG = { pradera: ['suelo_pradera', 'suelo_agua', 'suelo_arena'], volcan: ['suelo_volcan', 'suelo_lava', null], pantano: ['suelo_pantano', 'suelo_cienaga', null],
+  cripta: ['suelo_cripta', null, null], ruinas: ['suelo_ruinas', null, null] };
+const PATRONES = {};
+function patron(n) {
+  if (!n) return null;
+  if (PATRONES[n]) return PATRONES[n];
+  const im = mimg(n);
+  return im.complete && im.naturalWidth ? (PATRONES[n] = ctx.createPattern(im, 'repeat')) : null;
+}
+Object.values(SPR_OBST).concat(Object.values(SPR_DECO), Object.values(SUELO_IMG), [['fuego0', 'fuego1', 'fuego2', 'fuego3']]).flat().filter(Boolean).forEach(mimg);
+// Partes dibujables de un obstáculo: un sprite (o varios a lo largo de la cápsula), cada uno con su y para ordenar
+function piezas(o) {
+  if (o.piezas) return o.piezas;
+  const lista = SPR_OBST[o.tipo] || ['roca_gris1'], v = Math.abs(Math.floor(o.ax * 7 + o.ay * 13));
+  const largo = Math.hypot(o.bx - o.ax, o.by - o.ay), n = largo > 20 && o.tipo !== 'casa' && o.tipo !== 'sarcofago' ? Math.max(2, Math.round(largo / 26) + 1) : 1;
+  o.piezas = [];
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    o.piezas.push({ obst: o, spr: lista[(v + i) % lista.length], x: o.ax + (o.bx - o.ax) * t, y: o.ay + (o.by - o.ay) * t + o.r * 0.35 });
+  }
+  return o.piezas;
+}
+function dibujarPieza(pz) {
+  const im = mimg(pz.spr);
+  if (!im.complete || !im.naturalWidth) return;
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(pz.x, pz.y - 2, im.width * 0.32, 5, 0, 0, 6.28); ctx.fill();
+  ctx.drawImage(im, Math.round(pz.x - im.width / 2), Math.round(pz.y - im.height));
+}
 function dibujarMapa() {
-  const m = J.mapa, B = m.B;
-  ctx.fillStyle = B.fuera; ctx.fillRect(cam.x - VW / 2 - 8, cam.y - VH / 2 - 8, VW + 16, VH + 16);
+  const m = J.mapa, B = m.B, [pS, pF, pO] = (SUELO_IMG[m.id] || []).map(patron);
+  ctx.fillStyle = pF || B.fuera; ctx.fillRect(cam.x - VW / 2 - 8, cam.y - VH / 2 - 8, VW + 16, VH + 16);
   ctx.beginPath();
   m.walk.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();
-  ctx.strokeStyle = B.orilla; ctx.lineWidth = m.id === 'pradera' ? 26 : 8;
+  ctx.strokeStyle = pO || B.orilla; ctx.lineWidth = m.id === 'pradera' ? 30 : 8;
   if (m.id !== 'pradera') ctx.globalAlpha = 0.55 + Math.sin(J.tb * 3) * 0.3;
   ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.fillStyle = sueloDe(m.id); ctx.fill();
+  ctx.fillStyle = pS || sueloDe(m.id); ctx.fill();
   for (const d of m.deco) if (enPantalla(d.x, d.y, 20)) deco(d);
-  for (const o of m.obst) if (enPantalla((o.ax + o.bx) / 2, (o.ay + o.by) / 2, Math.hypot(o.bx - o.ax, o.by - o.ay) / 2 + o.r + 40)) obstaculo(o);
 }
 function deco(d) {
-  const { x, y, color: c } = d;
+  const { x, y, color: c } = d, spr = SPR_DECO[d.tipo];
+  if (spr) { const im = mimg(spr[Math.floor(d.h * spr.length)]); if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height)); return; }
   ctx.fillStyle = c;
   switch (d.tipo) {
-    case 'flores': ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 4, y + 2, 2, 2); ctx.fillStyle = '#e86a9a'; ctx.fillRect(x + 2, y + 4, 2, 2); break;
-    case 'arbusto': ctx.beginPath(); ctx.ellipse(x, y, 9, 6, 0, 0, 6.28); ctx.fill(); ctx.fillStyle = '#4d8f40'; ctx.fillRect(x - 4, y - 4, 4, 3); break;
-    case 'hongo': ctx.fillRect(x - 3, y - 4, 6, 3); ctx.fillStyle = '#eee'; ctx.fillRect(x - 1, y - 1, 2, 3); break;
-    case 'brasa': brasa(x - 8, y); break;
+    case 'brasa': { const im = mimg('fuego' + (Math.floor(J.tb * 8 + d.h * 4) % 4)); if (im.complete) ctx.drawImage(im, x - 8, y - 32, 16, 32); break; }
     case 'grieta': ctx.globalAlpha = 0.5 + Math.sin(J.tb * 2 + x) * 0.3; ctx.fillRect(x - 8, y, 16, 1); ctx.fillRect(x - 2, y - 2, 1, 5); ctx.globalAlpha = 1; break;
     case 'charco': ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(x, y, 16, 6, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; break;
-    case 'junco': ctx.fillRect(x, y - 8, 1, 8); ctx.fillRect(x + 3, y - 6, 1, 6); break;
     case 'huesos': ctx.fillRect(x - 4, y, 8, 2); ctx.fillRect(x - 5, y - 1, 2, 4); break;
     case 'vela': ctx.fillStyle = '#ddd'; ctx.fillRect(x, y - 5, 2, 5); ctx.fillStyle = c; ctx.globalAlpha = 0.7 + Math.sin(J.tb * 9 + x) * 0.3; ctx.fillRect(x, y - 8, 2, 3); ctx.globalAlpha = 1; break;
     case 'runa': ctx.globalAlpha = 0.35 + Math.sin(J.tb * 2 + y) * 0.25; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(x - 5, y - 3, 10, 6); ctx.globalAlpha = 1; break;
     case 'cristal': ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 4, y); ctx.lineTo(x - 4, y); ctx.fill(); break;
   }
-}
-function obstaculo(o) {
-  const mx = (o.ax + o.bx) / 2, my = (o.ay + o.by) / 2;
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(mx, my + o.r * 0.5, o.r + Math.abs(o.bx - o.ax) / 2, o.r * 0.45 + Math.abs(o.by - o.ay) / 4, 0, 0, 6.28); ctx.fill();
-  switch (o.tipo) {
-    case 'arbol': ctx.fillStyle = '#5b3b22'; ctx.fillRect(mx - 3, my - 6, 6, 12); ctx.fillStyle = o.color; ctx.beginPath(); ctx.arc(mx, my - 16, o.r, 0, 6.28); ctx.fill();
-      ctx.fillStyle = '#3d7334'; ctx.beginPath(); ctx.arc(mx - o.r * 0.3, my - 20, o.r * 0.55, 0, 6.28); ctx.fill(); return;
-    case 'seco': ctx.strokeStyle = o.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my - 26); ctx.moveTo(mx, my - 14); ctx.lineTo(mx - 10, my - 24); ctx.moveTo(mx, my - 18); ctx.lineTo(mx + 9, my - 30); ctx.stroke(); return;
-    case 'lapida': lapida(mx, my + 4); return;
-    case 'pilar': case 'columna': ctx.fillStyle = o.color; ctx.fillRect(mx - o.r * 0.7, my - 34, o.r * 1.4, 38); ctx.fillStyle = '#ffffff22'; ctx.fillRect(mx - o.r * 0.7, my - 34, 3, 38);
-      if (o.tipo === 'columna') { ctx.fillStyle = '#c79bff'; ctx.globalAlpha = 0.4 + Math.sin(J.tb * 2 + mx) * 0.2; ctx.fillRect(mx - 2, my - 30, 4, 28); ctx.globalAlpha = 1; } return;
-    case 'casa': {
-      const w = Math.hypot(o.bx - o.ax, o.by - o.ay) + o.r * 1.4, h = o.r * 1.5;
-      ctx.fillStyle = '#c9b48a'; ctx.fillRect(mx - w / 2, my - h * 0.6, w, h); ctx.fillStyle = o.color; ctx.beginPath(); ctx.moveTo(mx - w / 2 - 4, my - h * 0.6); ctx.lineTo(mx, my - h * 1.4); ctx.lineTo(mx + w / 2 + 4, my - h * 0.6); ctx.fill();
-      ctx.fillStyle = '#5b3b22'; ctx.fillRect(mx - 5, my + h * 0.4 - 14, 10, 14); return;
-    }
-  }
-  // cápsula: rocas, ruinas, muros, troncos, sarcófagos, obsidiana
-  ctx.lineCap = 'round'; ctx.strokeStyle = o.color; ctx.lineWidth = o.r * 2;
-  ctx.beginPath(); ctx.moveTo(o.ax, o.ay); ctx.lineTo(o.bx + 0.01, o.by); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = Math.max(2, o.r * 0.5);
-  ctx.beginPath(); ctx.moveTo(o.ax, o.ay - o.r * 0.45); ctx.lineTo(o.bx + 0.01, o.by - o.r * 0.45); ctx.stroke();
-  ctx.lineCap = 'butt';
 }

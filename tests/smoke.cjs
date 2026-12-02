@@ -49,15 +49,20 @@ async function main() {
   const enB = await page.evaluate(() => [J.mundo, !!J.jefe]);
   if (enB[0] === 'pradera' || !enB[1]) fail.push('no entró a la brecha o no salió el jefe: ' + enB);
   await piloto(3, '5-brecha');
-  await page.evaluate(() => { J.jefe.vida = 1; });
-  await piloto(2);
-  const cofre = await page.evaluate(() => !!J.cofre || J.modo === 'elegir');
-  if (!cofre) fail.push('el jefe no soltó el cofre');
-  await page.evaluate(() => { if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } });
-  await sleep(500); await shot('6-recompensa');
-  const tit = await page.evaluate(() => document.getElementById('cartas-titulo').textContent);
-  if (!/brecha/i.test(tit)) fail.push('no salió la recompensa (título: ' + tit + ')');
-  await elegirCarta(); await sleep(300);
+  await page.evaluate(() => { J.jefe.vida = 1; J.jefe.x = J.p.x + 30; J.jefe.y = J.p.y; });
+  const listo = () => page.evaluate(() => !!J.cofre || J.brechas > 0 || (J.modo === 'elegir' && /brecha/i.test(document.getElementById('cartas-titulo').textContent)));
+  for (let i = 0; i < 40 && !(await listo()); i++) {   // sin piloto: que no recoja el cofre solo
+    await page.evaluate(() => { const t = document.getElementById('cartas-titulo').textContent; if (J.modo === 'elegir' && !/brecha/i.test(t)) document.querySelector('.carta').click(); J.jefe && (J.jefe.vida = 1); });
+    await sleep(100);
+  }
+  if (!(await listo())) fail.push('el jefe no soltó el cofre');
+  if (await page.evaluate(() => J.brechas === 0)) {
+    await page.evaluate(() => { if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } });
+    await sleep(500); await shot('6-recompensa');
+    const tit = await page.evaluate(() => document.getElementById('cartas-titulo').textContent);
+    if (!/brecha/i.test(tit)) fail.push('no salió la recompensa (título: ' + tit + ')');
+    await elegirCarta(); await sleep(300);
+  }
   const vuelta = await page.evaluate(() => [J.mundo, J.brechas, J.sin.length + J.rel.size + Object.values(J.hab).filter(h => h.evo).length]);
   if (vuelta[0] !== 'pradera' || vuelta[1] !== 1 || vuelta[2] !== 1) fail.push('al volver: ' + vuelta);
   await piloto(3);

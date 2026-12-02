@@ -7,7 +7,7 @@ function nuevaPartida(pj = 'caminante', inicial = 'bola_fuego') {
     t: 0, modo: 'juego', mundo: 'pradera', nivel: 1, xp: 0, xpSig: 5, kills: 0, brechas: 0, pj,
     p: { x: 0, y: 0, vida: 100, vidaMax: 100, vel: 92, dir: 'abajo', paso: 0, inv: 0, fx: 0, fy: 1, revivir: false },
     hab: {}, obj: {}, rel: new Set(), sin: [],
-    enem: [], proy: [], balas: [], gemas: [], textos: [], parts: [], marcas: [],
+    enem: [], proy: [], balas: [], gemas: [], vfx: [], textos: [], parts: [], marcas: [],
     mapa: generarMapa(String(Math.floor(Math.random() * 1e9)), 'pradera'),
     portal: null, guardado: null, cofre: null, jefe: null, spawnT: 0, eliteT: 60,
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
@@ -51,6 +51,7 @@ function golpear(e, dano, elem, id, opt = {}) {
     if (s) efecto(e, HABILIDADES[s.a === id ? s.b : s.a].elem, dano);   // la sinergia suma el elemento de la otra
     if (J.rel.has('prisma')) efecto(e, elegir(Object.keys(ELEMENTOS)), dano);
   }
+  vfxGolpe(elem, e.x, e.y - 20 * (e.escala || 1));
   if (e.vida <= 0) matar(e);
 }
 function efecto(e, elem, dano) {
@@ -86,6 +87,7 @@ function matar(e) {
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
   if (e.jefe) {
     cam.temblor = 0.5; anillo(e.x, e.y, 120, '#ffd84a', 0.8);
+    vfx('fire_impact_03', e.x, e.y - 24, 1.7); vfx('light_column_01', e.x, e.y + 6, 1.4); vfx(E2K[e.def.elem] + '_impact_01', e.x, e.y - 24, 1.5);
     if (e.final) return finPartida(true);
     if (J.mundo !== 'pradera') J.cofre = { x: e.x, y: e.y };
     J.jefe = null;
@@ -151,7 +153,7 @@ function tocarJugador(e) {
   texto(p.x, p.y - 44, '-' + Math.round(d), '#ff5a5a');
   if (J.rel.has('espejo') && e.vida !== undefined && !e.muerto) golpear(e, d * 0.5, 'luz', null, { sinEfecto: true });
   if (p.vida <= 0) {
-    if (J.rel.has('corazon_brecha') && !p.revivir) { p.revivir = true; p.vida = p.vidaMax / 2; p.inv = 2; anillo(p.x, p.y, 90, '#ff6b8a', 0.8); texto(p.x, p.y - 60, '¡Revives!', '#ff6b8a', true); }
+    if (J.rel.has('corazon_brecha') && !p.revivir) { vfx('light_shield_01', 0, 0, 0.8, { sigue: p, dy: -20, pasadas: 4 }); p.revivir = true; p.vida = p.vidaMax / 2; p.inv = 2; anillo(p.x, p.y, 90, '#ff6b8a', 0.8); texto(p.x, p.y - 60, '¡Revives!', '#ff6b8a', true); }
     else finPartida(false);
   }
 }
@@ -164,6 +166,7 @@ function crearJefe(id, x, y, final = false) {
   e.vidaMax = e.vida;
   J.enem.push(e); J.jefe = e;
   cam.temblor = 0.4; anillo(x, y, 90, ELEMENTOS[d.elem].color, 0.9);
+  vfx('thunder_strike_02', x, y + 6, 1.4);
   return e;
 }
 function iaJefe(e, dt) {
@@ -174,16 +177,17 @@ function iaJefe(e, dt) {
     e.x += dx / l * v * dt; e.y += dy / l * v * dt; e.paso += v * dt / 9; e.dir = dirDe(dx, dy);
     if (ia.t <= 0) {
       ia.patron = elegir(e.def.patrones);
+      if (ia.patron === 'cargar' || ia.patron === 'saltar') vfx({ roca: 'rock_charge_01', veneno: 'poison_charge_01' }[e.def.elem] || 'dark_charge_01', 0, 0, 0.9 * e.escala, { sigue: e, dy: -30 * e.escala });
       if (ia.patron === 'cargar') Object.assign(ia, { fase: 'aviso', t: 0.7, vx: dx / l, vy: dy / l });
       else if (ia.patron === 'saltar') { Object.assign(ia, { fase: 'aviso', t: 0.9, tx: p.x, ty: p.y }); J.marcas.push({ tipo: 'zona', x: p.x, y: p.y, r: 62, color: '#ff4a3a', v: 0.9, max: 0.9 }); }
       else if (ia.patron === 'anillo') { disparosAnillo(e, 14); Object.assign(ia, { fase: 'andar', t: 2.6 }); }
-      else if (ia.patron === 'invocar') { for (let i = 0; i < 4; i++) crearEnemigo(e.def.esbirro || 'esqueleto', e.x + azar(-60, 60), e.y + azar(-60, 60)); anillo(e.x, e.y, 70, '#9a5cff', 0.6); Object.assign(ia, { fase: 'andar', t: 3 }); }
+      else if (ia.patron === 'invocar') { vfx('dark_impact_03', e.x, e.y - 20, 1.1); for (let i = 0; i < 4; i++) crearEnemigo(e.def.esbirro || 'esqueleto', e.x + azar(-60, 60), e.y + azar(-60, 60)); anillo(e.x, e.y, 70, '#9a5cff', 0.6); Object.assign(ia, { fase: 'andar', t: 3 }); }
     }
   } else if (ia.fase === 'aviso') {
     e.flash = 0.05;
     if (ia.t <= 0) {
       if (ia.patron === 'cargar') Object.assign(ia, { fase: 'cargar', t: 0.75 });
-      else { e.x = ia.tx; e.y = ia.ty; cam.temblor = 0.3; anillo(e.x, e.y, 62, '#ff4a3a', 0.4); particulas(e.x, e.y, '#c9a36b', 20, 140);
+      else { e.x = ia.tx; e.y = ia.ty; cam.temblor = 0.3; vfx('rock_impact_01', e.x, e.y - 10, 1.5); anillo(e.x, e.y, 62, '#ff4a3a', 0.4); particulas(e.x, e.y, '#c9a36b', 20, 140);
         if (Math.hypot(p.x - e.x, p.y - e.y) < 62) tocarJugador(e);
         Object.assign(ia, { fase: 'andar', t: 2.4 }); }
     }
@@ -197,7 +201,7 @@ function iaJefe(e, dt) {
 }
 function disparosAnillo(e, n) {
   const col = ELEMENTOS[e.def.elem].color;
-  for (let i = 0; i < n; i++) { const a = i / n * 6.28 + J.tb; J.balas.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, v: 4, dano: e.dano * 0.6, color: col }); }
+  for (let i = 0; i < n; i++) { const a = i / n * 6.28 + J.tb; J.balas.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, v: 4, dano: e.dano * 0.6, color: col, elem: e.def.elem }); }
 }
 
 // ── Habilidades ──
@@ -229,20 +233,21 @@ function usarHabilidades(dt) {
     } else if (d.tipo === 'cadena') {
       let e = enemigoCercano(p.x, p.y, 300); const hechos = new Set(); let prev = { x: p.x, y: p.y - 30 };
       for (let i = 0; i < n && e; i++) {
-        hechos.add(e); rayoVisual(prev, e, ELEMENTOS.rayo.color); golpear(e, dano, d.elem, id); prev = e;
+        hechos.add(e); rayoVisual(prev, e, ELEMENTOS.rayo.color); vfx('thunder_strike_01', e.x, e.y + 2, 0.55 * Math.sqrt(area)); golpear(e, dano, d.elem, id); prev = e;
         let sig = null; cerca(e.x, e.y, 110 * area, o => { if (!hechos.has(o) && !sig) sig = o; }); e = sig;
       }
     } else if (d.tipo === 'pilar') {
       const vivos = enPantallaVivos();
       for (let i = 0; i < n && vivos.length; i++) {
         const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0], r = d.radio * area;
-        anillo(e.x, e.y, r, ELEMENTOS.roca.color, 0.4); particulas(e.x, e.y, ELEMENTOS.roca.color, 8, 90);
+        vfx('rock_column_01', e.x, e.y + 4, r / 40); particulas(e.x, e.y, ELEMENTOS.roca.color, 8, 90);
         cerca(e.x, e.y, r, o => golpear(o, dano, d.elem, id));
       }
     } else if (d.tipo === 'lanza') {
       const largo = valorHab(id, 'largo') * area, dirs = ex.cruz ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[p.fx, p.fy]];
       for (const [fx, fy] of dirs) {
         J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2: p.x + fx * largo, y2: p.y - 18 + fy * largo, color: ELEMENTOS.luz.color, v: 0.25, max: 0.25 });
+        vfx('light_slash_01', p.x + fx * 26, p.y - 18 + fy * 26, 0.8, { rot: Math.atan2(fy, fx) }); vfx('light_impact_01', p.x + fx * largo, p.y - 18 + fy * largo, 0.8);
         for (const e of J.enem) {
           if (e.muerto) continue;
           const t = Math.max(0, Math.min(largo, (e.x - p.x) * fx + (e.y - p.y) * fy));
@@ -254,6 +259,8 @@ function usarHabilidades(dt) {
     } else if (d.tipo === 'ola') {
       const r = valorHab(id, 'radio') * area, a0 = Math.atan2(p.fy, p.fx);
       J.marcas.push({ tipo: 'ola', x: p.x, y: p.y - 10, r, a: a0, circulo: !!ex.circulo, color: ELEMENTOS.agua.color, v: 0.35, max: 0.35 });
+      if (ex.circulo) for (let i = 0; i < 6; i++) vfx('water_column_01', p.x + Math.cos(i * 1.05) * r * 0.6, p.y + Math.sin(i * 1.05) * r * 0.45, 0.8);
+      else vfx('water_slash_01', p.x + Math.cos(a0) * r * 0.45, p.y - 10 + Math.sin(a0) * r * 0.45, r / 70, { rot: a0 });
       cerca(p.x, p.y, r, e => {
         let da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a0 + 9.42) % 6.28) - 3.14);
         if (ex.circulo || da < 0.8) { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 22); }
@@ -288,6 +295,7 @@ function sinergias(dt) {
     const e = enemigoCercano(J.p.x, J.p.y, 320); if (!e) { s.t = 0.5; continue; }
     const ea = HABILIDADES[s.a].elem, eb = HABILIDADES[s.b].elem, dano = (valorHab(s.a, 'dano') + valorHab(s.b, 'dano')) * 1.2 * st.dano(), r = 70 * st.area();
     anillo(e.x, e.y, r, ELEMENTOS[ea].color, 0.5); anillo(e.x, e.y, r * 0.7, ELEMENTOS[eb].color, 0.5);
+    const g3 = E2K[ea] + '_impact_03'; vfx(VFX_IDX[g3] ? g3 : E2K[ea] + '_impact_01', e.x, e.y - 16, r / 55); vfx(E2K[eb] + '_impact_01', e.x, e.y - 16, r / 45);
     particulas(e.x, e.y, ELEMENTOS[ea].color, 10, 110); particulas(e.x, e.y, ELEMENTOS[eb].color, 10, 110);
     cerca(e.x, e.y, r, o => { golpear(o, dano, ea, null, { sinEfecto: true }); efecto(o, ea, dano); efecto(o, eb, dano); });
   }
@@ -303,7 +311,7 @@ function moverProyectiles(dt) {
     cerca(q.x, q.y + 18, q.tam + 4, e => {
       if (q.v <= 0 || q.tocados.has(e)) return;
       q.tocados.add(e);
-      if (q.radio) { anillo(q.x, q.y, q.radio, ELEMENTOS[q.elem].color, 0.3); particulas(q.x, q.y, ELEMENTOS[q.elem].color, 8, 90); cerca(q.x, q.y + 18, q.radio, o => golpear(o, q.dano, q.elem, q.id)); q.v = 0; return; }
+      if (q.radio) { vfx(E2K[q.elem] + '_impact_01', q.x, q.y, q.radio / 30); particulas(q.x, q.y, ELEMENTOS[q.elem].color, 8, 90); cerca(q.x, q.y + 18, q.radio, o => golpear(o, q.dano, q.elem, q.id)); q.v = 0; return; }
       golpear(e, q.dano, q.elem, q.id);
       if (q.busca && Math.random() < 0.3) curar(1);
       if (q.perfora-- <= 0) q.v = 0;
@@ -330,7 +338,7 @@ function recoger(dt) {
   if (J.gemas.length > 400) { const r = J.gemas.splice(0, 100); J.gemas.push({ x: r[0].x, y: r[0].y, v: r.reduce((s, g) => s + g.v, 0) }); }   // se juntan en una grande
   if (J.xp >= J.xpSig && J.modo === 'juego') {
     J.xp -= J.xpSig; J.nivel++; J.xpSig = Math.floor(J.xpSig * 1.13 + 3);
-    anillo(p.x, p.y, 50, '#ffe27a', 0.5);
+    anillo(p.x, p.y, 50, '#ffe27a', 0.5); vfx('light_column_01', 0, 0, 0.8, { sigue: p, dy: 6 });
     mostrarSubida(opcionesNivel());
   }
 }
@@ -347,9 +355,9 @@ function opcionesNivel() {
 function aplicarOpcion(o) {
   if (o.tipo === 'hab') { if (J.hab[o.id]) J.hab[o.id].nivel++; else J.hab[o.id] = { nivel: 1, t: 0.3, evo: false }; }
   else if (o.tipo === 'obj') { J.obj[o.id] = (J.obj[o.id] || 0) + 1; if (o.id === 'corazon') { J.p.vidaMax += OBJETOS.corazon.val; curar(OBJETOS.corazon.val); } }
-  else if (o.tipo === 'evo') { J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
-  else if (o.tipo === 'sin') { J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
-  else if (o.tipo === 'rel') J.rel.add(o.id);
+  else if (o.tipo === 'evo') { vfx('light_aura_01', 0, 0, 1, { sigue: J.p, dy: 6, pasadas: 4 }); J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
+  else if (o.tipo === 'sin') { vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
+  else if (o.tipo === 'rel') { J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }
   else if (o.tipo === 'cura') { J.p.vidaMax += 10; J.p.vida = J.p.vidaMax; }
   anillo(J.p.x, J.p.y, 60, '#ffe27a', 0.5);
 }
@@ -371,7 +379,7 @@ function brechas(dt) {
 function entrarBrecha() {
   const m = J.portal.mundo;
   J.guardado = { enem: J.enem, gemas: J.gemas, x: J.p.x, y: J.p.y, mapa: J.mapa };
-  J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.portal = null;
+  J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.vfx = []; J.portal = null;
   J.mundo = m; J.mapa = generarMapa(J.mapa.semilla + '|' + m + J.brechaIdx, m);
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
   J.brechaT = 1.2; J.esbirrosT = 6;
@@ -399,7 +407,7 @@ function opcionesRecompensa() {
 }
 function salirBrecha() {
   const g = J.guardado;
-  J.enem = g.enem; J.gemas = g.gemas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
+  J.enem = g.enem; J.gemas = g.gemas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
   J.mundo = 'pradera'; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
   J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha;
   aviso('Vuelves a la Pradera de Valdren');

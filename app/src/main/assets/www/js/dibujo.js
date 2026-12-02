@@ -27,12 +27,18 @@ function dibujar() {
   for (const g of J.gemas) { ctx.fillStyle = g.v >= 10 ? '#ff5c8a' : g.v >= 3 ? '#6cff8f' : '#6fd0ff'; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 3, 4, 6); }
   if (J.portal) portal(J.portal.x, J.portal.y, MUNDOS[J.portal.mundo].detalle);
   if (J.cofre) cofre(J.cofre.x, J.cofre.y);
-  for (const id in J.hab) if (J.hab[id].r) { ctx.fillStyle = ELEMENTOS[HABILIDADES[id].elem].color; ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.ellipse(J.p.x, J.p.y - 8, J.hab[id].r, J.hab[id].r * 0.75, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
-  // personajes ordenados por y (los de abajo tapan a los de arriba)
+  for (const id in J.hab) if (J.hab[id].r) {   // aura (nube tóxica): suelo teñido + aura KanaWorks
+    ctx.fillStyle = ELEMENTOS[HABILIDADES[id].elem].color; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.ellipse(J.p.x, J.p.y - 8, J.hab[id].r, J.hab[id].r * 0.75, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+    spriteVfx('poison_aura_01', cuadroVfx('poison_aura_01', J.tb), J.p.x, J.p.y + 6, J.hab[id].r / 55, 0, 0.75);
+  }
+  dibujarVfx(true);
+  // personajes y obstáculos ordenados por y (los de abajo tapan a los de arriba: puedes pasar detrás de un árbol)
   const lista = J.enem.filter(e => enPantalla(e.x, e.y, 60));
   lista.push(J.p);
+  for (const o of J.mapa.obst) for (const pz of piezas(o)) if (enPantalla(pz.x, pz.y, 140)) lista.push(pz);
   lista.sort((a, b) => a.y - b.y);
   for (const e of lista) {
+    if (e.obst) { dibujarPieza(e); continue; }
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1), 0, 0, 6.28); ctx.fill();
     if (e === J.p) {
       if (J.p.inv > 0 && Math.floor(J.tb * 20) % 2) continue;
@@ -47,9 +53,11 @@ function dibujar() {
     }
   }
   // ataques
-  for (const id in J.hab) if (J.hab[id].pos) for (const [x, y, a] of J.hab[id].pos) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
-  for (const q of J.proy) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color);
-  for (const b of J.balas) bola(b.x, b.y, 4, b.color);
+  for (const id in J.hab) if (J.hab[id].pos) for (const [x, y, a] of J.hab[id].pos)
+    if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (J.hab[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
+  for (const q of J.proy) { const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
+  dibujarVfx(false);
   for (const k of J.marcas) marca(k);
   for (const q of J.parts) { ctx.globalAlpha = Math.min(1, q.v * 2); ctx.fillStyle = q.color; ctx.fillRect(q.x, q.y, q.r, q.r); }
   ctx.globalAlpha = 1;
@@ -62,6 +70,7 @@ function dibujar() {
   hud();
 }
 function portal(x, y, c) {
+  spriteVfx('wind_vortex_01', 8 + Math.floor(J.tb * 15) % 16, x, y - 22, 0.75, J.tb * 0.7, 0.85);
   for (let i = 0; i < 3; i++) {
     ctx.strokeStyle = i === 1 ? '#fff' : c; ctx.lineWidth = 3 - i; ctx.globalAlpha = 0.8;
     ctx.beginPath(); ctx.ellipse(x, y - 22, 14 + i * 4 + Math.sin(J.tb * 4 + i) * 2, 22 + i * 4, 0, 0, 6.28); ctx.stroke();

@@ -15,6 +15,14 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   árboles, rocas, ruinas y casas) y cada brecha genera su arena con obstáculos de su mundo (rocas y obsidiana, árboles
   secos y troncos, lápidas y sarcófagos, columnas y muros). Se valida que el 97% del suelo se pueda recorrer.
   Los obstáculos frenan al jugador y a los enemigos; los disparos los atraviesan.
+- **Arte del mundo LPC** (`tools/recursos_mundo.py`, de Source of Tales): suelos de pasto, roca volcánica con lava,
+  lodo con ciénaga, losas de cripta y de ruinas; árboles (pino, roble, otoño, seco), rocas, moái, menhires,
+  columnas con hiedra, lápidas, tumbas, flores, arbustos, hongos y fogatas animadas. Los personajes pasan por detrás
+  de árboles y columnas.
+- **Efectos KanaWorks** (`tools/vfx_kana.py`, 32 efectos): proyectiles animados, destello del elemento en cada golpe,
+  rayos que caen, pilares de roca, aura tóxica, cuchillas de viento, lanza y ola, explosiones de las sinergias,
+  carga de los jefes antes de embestir o saltar, rayo al llegar y explosión al morir, portal en remolino,
+  columna de luz al subir de nivel y aura al evolucionar.
 - **Enemigos LPC:** zombi, esqueleto, goblin, lobo y orco; un orco jefe cada minuto.
 - **Brechas** cada 2:30 (duran 45 s abiertas, con flecha en el borde): Fragua del volcán (Minotauro),
   Pantano podrido (Troll), Cripta helada (Liche) y Ruinas de otro tiempo (Caballero sin nombre). Cada jefe tiene
@@ -41,11 +49,12 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 
 ## Pendiente (siguientes fases)
 
-Tiles LPC para el suelo y los obstáculos (la forma del mapa ya la genera WorldGen; falta el arte), sonido y música (Kenney CC0), efectos KanaWorks
-(falta confirmar el permiso para este juego), más personajes con pasiva propia, mejoras permanentes, más brechas.
+Sonido y música (Kenney CC0), más personajes con pasiva propia, mejoras permanentes, más brechas.
 
 ## Créditos
 
 - Sprites: Universal LPC Spritesheet Character Generator y sus autores (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY);
   lista completa en `app/src/main/assets/www/CREDITOS-LPC.md`. Las hojas derivadas se comparten con la misma licencia.
+- Arte del mundo: tiles LPC del repo de Source of Tales; autores y licencias en `app/src/main/assets/www/CREDITOS-MUNDO.md`.
+- Efectos: KanaWorks_AI (@KanaWorks_AI), https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx, con permiso del autor.
 - Código del juego: moportor6-art.
