@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.18
+- Tercer mapa: Torre de los Lamentos (losas, obeliscos, candelabros, gárgolas y huesos; arte de PokéBonk), con sus oleadas y música.
+- Su jefe final (15/30 min) es la Gárgola madre; minijefes Ojo del abismo (5 min) y Coloso de huesos (10 min).
+- Tres jefes grandes nuevos dibujados con PixelHand a 48 px (tools/monstruos.py); también salen en el altar del desafío.
+- Tercer personaje secreto: El Carnicero (Hacha), en el ataúd de la Torre.
+- El contador de FPS se movió para no tapar el botón de velocidad.
+
 ## v0.17
 - Ataúdes sellados escondidos lejos del inicio: el de la Pradera libera a Osario (esqueleto, Cruz) y el del Camposanto al Liche (Grimorio), cada uno con su definitiva.
 - Desafío diario (botón Diario): mismo mapa, semilla, modo, personaje y arma extra para todos ese día, con puntos y récord del día.
