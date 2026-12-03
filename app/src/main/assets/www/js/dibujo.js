@@ -54,6 +54,7 @@ function dibujar() {
       const anda = direccion()[0] || direccion()[1];
       dibujarPJ(J.hoja || J.pj, e.x, e.y, e.dir, anda ? 1 + Math.floor(e.paso) % 8 : 0);
     } else {
+      if (e.brasero) { dibujarBrasero(e); continue; }
       const cu = 1 + Math.floor(e.paso) % 8;
       if (e.flash > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#ffffff', 0.5);   // golpe: destello blanco
       else if (e.inmune > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#9fd8ff', 0.55);

@@ -49,8 +49,11 @@ def babosa(f):
     contorno(g)
     ey = base - int(alto * 0.55)   # ojos grandes con brillo
     for ex in (12, 19):
-        pon(g, [(ex, ey), (ex + 1, ey), (ex, ey + 1), (ex + 1, ey + 1), (ex, ey + 2), (ex + 1, ey + 2)], 'o'); pon(g, [(ex, ey)], 'w')
-    if f != 1: pon(g, [(15, ey + 4), (16, ey + 4), (17, ey + 4)], 'o')   # boca
+        pon(g, [(ex, ey), (ex + 1, ey), (ex, ey + 1), (ex + 1, ey + 1), (ex, ey + 2), (ex + 1, ey + 2)], 'o'); pon(g, [(ex, ey + 1)], 'r')
+    if f != 1:   # boca con dientes
+        pon(g, [(x, ey + 4) for x in range(13, 20)] + [(x, ey + 5) for x in range(14, 19)], 'o')
+        pon(g, [(13, ey + 4), (15, ey + 4), (17, ey + 4), (19, ey + 4), (14, ey + 5), (16, ey + 5), (18, ey + 5)], 'w')
+    for bx, by in [(int(16 + rx * 0.45), base - int(alto * 0.4)), (int(16 - rx * 0.2), base - int(alto * 0.2))]: pon(g, [(bx, by)], 'a')   # burbujas de pus
     hx, hy = int(16 - rx * 0.5), base - int(alto * 0.85)
     pon(g, [(hx, hy), (hx + 1, hy), (hx, hy + 1)], 'L')   # brillo
     sombra_suelo(g, 16, rx * (0.6 if f == 3 else 0.9))
@@ -83,8 +86,10 @@ def fantasma(f):
         return 7 <= x <= 25 and y <= cy + 10 + onda
     sombrear(g, forma, 16, cy + 2, 9, 11, 'bBC')
     contorno(g)
-    pon(g, [(12, cy), (12, cy + 1), (13, cy), (13, cy + 1), (19, cy), (19, cy + 1), (20, cy), (20, cy + 1)], 'o')
-    pon(g, [(15, cy + 5), (16, cy + 5), (17, cy + 5), (16, cy + 4)], 'o')
+    pon(g, [(x, y) for x in (11, 12, 13) for y in (cy - 1, cy, cy + 1, cy + 2)] + [(x, y) for x in (19, 20, 21) for y in (cy - 1, cy, cy + 1, cy + 2)], 'o')
+    pon(g, [(12, cy + 1), (20, cy + 1)], 'r')   # cuencas vacías con brasa
+    pon(g, [(x, y) for x in range(14, 19) for y in range(cy + 4, cy + 8)], 'o')   # boca abierta en grito
+    pon(g, [(15, cy + 8), (17, cy + 9)], 'a')   # gotea
     pon(g, [(11, cy - 5), (12, cy - 6)], 'L')
     sombra_suelo(g, 16, 5)
     return g
@@ -118,6 +123,7 @@ def ojo(f):
             if elipse(ix, cy, 3.5, 3.5)(x, y): g[y][x] = 'A'
             if elipse(ix, cy, 1.8, 1.8)(x, y): g[y][x] = 'o'
     pon(g, [(ix - 2, cy - 2)], 'L')
+    for vx, vy in [(11, cy - 3), (12, cy - 2), (20, cy + 2), (21, cy + 3), (12, cy + 3), (11, cy + 4), (20, cy - 3), (21, cy - 4)]: pon(g, [(vx, vy)], 'r')   # venas
     for i, x in enumerate(range(9, 24, 3)):   # tentáculos abajo
         for k in range(3): pon(g, [(x + (1 if (k + f) % 2 else 0), cy + 9 + k)], 'b')
     contorno(g)
@@ -135,23 +141,130 @@ def seta(f):
     pierna = [(12, 27), (13, 28), (19, 27), (20, 28)] if f % 2 == 0 else [(13, 27), (12, 28), (18, 27), (19, 28)]
     pon(g, pierna, 'A')
     contorno(g)
-    pon(g, [(13, 19), (13, 20), (18, 19), (18, 20)], 'o'); pon(g, [(15, 22), (16, 22)], 'o')
+    pon(g, [(13, 19), (13, 20), (18, 19), (18, 20)], 'o'); pon(g, [(13, 19), (18, 19)], 'r')
+    pon(g, [(x, 22) for x in range(13, 19)], 'o'); pon(g, [(13, 22), (15, 22), (17, 22)], 'L')   # boca con colmillos
     sombra_suelo(g, 16, 6)
     return g
 
-# paletas: tonos (oscuro, medio, claro) del cuerpo + acento + brillo
-PAL = {
-    'baba':       (babosa, ['#2e6b3a', '#4fae4a', '#93e26b'], ['#1d3d26', '#2e6b3a'], '#e6ffd0'),
-    'magma':      (babosa, ['#8a2a12', '#e25b1e', '#ffb347'], ['#5a1a0a', '#8a2a12'], '#fff1a8'),
-    'lodo':       (babosa, ['#4a2a5e', '#7e4aa0', '#b48ad0'], ['#2e1a3d', '#4a2a5e'], '#e8d8ff'),
-    'murcielago': (murcielago, ['#2c2440', '#4a3d6a', '#6e5e96'], ['#1c1530', '#3a2e58'], '#c9b8ff'),
-    'cristalino': (murcielago, ['#1f4a6a', '#3d86b0', '#8fd2f0'], ['#123048', '#2a6a90'], '#e8fbff'),
-    'fantasma':   (fantasma, ['#7d8fb0', '#b7c6e0', '#eef3ff'], ['#4a5878', '#7d8fb0'], '#ffffff'),
-    'fatuo':      (fatuo, ['#b83a10', '#ff8a2e', '#ffd36a'], ['#6a2008', '#b83a10'], '#fff6c8'),
-    'escarcha':   (fatuo, ['#2a6ab0', '#6ec4ff', '#d4f4ff'], ['#163a6a', '#2a6ab0'], '#ffffff'),
-    'ojo':        (ojo, ['#6a2a4a', '#a8486e', '#e07aa0'], ['#3a5a8a', '#6a8ad0'], '#ffffff'),
-    'seta':       (seta, ['#8a1c26', '#d83a3a', '#ff7a6a'], ['#5a4a3a', '#8a7a62'], '#fff6e0'),
-}
+
+def arana(f):
+    """araña de cripta: cuerpo doble, 8 patas que alternan, racimo de ojos rojos"""
+    g = lienzo()
+    for k, (lx, sube) in enumerate([(-1, 0), (1, 0)]):
+        pass
+    for lado in (-1, 1):
+        for i in range(4):
+            fase = (i + f + (0 if lado < 0 else 1)) % 2
+            x0, y0 = 16 + lado * 4, 20 + i - 1
+            rod = (16 + lado * (9 + i), 15 + i * 2 - (2 if fase else 0))
+            pie = (16 + lado * (12 + i), 27 if i < 3 else 26)
+            for (a, b) in [((x0, y0), rod), (rod, pie)]:
+                n = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
+                for t in range(n + 1): pon(g, [(round(a[0] + (b[0] - a[0]) * t / n), round(a[1] + (b[1] - a[1]) * t / n))], 'a')
+    sombrear(g, elipse(16, 22, 7, 5), 16, 22, 7, 5, 'bBC')
+    sombrear(g, elipse(16, 16, 4.5, 4), 16, 16, 4.5, 4, 'bBC')
+    contorno(g)
+    pon(g, [(14, 15), (16, 14), (18, 15), (15, 17), (17, 17)], 'r')
+    pon(g, [(13, 22), (19, 21), (16, 24)], 'L')   # marcas en el abdomen
+    sombra_suelo(g, 16, 8)
+    return g
+
+def cuervo(f):
+    """cuervo carroñero: alas negras, pico, ojo rojo"""
+    g = murcielago(f)
+    for y in range(N):
+        for x in range(N):
+            if g[y][x] == 'w': g[y][x] = 'B'
+    cy = 15 + [0, 1, 2, 1][f]
+    pon(g, [(21, cy), (22, cy), (23, cy + 1), (22, cy + 1)], 'W')   # pico
+    pon(g, [(18, cy - 2)], 'r'); pon(g, [(14, cy - 1)], 'b')
+    pon(g, [(12, cy - 6), (13, cy - 7), (20, cy - 7), (19, cy - 6)], '.')   # sin orejas
+    return g
+
+def larva(f):
+    """gusano pálido que se arrastra por segmentos"""
+    g = lienzo()
+    segs = 6
+    for i in range(segs):
+        x = 7 + i * 3.4 + (1 if (i + f) % 2 else 0) * 0.6
+        y = 25 - (1.2 if (i + f) % 3 == 0 else 0)
+        r = 3.4 + (1 if 1 <= i <= 3 else 0)
+        sombrear(g, elipse(x, y, r, r * 0.85), x, y, r, r * 0.85, 'bBC')
+    contorno(g)
+    hx = int(7 + (segs - 1) * 3.4) + 1
+    pon(g, [(hx + 1, 23), (hx + 1, 25)], 'o'); pon(g, [(hx + 2, 24)], 'r')   # boca redonda
+    for i in range(segs - 1): pon(g, [(int(9 + i * 3.4), 22)], 'a')   # pliegues
+    sombra_suelo(g, 16, 10)
+    return g
+
+def abominacion(f):
+    """masa de carne con varias bocas y ojos, late"""
+    g = lienzo(); late = [0, 1, 0, -1][f]
+    forma = lambda x, y: (elipse(16, 20, 12 + late, 10)(x, y) or elipse(10, 14, 6, 6)(x, y) or elipse(22, 13, 5, 6)(x, y)) and y < 30
+    sombrear(g, forma, 16, 18, 12, 12, 'bBC')
+    contorno(g)
+    for ex, ey in [(9, 13), (21, 12), (15, 17)]:
+        pon(g, [(ex, ey), (ex + 1, ey), (ex, ey + 1), (ex + 1, ey + 1)], 'W'); pon(g, [(ex + (f % 2), ey + 1)], 'o')
+    for mx, my in [(12, 23), (20, 21)]:
+        pon(g, [(x, my) for x in range(mx, mx + 5)] + [(x, my + 1) for x in range(mx, mx + 5)], 'o'); pon(g, [(mx, my), (mx + 2, my), (mx + 4, my), (mx + 1, my + 1), (mx + 3, my + 1)], 'w')
+    for vx, vy in [(6, 20), (7, 22), (25, 18), (26, 20), (17, 27)]: pon(g, [(vx, vy)], 'a')   # venas
+    sombra_suelo(g, 16, 12)
+    return g
+
+def cabeza(f):
+    """cabeza flotante con la columna colgando"""
+    g = lienzo(); cy = 12 + [0, -1, 0, 1][f]
+    sombrear(g, elipse(16, cy, 7, 8), 16, cy, 7, 8, 'bBC')
+    for i in range(6): pon(g, [(16 + (1 if (i + f) % 2 else 0) * (1 if i > 2 else 0), cy + 8 + i * 2), (16 + (1 if (i + f) % 2 else 0) * (1 if i > 2 else 0), cy + 9 + i * 2)], 'W' if i % 2 == 0 else 'w')
+    contorno(g)
+    pon(g, [(x, y) for x in (12, 13) for y in (cy - 1, cy, cy + 1)] + [(x, y) for x in (18, 19) for y in (cy - 1, cy, cy + 1)], 'o'); pon(g, [(13, cy), (19, cy)], 'r')
+    pon(g, [(x, cy + 4) for x in range(13, 20)], 'o'); pon(g, [(14, cy + 4), (16, cy + 4), (18, cy + 4)], 'w')
+    pon(g, [(11, cy - 6), (12, cy - 7), (20, cy - 6)], 'a')   # pelo ralo
+    sombra_suelo(g, 16, 4)
+    return g
+
+def mano(f):
+    """mano cortada que camina con los dedos"""
+    g = lienzo()
+    sombrear(g, elipse(16, 18, 6, 5), 16, 18, 6, 5, 'bBC')
+    for i, dx in enumerate((-6, -3, 0, 3, 6)):
+        alto = [4, 6, 7, 6, 4][i]; paso = ((i + f) % 2) * 2
+        for k in range(alto): pon(g, [(16 + dx + (1 if k > alto - 3 and dx > 0 else 0), 21 + k - paso)], 'B' if k < alto - 1 else 'W')
+    for k in range(4): pon(g, [(9 - k, 17 + k // 2)], 'B')   # pulgar
+    contorno(g)
+    pon(g, [(15, 14), (16, 14), (17, 14), (16, 13)], 'a')   # muñón
+    pon(g, [(15, 15), (17, 15)], 'r')
+    sombra_suelo(g, 16, 8)
+    return g
+
+# paletas: tonos (oscuro, medio, claro) del cuerpo + acento + brillo (paleta sombría)
+import colorsys
+def rampa(medio, paso=0.17):
+    """3 tonos desde el medio: la sombra más oscura y algo más saturada, la luz más clara y menos saturada
+    (lo que pide PixelHand: saltos de valor parejos y luces que se desaturan hacia la fuente de luz)"""
+    r, g, b = (int(medio[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, sat, v = colorsys.rgb_to_hsv(r, g, b)
+    hx = lambda hh, ss, vv: '#%02x%02x%02x' % tuple(round(c * 255) for c in colorsys.hsv_to_rgb(hh % 1, max(0, min(1, ss)), max(0, min(1, vv))))
+    return [hx(h + 0.01, sat * 1.05, v - paso), hx(h, sat, v), hx(h - 0.02, sat * 0.8, v + paso)]
+# (diseño, tono medio del cuerpo, tono medio del acento, brillo): paleta sombría
+PAL = {k: (fn, rampa(c), rampa(a)[:2], l) for k, (fn, c, a, l) in {
+    'baba': (babosa, '#3f5e26', '#a89a38', '#c8d890'),
+    'magma': (babosa, '#9a2410', '#ffb02e', '#ffe2a0'),
+    'lodo': (babosa, '#4a2a5e', '#9ab048', '#d8c8e8'),
+    'murcielago': (murcielago, '#3a2e48', '#20182a', '#9a8ab0'),
+    'cristalino': (murcielago, '#2e6088', '#18405e', '#d8f4ff'),
+    'fantasma': (fantasma, '#8a948a', '#5a1a1a', '#e8ece4'),
+    'fatuo': (fatuo, '#c03a10', '#5a1006', '#ffe08a'),
+    'escarcha': (fatuo, '#3e7ab0', '#14305a', '#ffffff'),
+    'ojo': (ojo, '#7a2a3e', '#9a3a2a', '#ffffff'),
+    'seta': (seta, '#8a1a20', '#5a4a38', '#d8c8a0'),
+    'arana': (arana, '#3a2a32', '#8a6a5a', '#c05050'),
+    'cuervo': (cuervo, '#2e2e3c', '#4a4a5a', '#9a9ab0'),
+    'larva': (larva, '#a8987a', '#6a5a40', '#ffffff'),
+    'abominacion': (abominacion, '#a03a42', '#4a1020', '#ffd0c8'),
+    'cabeza': (cabeza, '#a08a72', '#3a2418', '#ffffff'),
+    'mano': (mano, '#948070', '#7a1418', '#ffffff'),
+}.items()}
 
 def leyenda(nombre):
     _, cuerpo, acento, luz = PAL[nombre]
@@ -165,7 +278,7 @@ def main():
     for nombre, (fn, cuerpo, acento, luz) in PAL.items():
         cuadros = [[''.join(f) for f in fn(i)] for i in range(4)]
         pedido.append({'id': nombre, 'cuadros': cuadros, 'leyenda': leyenda(nombre),
-                       'ramps': {'cuerpo': cuerpo, 'acento': acento, 'luz': [luz], 'hueso': ['#d8cfc0', '#f4efe6']},
+                       'ramps': {'cuerpo': cuerpo, 'acento': acento, 'luz': [luz], 'hueso': ['#b8ae9a', '#e4dccc']},
                        'single': {'tinta': '#1a1424', 'ojo': '#ff3a3a', 'suelo': '#00000055'}})
     json.dump(pedido, open(f'{trabajo}/pedido.json', 'w'))
     r = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'monstruos_ph.cjs'), ph, trabajo], capture_output=True, text=True)

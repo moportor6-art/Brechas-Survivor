@@ -143,6 +143,16 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 - **Tabla de daño por arma** al terminar (daño, DPS y bajas).
 - Enemigos grandes y jefes ensangrentados (`tools/lpc_componer.py`).
 
+## v0.12 — monstruos macabros y powerups
+
+- Los 10 monstruos rehechos con paleta sombría y detalles grotescos (dientes, cuencas vacías, venas, pus) y 6
+  nuevos: araña de cripta, cuervo carroñero, larva, abominación, cabeza flotante y mano cortada. Entran en las
+  oleadas de la pradera y en los esbirros del pantano, la cripta, las ruinas y el Eco.
+- Powerups (como en Vampire Survivors): corazón, imán, reloj, bomba de sangre, bolsa de oro, cristal mayor, escudo
+  divino (6 s invulnerable), rabia (doble daño 10 s) y frenesí (recarga rápida 10 s).
+- **Braseros** en la pradera: velas que se rompen con los ataques y sueltan un powerup (la puntería no los elige).
+- Caballera: Escudo sagrado más fuerte (era la que menos aguantaba en las simulaciones).
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

@@ -44,7 +44,7 @@ const HABILIDADES = {
   meteoro: { nombre: 'Meteorito arcano', elem: 'fuego', tipo: 'meteoro', propia: 'maga', desc: 'Estrellas caen sobre los enemigos y explotan.',
     dano: [24, 30, 37, 46, 57], cd: [1.2, 1.1, 1.0, 0.9, 0.8], n: [1, 2, 2, 3, 3], radio: 46 },
   escudo: { nombre: 'Escudo sagrado', elem: 'luz', tipo: 'escudo', propia: 'caballera', desc: 'Estallido de luz que empuja y te da un bloqueo contra el siguiente golpe.',
-    dano: [14, 18, 23, 29, 36], cd: [2.4, 2.2, 2.0, 1.8, 1.6], radio: [62, 68, 74, 82, 90], n: [1, 1, 1, 2, 2] },
+    dano: [18, 23, 29, 36, 44], cd: [1.9, 1.75, 1.6, 1.45, 1.3], radio: [66, 72, 78, 86, 94], n: [1, 1, 1, 2, 2] },
   flecha: { nombre: 'Flechas', elem: 'viento', tipo: 'flecha', propia: 'cazadora', desc: 'Flechas rápidas al más cercano que atraviesan.',
     dano: [12, 15, 19, 23, 28], cd: [0.7, 0.65, 0.6, 0.55, 0.48], n: [1, 2, 2, 3, 3], vel: 430, perfora: 2 },
   esqueletos: { nombre: 'Alzar esqueletos', elem: 'sombra', tipo: 'invocar', propia: 'nigromante', desc: 'Esqueletos que pelean por ti durante 8 s.',
@@ -166,6 +166,13 @@ const ENEMIGOS = {
   lodo:       { hoja: 'm_lodo', vida: 38, dano: 9, vel: 44, xp: 3, radio: 12, mov: 'salto', escala: 1.2 },
   ojo:        { hoja: 'm_ojo', vida: 36, dano: 10, vel: 52, xp: 3, radio: 11, mov: 'flota', escala: 1.15 },
   seta:       { hoja: 'm_seta', vida: 32, dano: 8, vel: 48, xp: 2, radio: 11, escala: 1.15 },
+  // macabros (v0.12)
+  arana:      { hoja: 'm_arana', vida: 30, dano: 9, vel: 88, xp: 2, radio: 11, escala: 1.25 },
+  cuervo:     { hoja: 'm_cuervo', vida: 18, dano: 7, vel: 104, xp: 1, radio: 9, mov: 'vuelo', escala: 1.1 },
+  larva:      { hoja: 'm_larva', vida: 22, dano: 6, vel: 34, xp: 1, radio: 10, escala: 1.15 },
+  abominacion:{ hoja: 'm_abominacion', vida: 260, dano: 22, vel: 30, xp: 12, radio: 18, escala: 1.6 },
+  cabeza:     { hoja: 'm_cabeza', vida: 34, dano: 10, vel: 64, xp: 2, radio: 10, mov: 'flota', escala: 1.2 },
+  mano:       { hoja: 'm_mano', vida: 24, dano: 8, vel: 80, xp: 2, radio: 10, escala: 1.2 },
 };
 // Oleadas por minuto: [enemigo, peso]
 const OLEADAS = [
@@ -175,14 +182,14 @@ const OLEADAS = [
   [['esqueleto', 2], ['goblin', 2], ['lobo', 1], ['murcielago', 2]],
   [['goblin', 2], ['lobo', 2], ['orco', 1]],
   [['esqueleto', 2], ['lobo', 2], ['orco', 1]],
-  [['lobo', 2], ['orco', 2], ['goblin', 1]],
-  [['rata', 3], ['lagarto', 2], ['orco', 1]],
+  [['lobo', 2], ['orco', 2], ['goblin', 1], ['cuervo', 2], ['arana', 1]],
+  [['rata', 3], ['lagarto', 2], ['orco', 1], ['arana', 2], ['larva', 2]],
   [['lagarto', 2], ['calabaza', 2], ['lobo', 1]],
-  [['calabaza', 2], ['vampiro', 2], ['jabali', 1]],
+  [['calabaza', 2], ['vampiro', 2], ['jabali', 1], ['cuervo', 2], ['mano', 2]],
   [['vampiro', 2], ['jabali', 2], ['rata', 2]],
-  [['jabali', 2], ['frankenstein', 1], ['vampiro', 2]],
+  [['jabali', 2], ['frankenstein', 1], ['vampiro', 2], ['abominacion', 1]],
   [['frankenstein', 2], ['jabali', 2], ['lagarto', 2]],
-  [['frankenstein', 2], ['vampiro', 2], ['orco', 2], ['jabali', 1]],
+  [['frankenstein', 2], ['vampiro', 2], ['orco', 2], ['jabali', 1], ['abominacion', 1], ['cabeza', 2]],
 ];
 
 // Jefes de brecha: patrones = cargar (embiste), anillo (disparos en círculo), invocar (llama esbirros), saltar (cae sobre ti)
@@ -212,7 +219,7 @@ JEFES.carnicero = { nombre: 'El Carnicero', hoja: 'carnicero', vida: 1300, dano:
 JEFES.madre_babas = { nombre: 'Madre de las babas', hoja: 'm_lodo', vida: 1600, dano: 22, vel: 42, escala: 3, patrones: ['saltar', 'invocar', 'anillo'], elem: 'veneno', esbirro: 'baba' };
 // El Eco del caído: tu partida anterior vuelve como jefe (hoja, nombre y ataques salen de esa partida)
 JEFES.eco = { nombre: 'Eco del caído', hoja: 'caminante', vida: 1000, dano: 24, vel: 70, escala: 1.35, patrones: ['cargar', 'anillo'], elem: 'sombra', esbirro: 'esqueleto' };
-MUNDOS.eco = { nombre: 'Brecha: Eco del caído', detalle: '#b8c7ff', jefe: 'eco', esbirros: ['fantasma', 'ojo', 'vampiro'], bioma: 'cripta' };
+MUNDOS.eco = { nombre: 'Brecha: Eco del caído', detalle: '#b8c7ff', jefe: 'eco', esbirros: ['fantasma', 'ojo', 'mano', 'vampiro'], bioma: 'cripta' };
 
 // Anomalías: cada brecha puede venir alterada. Más riesgo = más premio (oro y una carta extra desde riesgo 2)
 const ANOMALIAS = {
@@ -228,9 +235,9 @@ const ANOMALIAS = {
 
 // esbirros de los primeros mundos (antes salían los genéricos)
 MUNDOS.volcan.esbirros = ['fatuo', 'magma', 'goblin', 'fatuo'];
-MUNDOS.pantano.esbirros = ['lodo', 'zombi', 'lodo', 'rata'];
-MUNDOS.cripta.esbirros = ['fantasma', 'esqueleto', 'murcielago', 'fantasma'];
-MUNDOS.ruinas.esbirros = ['ojo', 'esqueleto', 'ojo', 'calabaza'];
+MUNDOS.pantano.esbirros = ['lodo', 'larva', 'zombi', 'abominacion', 'larva'];
+MUNDOS.cripta.esbirros = ['fantasma', 'arana', 'cabeza', 'esqueleto', 'arana'];
+MUNDOS.ruinas.esbirros = ['ojo', 'cabeza', 'ojo', 'calabaza', 'cuervo'];
 
 const ORDEN_BRECHAS = ['volcan', 'pantano', 'glaciar', 'cripta', 'cueva', 'santuario', 'ruinas'];
 

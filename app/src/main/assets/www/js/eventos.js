@@ -29,17 +29,33 @@ function eventosPaso(dt) {
     aviso('¡' + e.nombre + ' te encontró!');
   }
   if (J.congelado > 0) J.congelado -= dt;
+  // braseros: como las luces de Vampire Survivors, se rompen con los ataques y sueltan un objeto
+  J.braseroT = (J.braseroT ?? 15) - dt;
+  if (J.braseroT <= 0) {
+    J.braseroT = 20;
+    if (J.enem.filter(e => e.brasero).length < 4) { const [x, y] = puntoLibre(J.p.x, J.p.y, 180, 300); const e = crearEnemigo('zombi', x, y); Object.assign(e, { brasero: true, vida: 12, vidaMax: 12, vel: 0, dano: 0, xp: 0, hoja: null, radio: 10 }); }
+  }
+}
+function dibujarBrasero(e) {
+  sombra(e.x, e.y, 7, 3);
+  pintarIcono('vela', e.x - 10, e.y - 22, 20);
+  if (Math.random() < 0.3) particulas(e.x + azar(-2, 2), e.y - 22, '#ffb030', 1, 15);
 }
 
 // ── Objetos en el suelo: corazón (cura), imán, reloj (congela), bomba de sangre (limpia la pantalla), cofre de élite ──
 const SUELO = {
-  carne:  { ico: 'st-charm', peso: 45, nombre: 'Corazón', fn: () => { curar(J.p.vidaMax * 0.3); sonar('heal'); vfx('light_aura_01', 0, 0, 0.8, { sigue: J.p, dy: 6 }); } },
-  iman:   { ico: 'c-lodestone', peso: 25, nombre: 'Imán', fn: () => { for (const g of J.gemas) g.atraida = true; sonar('op_magnet'); } },
-  reloj:  { ico: 'l-clock', peso: 15, nombre: 'Reloj', fn: () => { J.congelado = 4; sonar('shot_ice'); anillo(J.p.x, J.p.y, 200, '#9fd8ff', 0.6); } },
-  bomba:  { ico: 'e-volcano', peso: 15, nombre: 'Bomba de sangre', fn: () => {
+  carne:  { ico: 'st-charm', peso: 30, nombre: 'Corazón', fn: () => { curar(J.p.vidaMax * 0.3); sonar('heal'); vfx('light_aura_01', 0, 0, 0.8, { sigue: J.p, dy: 6 }); } },
+  iman:   { ico: 'c-lodestone', peso: 18, nombre: 'Imán', fn: () => { for (const g of J.gemas) g.atraida = true; sonar('op_magnet'); } },
+  reloj:  { ico: 'l-clock', peso: 10, nombre: 'Reloj', fn: () => { J.congelado = 4; sonar('shot_ice'); anillo(J.p.x, J.p.y, 200, '#9fd8ff', 0.6); } },
+  bomba:  { ico: 'e-volcano', peso: 10, nombre: 'Bomba de sangre', fn: () => {
     cam.temblor = 0.5; sonar('op_boom'); vfx('fire_impact_03', J.p.x, J.p.y - 20, 2.4);
     for (const e of J.enem) if (!e.muerto && !e.jefe && enPantalla(e.x, e.y, 0)) golpear(e, 99999, 'fuego', 'bomba', { sinEfecto: true });
   } },
+  oro:    { ico: 'gold', peso: 14, nombre: 'Bolsa de oro', fn: () => { const v = Math.round(25 * (J.mulOro || 1)); J.oro += v; J.oroGanado = (J.oroGanado || 0) + v; sonar('coin'); } },
+  cristal:{ ico: 'exp-shard', peso: 10, nombre: 'Cristal mayor', fn: () => { J.xp += J.xpSig * 0.6; sonar('levelup', { vol: 0.5 }); } },
+  escudo: { ico: 'st-shield', peso: 6, nombre: 'Escudo divino', fn: () => { J.p.inv = 6; vfx('light_shield_01', 0, 0, 1.1, { sigue: J.p, dy: -20, pasadas: 6 }); sonar('op_revive'); } },
+  rabia:  { ico: 'streak', peso: 6, nombre: 'Rabia', fn: () => { J.furia = Math.max(J.furia || 0, 10); sonar('op_evolve'); } },
+  prisa:  { ico: 'dash', peso: 6, nombre: 'Frenesí', fn: () => { J.balada = Math.max(J.balada || 0, 10); sonar('op_wind'); } },
   cofrecito: { ico: 'treasure', peso: 0, nombre: 'Cofre de élite', fn: () => { sonar('chest'); J.modo = 'elegir'; mostrarCartas('Cofre de élite', opcionesNivel(), o => { aplicarOpcion(o); J.modo = 'juego'; }); } },
 };
 function soltarObjeto(x, y, tipo) {
@@ -59,7 +75,7 @@ function dibujarSuelo() {
   if (!J.suelo) return;
   for (const o of J.suelo) {
     if (!enPantalla(o.x, o.y, 20)) continue;
-    const b = Math.sin(J.tb * 3 + o.x) * 1.5, s = o.tipo === 'cofrecito' ? 22 : 14;
+    const b = Math.sin(J.tb * 3 + o.x) * 1.5, s = o.tipo === 'cofrecito' ? 24 : 18;
     sombra(o.x, o.y + 2, s * 0.35, s * 0.14);
     ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.5 + Math.sin(J.tb * 5) * 0.2; ctx.drawImage(brillo(o.tipo === 'bomba' ? '#ff3a2a' : '#ffe27a'), o.x - s, o.y - s * 0.9 + b - s * 0.4, s * 2, s * 2); ctx.globalAlpha = 1;
     if (o.t > 80 && Math.floor(J.tb * 8) % 2) continue;   // parpadea antes de desaparecer

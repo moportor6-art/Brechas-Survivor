@@ -97,6 +97,7 @@ function anillo(x, y, r, color, v = 0.35) { J.marcas.push({ tipo: 'anillo', x, y
 function rayoVisual(a, b, color) { J.marcas.push({ tipo: 'linea', x: a.x, y: a.y - 14, x2: b.x, y2: b.y - 14, color, v: 0.18, max: 0.18 }); }
 
 function matar(e) {
+  if (e.brasero) { e.muerto = true; vfx('fire_impact_01', e.x, e.y - 14, 0.6); sonar('break', { vol: 0.5 }); soltarObjeto(e.x, e.y); return; }   // no cuenta como baja
   e.muerto = true; J.kills++;
   if (J.pj === 'nigromante' && J.kills % 20 === 0) { curar(8); if (J.bon.dano < 0.4) J.bon.dano += 0.01; vfx('dark_impact_01', J.p.x, J.p.y - 20, 0.6); }
   sonar(e.jefe ? 'bossDown' : 'op_enemydie', { vol: e.jefe ? 1 : 0.28, min: e.jefe ? 0 : 70 });
@@ -152,7 +153,7 @@ function moverEnemigos(dt) {
     if (e.vida <= 0) { matar(e); continue; }
     if (e.flash > 0) e.flash -= dt;
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }
-    if (J.congelado > 0 && !e.jefe) continue;   // reloj: todo quieto
+    if (e.brasero || (J.congelado > 0 && !e.jefe)) continue;   // braseros quietos; reloj: todo quieto
     if (e.jefe) { iaJefe(e, dt); continue; }
     if (e.cruza) {   // enjambre: cruza recto y se va
       e.x += e.cruza.vx * dt; e.y += e.cruza.vy * dt; e.paso += dt * 8; e.dir = e.cruza.vx > 0 ? 'der' : 'izq';
@@ -174,7 +175,7 @@ function moverEnemigos(dt) {
   }
   // que no se encimen del todo (empuje suave entre vecinos)
   for (const e of J.enem) {
-    if (e.muerto || e.jefe) continue;
+    if (e.muerto || e.jefe || e.brasero) continue;
     cerca(e.x, e.y, e.radio, o => { if (o === e || o.jefe) return; const dx = e.x - o.x, dy = e.y - o.y, l = Math.hypot(dx, dy) || 1; e.x += dx / l * 0.6; e.y += dy / l * 0.6; });
   }
   J.enem = J.enem.filter(e => !e.muerto);
@@ -272,10 +273,10 @@ function disparosAnillo(e, n) {
 // ── Habilidades ──
 function enemigoCercano(x, y, maxR = 340) {
   let mejor = null, d = maxR * maxR;
-  for (const e of J.enem) { if (e.muerto) continue; const q = (e.x - x) ** 2 + (e.y - y) ** 2; if (q < d) { d = q; mejor = e; } }
+  for (const e of J.enem) { if (e.muerto || e.brasero) continue; const q = (e.x - x) ** 2 + (e.y - y) ** 2; if (q < d) { d = q; mejor = e; } }
   return mejor;
 }
-const enPantallaVivos = () => J.enem.filter(e => !e.muerto && enPantalla(e.x, e.y, -10));
+const enPantallaVivos = () => J.enem.filter(e => !e.muerto && !e.brasero && enPantalla(e.x, e.y, -10));   // los braseros no atraen la puntería
 function usarHabilidades(dt) {
   const p = J.p;
   for (const id in J.hab) {

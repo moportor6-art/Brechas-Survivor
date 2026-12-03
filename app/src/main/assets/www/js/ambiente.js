@@ -43,7 +43,7 @@ function ambiente() {
   let n = 0;
   for (const e of J.enem) {
     if (n > 30) break;
-    const c = LUZ_MONSTRUO[e.tipo] || (e.jefe ? ELEMENTOS[(e.def || {}).elem || 'fuego'].color : null);
+    const c = e.brasero ? '#ffa040' : LUZ_MONSTRUO[e.tipo] || (e.jefe ? ELEMENTOS[(e.def || {}).elem || 'fuego'].color : null);
     if (c && enPantalla(e.x, e.y, 40)) { luz(e.x, e.y - 14, e.jefe ? 80 : 32, c, e.jefe ? 0.3 : 0.4); n++; }
   }
   for (const q of J.proy) { if (n++ > 60) break; luz(q.x, q.y, 22, ELEMENTOS[q.elem] ? ELEMENTOS[q.elem].color : '#ffffff', 0.35); }
@@ -53,7 +53,7 @@ function ambiente() {
 // ── Sangre ──
 // color según lo que es: roja (humanos y bestias), negra (no-muertos), verde o morada (babas), ceniza (espectros, sin mancha)
 const SANGRE = { zombi: '#5a1a12', esqueleto: null, liche: null, fantasma: null, fatuo: null, escarcha: null, baba: '#3f7a2a', lodo: '#4a2a5e',
-  magma: '#c0400e', ojo: '#6a0a1a', seta: '#7a5a3a', calabaza: '#c06010', frankenstein: '#2a3a10', vampiro: '#6a0010' };
+  magma: '#c0400e', ojo: '#6a0a1a', seta: '#7a5a3a', calabaza: '#c06010', frankenstein: '#2a3a10', vampiro: '#6a0010', arana: '#3a5a1a', larva: '#b8a050' };
 const sangreDe = e => (e.eco ? null : SANGRE[e.tipo] !== undefined ? SANGRE[e.tipo] : '#a3121a');
 const POLVO = { esqueleto: '#c8c0b0', liche: '#c8c0b0', fantasma: '#c8d4f0', fatuo: '#ffb060', escarcha: '#bfe8ff' };
 const GOTAS = {};
@@ -98,6 +98,7 @@ function gotas(x, y, color, n, fuerza = 90) {
   }
 }
 function sangreGolpe(e) {
+  if (e.brasero) return;
   if (ajustes.sangre === 'no' || Math.random() > (ajustes.sangre === 'reducida' ? 0.08 : 0.22)) return;
   const c = sangreDe(e); if (c) gotas(e.x, e.y - 18 * (e.escala || 1), c, 3, 60);
 }

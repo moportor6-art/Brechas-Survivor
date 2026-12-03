@@ -264,6 +264,10 @@ async function main() {
     const el = hacerElite(crearEnemigo('orco', J.p.x + 40, J.p.y, { escala: 1.4 })); el.vida = 1; golpear(el, 99, 'fuego', 'tajo');
     o.elite = !!el.afijo && J.suelo.some(s => s.tipo === 'cofrecito');
     o.tabla = /Tajo/.test(tablaDano());
+    J.suelo = []; for (const t of ['oro', 'cristal', 'escudo', 'rabia', 'prisa']) soltarObjeto(J.p.x + 3, J.p.y, t);
+    const oro0 = J.oro; await new Promise(r => setTimeout(r, 200)); o.powerups = J.suelo.length === 0 && J.oro > oro0 && J.p.inv > 3 && J.furia > 0;
+    J.braseroT = 0; eventosPaso(0.016); const br = J.enem.find(e => e.brasero); o.brasero = !!br;
+    if (br) { const k = J.kills; golpear(br, 99, 'fuego', 'tajo'); o.braseroSuelta = J.suelo.length === 1 && J.kills === k; }
     return o;
   });
   for (const [k, v] of Object.entries(mec)) if (!v) fail.push('mecánica: ' + k);

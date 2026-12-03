@@ -18,4 +18,4 @@ Convertidas a OGG para la app.
 
 ## Monstruos
 
-`assets/pj/m_*.png` (babas, murciélagos, fantasmas, fuegos fatuos, ojo, seta): diseños originales de Brechas dibujados píxel a píxel con `tools/monstruos.py` y validados/exportados con PixelHand (github.com/SirLichDevCraft/PixelHand, MIT).
+`assets/pj/m_*.png` (babas, murciélagos, fantasmas, fuegos fatuos, ojo, seta, araña, cuervo, larva, abominación, cabeza y mano): diseños originales de Brechas dibujados píxel a píxel con `tools/monstruos.py` y validados/exportados con PixelHand (github.com/SirLichDevCraft/PixelHand, MIT).
