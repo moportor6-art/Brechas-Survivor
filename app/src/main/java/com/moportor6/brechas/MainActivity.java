@@ -169,6 +169,8 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public float currentRefreshRate() { Display d = display(); return d == null ? 60 : d.getRefreshRate(); }
         @JavascriptInterface public void setRefreshRate(final float hz) { runOnUiThread(() -> applyRefreshRate(hz)); }
+        /** Salir del juego desde el botón ⏻ del menú (la confirmación la muestra la página). */
+        @JavascriptInterface public void salir() { runOnUiThread(() -> finish()); }
         /** Orientación: "auto" (gira con el teléfono), "vertical" u "horizontal" (fijas). */
         @JavascriptInterface public void setOrientation(final String modo) {
             runOnUiThread(() -> setRequestedOrientation("vertical".equals(modo) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT

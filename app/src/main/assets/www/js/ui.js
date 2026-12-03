@@ -155,7 +155,9 @@ function menu() {
   $('m-sfx').classList.toggle('off', !ajustes.sfx); $('m-mus').classList.toggle('off', !ajustes.mus);
   pantalla('menu');
 }
-function opciones() {
+let opDesde = 'menu';
+function opciones(desde) {
+  if (typeof desde === 'string') opDesde = desde;
   let info = {};
   try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
   $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -166,18 +168,27 @@ function opciones() {
 window.psBack = function () {
   if (window.EditorHUD && EditorHUD.abierto) { EditorHUD.cerrar(); return 'ok'; }
   if ($('graficos').style.display === 'flex') { cerrarGraficos(); return 'ok'; }
+  if (['respaldo', 'creditos', 'historial'].some(id => $(id).style.display === 'flex')) { opciones(); return 'ok'; }
+  if ($('opciones').style.display === 'flex') { cerrarOpciones(); return 'ok'; }   // (antes que la pausa: desde ahí también se abre)
   if (J && J.modo === 'consejo') { cerrarConsejo(); return 'ok'; }
   if (J && J.modo === 'juego') { alPausar(); return 'ok'; }
   if (J && J.modo === 'pausa') { seguir(); return 'ok'; }
-  if (['opciones', 'mejoras', 'logros', 'compendio', 'trajes', 'preparar'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
-  if ($('menu').style.display === 'flex') return 'exit';
+  if (['mejoras', 'logros', 'compendio', 'trajes', 'preparar', 'salir'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
+  if ($('menu').style.display === 'flex') { $('m-salir').click(); return 'ok'; }
   if (J && J.modo === 'fin') { alMenu(); return 'ok'; }
   return 'ok';
 };
 window.juegoSilencio = function (s) { silenciarMusica(s); if (s) guardarPartida(); if (s && J && J.modo === 'juego') alPausar(); };
 
 $('btn-op-gfx').onclick = () => pantallaGraficos('opciones');
-$('btn-p-gfx').onclick = () => pantallaGraficos('pausa');
+$('btn-p-op').onclick = () => opciones('pausa');
+// pestañas de Opciones: cada grupo en su panel
+for (const b of document.querySelectorAll('.op-pes')) b.onclick = () => { for (const x of document.querySelectorAll('.op-pes')) x.classList.toggle('on', x === b); for (const pn of document.querySelectorAll('.op-panel')) pn.hidden = pn.dataset.p !== b.dataset.p; sonar('select'); };
+// Salir del juego (menú): en la app cierra; en el navegador solo se puede cerrar la pestaña
+$('m-salir').onclick = () => { $('salir-web').textContent = NATIVO ? '' : (NATIVO === null ? 'En el navegador, cierra la pestaña para salir.' : ''); pantalla('salir'); };
+$('btn-salir-no').onclick = menu;
+$('btn-salir-si').onclick = () => { guardarPerfil(); try { if (NATIVO && NATIVO.salir) return NATIVO.salir(); } catch (e) { /* sin puente */ } window.close(); $('salir-web').textContent = 'En el navegador, cierra la pestaña para salir.'; };
+$('btn-otra').onclick = () => { const pj = J ? J.pj : perfil.ultimoPj; alMenu(); nuevaPartida(pj); pantalla(null); };
 $('btn-gfx-volver').onclick = cerrarGraficos;
 $('btn-p-hud').onclick = () => EditorHUD.abrir();
 $('op-sfx').value = Math.round(ajustes.sfx * 100); $('op-sfx-v').textContent = $('op-sfx').value + '%';
@@ -194,8 +205,9 @@ for (const id of ['btn-resp-volver', 'btn-cred-volver', 'btn-hist-volver']) $(id
 $('btn-mejoras').onclick = pantallaMejoras;
 $('btn-logros').onclick = pantallaLogros;
 for (const b of document.querySelectorAll('.btn-volver')) b.onclick = menu;
-$('btn-opciones').onclick = opciones;
-$('btn-op-volver').onclick = menu;
+$('btn-opciones').onclick = () => opciones('menu');
+const cerrarOpciones = () => (opDesde === 'pausa' && J && J.modo === 'pausa' ? pantalla('pausa') : menu());
+$('btn-op-volver').onclick = cerrarOpciones;
 $('btn-op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
 $('btn-op-reset').onclick = () => NATIVO && NATIVO.updReset();
 $('btn-pausa').onclick = alPausar;

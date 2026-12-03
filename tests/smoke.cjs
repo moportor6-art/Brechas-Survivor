@@ -356,7 +356,8 @@ async function main() {
   await shot('13-sangre');
   await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false, oscuro: true, sangre: 'normal' }); guardarAjustes(); alMenu(); });
   const back = await page.evaluate(() => window.psBack());
-  if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
+  if (!(await page.evaluate(() => document.getElementById('salir').style.display === 'flex'))) fail.push('Atrás en el menú no pide salir: ' + back);
+  await page.evaluate(() => menu());
   // v0.19: logros nuevos, compendio, consejos, mando y sonidos
   const v19 = await page.evaluate(async () => {
     const o = {}; perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null);
@@ -479,6 +480,17 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v27)) if (!v) fail.push('v0.27: ' + k);
+  // v0.29: menú ordenado: salir, opciones por pestañas, opciones desde la pausa, jugar otra vez y Atrás en todas las ventanas
+  const v29 = await page.evaluate(async () => {
+    const o = {}, vis = id => document.getElementById(id).style.display === 'flex';
+    alMenu(); document.getElementById('m-salir').click(); o.salir = vis('salir'); document.getElementById('btn-salir-no').click(); o.salirNo = vis('menu');
+    opciones('menu'); document.querySelector('.op-pes[data-p="sonido"]').click(); o.pestanas = !document.querySelector('.op-panel[data-p="sonido"]').hidden && document.querySelector('.op-panel[data-p="juego"]').hidden;
+    document.getElementById('btn-op-historial').click(); psBack(); o.atrasHistorial = vis('opciones'); psBack(); o.atrasOpciones = vis('menu');
+    nuevaPartida('caminante'); pantalla(null); alPausar(); document.getElementById('btn-p-op').click(); o.opPausa = vis('opciones'); document.getElementById('btn-op-volver').click(); o.vuelvePausa = vis('pausa');
+    seguir(); finPartida(false); await new Promise(r => setTimeout(r, 700)); document.getElementById('btn-otra').click(); o.otraVez = J && J.modo === 'juego' && J.t < 1;
+    pantallaGraficos('menu'); o.grupos = document.querySelectorAll('.gfx-grupo').length === 5; menu(); return o;
+  });
+  for (const [k, v] of Object.entries(v29)) if (!v) fail.push('v0.29: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

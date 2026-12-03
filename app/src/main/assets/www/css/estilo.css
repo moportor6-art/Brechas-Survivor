@@ -177,3 +177,12 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 #btn-zoom { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 112px; width: 46px; height: 40px; border-radius: 10px; border: 2px solid #fff5; background: #0007; color: #fff; font: 800 13px monospace; display: none; line-height: 1; }
 #btn-zoom small { display: block; font-size: 9px; opacity: .8; }
 .linea.aprende { flex-wrap: wrap; } .aprende-ico { display: flex; flex-wrap: wrap; gap: 3px; } .aprende-ico img { width: 22px; height: 22px; image-rendering: pixelated; }
+/* v0.29: Opciones por pestañas */
+.op-pestanas { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.op-pes { font: 700 14px sans-serif; color: #efe6dc; background: #140a0ccc; border: 2px solid #4a2a2e; border-radius: 10px; padding: 8px 12px; }
+.op-pes.on { border-color: #ffd84a; color: #ffd84a; }
+.op-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(620px, 94vw); min-height: 150px; padding: 14px; background: #140a0ccc; border: 2px solid #4a2a2e; border-radius: 14px; }
+.op-panel[hidden] { display: none; }
+.op-ayuda { margin: 0; padding-left: 18px; text-align: left; font-size: 14px; } .op-ayuda li { margin: 4px 0; }
+@media (orientation: portrait) { .op-pes { padding: 6px 8px; font-size: 13px; } .op-panel .ajuste { flex-wrap: wrap; justify-content: center; } }
+.gfx-grupo { width: 100%; max-width: 900px; margin: 14px 0 2px; color: #c8584a; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; border-bottom: 1px solid #5a2a2e88; }

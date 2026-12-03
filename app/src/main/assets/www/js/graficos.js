@@ -63,13 +63,17 @@ const FILAS_GFX = [
   ['bateria', '🔋 Modo batería', 'Encendido: 30 FPS, pantalla a 60 Hz, resolución baja y efectos reducidos. Automático: se enciende solo con 20% o menos y sin cargador.',
     [['no', 'Apagado'], ['si', 'Encendido'], ['auto', 'Automático']]],
 ];
+// v0.29: las filas van agrupadas (el título sale antes de la primera fila de cada grupo)
+const ORDEN_GFX = ['fps', 'res', 'fx', 'vfx', 'bateria', 'orientacion', 'zoom', 'zoomV', 'oscuro', 'sangre', 'temblor', 'minimapa', 'numeros', 'dps', 'verFps', 'texto', 'destellos', 'daltonico'];
+const GRUPO_GFX = { fps: '⚡ Rendimiento', orientacion: '📷 Cámara y orientación', oscuro: '🌑 Ambiente', minimapa: '🧭 HUD', texto: '♿ Accesibilidad' };
+const ordenGfx = () => ORDEN_GFX.map(k => FILAS_GFX.find(f => f[0] === k)).filter(Boolean).concat(FILAS_GFX.filter(f => !ORDEN_GFX.includes(f[0])));
 let gfxDesde = 'menu';
 function pintarGraficos() {
   const hz = NAT && NAT.currentRefreshRate ? Math.round(NAT.currentRefreshRate()) : null;
   const info = (hzPantalla.length ? `Pantalla: ${[...new Set(hzPantalla)].sort((a, b) => a - b).join(' / ')} Hz · ahora a ${hz} Hz` : 'En el navegador la frecuencia la decide la pantalla; en la app se ajusta sola.')
     + (BAT.nivel !== null ? ` · Batería: ${BAT.nivel}%${BAT.cargando ? ' (cargando)' : ''}` : '');
   $('gfx-lista').innerHTML = `<p class="sub">${info}</p>` + (ahorro() ? '<p class="gfx-on">🔋 Modo batería activo: 30 FPS, resolución baja y efectos reducidos.</p>' : '')
-    + FILAS_GFX.map(([k, t, ayuda, ops]) => `<div class="gfx-fila"><div class="gfx-lbl"><b>${t}</b><small>${ayuda}</small></div><div class="gfx-seg">${
+    + ordenGfx().map(([k, t, ayuda, ops]) => (GRUPO_GFX[k] ? `<h3 class="gfx-grupo">${GRUPO_GFX[k]}</h3>` : '') + `<div class="gfx-fila"><div class="gfx-lbl"><b>${t}</b><small>${ayuda}</small></div><div class="gfx-seg">${
       ops.map(([v, n]) => `<button type="button" class="gfx-op${String(ajustes[k]) === String(v) ? ' on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${n}</button>`).join('')}</div></div>`).join('');
   for (const b of $('gfx-lista').querySelectorAll('.gfx-op')) b.onclick = () => { ajustes[b.dataset.k] = JSON.parse(b.dataset.v); guardarAjustes(); aplicarGraficos(); pintarGraficos(); sonar('select', { vol: 0.5 }); };
 }

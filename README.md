@@ -187,6 +187,12 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.29
+- Menú ordenado: botón «⏻ Salir» en el menú principal (con confirmación; en la app cierra el juego) y «↻ Jugar otra vez» en la pantalla final.
+- Opciones por pestañas: Juego (apuntado, arcanas, consejos), Sonido (música, efectos, vibración), Pantalla (abre Gráficos), Controles (táctil, teclado, mando y cooperativo) y Datos (respaldo, historial, créditos, versión y actualizaciones).
+- Gráficos agrupado: Rendimiento, Cámara y orientación, Ambiente, HUD y Accesibilidad.
+- La pausa abre Opciones completas (y vuelve a la pausa). El botón Atrás funciona en todas las ventanas (respaldo, historial, créditos, salir) y en el menú pide salir.
+
 ## v0.28
 - Clases estrictas: cada personaje solo aprende lo propio de su oficio. Caminante (espadachín): espadas, hachas y frascos; Maga: magia; Caballera (paladina): martillo, lanza y cruz sagradas, agua bendita, escudo arrojadizo, aura y embestida; Cazadora: arco, trampas y halcón; Nigromante: sombra, sangre y huesos; Bárbaro y Carnicero: fuerza bruta; Pícaro: venenos, trampas y puñaladas; Druida: naturaleza, tormenta y luna; Bardo: música y trueno.
 - 13 armas de clase nuevas con evolución, ícono PixelHand y sonido: Estocada, Filo cruzado, Corte de viento, Escudo arrojadizo, Aura sagrada, Embestida, Flecha explosiva, Disparo perforante, Halcón, Golpe sísmico, Balada curativa, Nota cortante y Tambor de guerra.

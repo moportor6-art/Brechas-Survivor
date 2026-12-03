@@ -20,7 +20,7 @@
     <div class="menu-barra">
       <span class="chip oro" id="menu-oro"></span>
       <span class="chip" id="menu-records"></span>
-      <span class="menu-barra-der"><button class="chip boton" id="m-sfx" aria-label="Efectos">🔊</button><button class="chip boton" id="m-mus" aria-label="Música">♪</button></span>
+      <span class="menu-barra-der"><button class="chip boton" id="m-sfx" aria-label="Efectos">🔊</button><button class="chip boton" id="m-mus" aria-label="Música">♪</button><button class="chip boton" id="m-salir" aria-label="Salir del juego">⏻ Salir</button></span>
     </div>
     <div class="menu-cuerpo">
       <div class="menu-heroe">
@@ -65,11 +65,11 @@
   <div class="pantalla" id="pausa">
     <h2>Pausa</h2>
     <div class="pausa-cuerpo"><ul id="pausa-lista"></ul><div id="pausa-stats"></div></div>
-    <div class="pausa-botones"><button class="btn grande" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Guardar y salir</button><button class="btn gris" id="btn-rendirse">Rendirse (cobra el oro)</button></div>
+    <div class="pausa-botones"><button class="btn grande" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-op">⚙️ Opciones</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Guardar y salir</button><button class="btn gris" id="btn-rendirse">Rendirse (cobra el oro)</button></div>
   </div>
   <div class="pantalla" id="consejo"><div class="consejo-caja"><h2 id="consejo-titulo"></h2><p id="consejo-txt"></p><button class="btn" id="btn-consejo">Entendido</button></div></div>
   <div class="pantalla" id="fin"><div class="fin-cab"><div class="retrato" id="fin-retrato"></div><div><h2 id="fin-titulo"></h2><p class="sub" id="fin-sub"></p></div></div>
-    <div class="fin-stats" id="fin-stats"></div><div class="sub" id="fin-datos"></div><button class="btn" id="btn-fin">Volver al menú</button></div>
+    <div class="fin-stats" id="fin-stats"></div><div class="sub" id="fin-datos"></div><div class="op-fila"><button class="btn" id="btn-otra">↻ Jugar otra vez</button><button class="btn gris" id="btn-fin">Volver al menú</button></div></div>
   <div class="pantalla" id="mejoras"><h2>Mejoras permanentes</h2><p class="sub oro" id="mejoras-oro"></p><div id="mejoras-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="logros"><h2>Logros y misiones</h2><ul id="logros-lista"></ul><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="trajes"><h2>Trajes</h2><p class="sub oro" id="trajes-oro"></p><div id="trajes-lista"></div><button class="btn gris btn-volver">Volver</button></div>
@@ -82,18 +82,42 @@
   <div class="pantalla" id="compendio"><h2>Compendio</h2><div id="compendio-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="graficos"><h2>Gráficos</h2><div id="gfx-lista"></div><button class="btn gris" id="btn-gfx-volver">Volver</button></div>
   <div class="pantalla" id="opciones">
-    <h2>Opciones</h2><p class="sub" id="op-version"></p>
-    <button class="btn" id="btn-op-gfx">⚙️ Gráficos</button>
-    <label class="ajuste">Consejos del tutorial <select id="op-consejos"><option value="1">Sí</option><option value="0">No</option></select> <button class="btn gris chico" id="btn-op-consejos">Volver a verlos</button></label>
-    <label class="ajuste">Apuntado <select id="op-apuntado"><option value="auto">Automático (al más cercano)</option><option value="semi">Semi (al más cercano delante)</option><option value="manual">Manual (hacia donde miras)</option></select></label>
-    <label class="ajuste">Vibración <select id="op-vibrar"><option value="1">Sí</option><option value="0">No</option></select></label>
-    <label class="ajuste">Arcanas al empezar y al minuto 10 <select id="op-arcanas"><option value="1">Sí</option><option value="0">No</option></select></label>
-    <label class="ajuste">Música <input type="range" id="op-mus" min="0" max="100" step="5"> <span id="op-mus-v"></span></label>
-    <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
-    <div class="op-fila"><button class="btn gris" id="btn-op-respaldo">💾 Respaldo</button><button class="btn gris" id="btn-op-historial">📊 Historial</button><button class="btn gris" id="btn-op-creditos">📜 Créditos</button></div>
-    <div id="op-upd"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
+    <h2>Opciones</h2>
+    <div class="op-pestanas" id="op-pestanas">
+      <button class="op-pes on" data-p="juego">🎮 Juego</button><button class="op-pes" data-p="sonido">🔊 Sonido</button><button class="op-pes" data-p="pantalla">🖥️ Pantalla</button><button class="op-pes" data-p="controles">🕹️ Controles</button><button class="op-pes" data-p="datos">💾 Datos</button>
+    </div>
+    <div class="op-panel" data-p="juego">
+      <label class="ajuste">Apuntado <select id="op-apuntado"><option value="auto">Automático (al más cercano)</option><option value="semi">Semi (al más cercano delante)</option><option value="manual">Manual (hacia donde miras)</option></select></label>
+      <label class="ajuste">Arcanas al empezar y al minuto 10 <select id="op-arcanas"><option value="1">Sí</option><option value="0">No</option></select></label>
+      <label class="ajuste">Consejos del tutorial <select id="op-consejos"><option value="1">Sí</option><option value="0">No</option></select> <button class="btn gris chico" id="btn-op-consejos">Volver a verlos</button></label>
+    </div>
+    <div class="op-panel" data-p="sonido" hidden>
+      <label class="ajuste">Música <input type="range" id="op-mus" min="0" max="100" step="5"> <span id="op-mus-v"></span></label>
+      <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
+      <label class="ajuste">Vibración <select id="op-vibrar"><option value="1">Sí</option><option value="0">No</option></select></label>
+    </div>
+    <div class="op-panel" data-p="pantalla" hidden>
+      <p class="sub">FPS, resolución, efectos, cámara, orientación, HUD y accesibilidad.</p>
+      <button class="btn" id="btn-op-gfx">⚙️ Abrir gráficos y pantalla</button>
+    </div>
+    <div class="op-panel" data-p="controles" hidden>
+      <ul class="op-ayuda">
+        <li><b>Táctil:</b> arrastra en cualquier parte para moverte; ★ lanza la definitiva; 🔍 aleja la cámara; ×1 acelera; II pausa.</li>
+        <li><b>Teclado:</b> WASD o flechas para moverte, E o espacio para la definitiva, P o Esc para pausar.</li>
+        <li><b>Mando:</b> stick izquierdo para moverte, stick derecho para apuntar, A o Y definitiva, RB velocidad ×1.5, Start pausa, B atrás.</li>
+        <li><b>Cooperativo:</b> el jugador 2 usa las flechas o el segundo mando.</li>
+      </ul>
+      <p class="sub">Los botones del HUD se mueven desde la pausa → ✏️ Editar HUD.</p>
+    </div>
+    <div class="op-panel" data-p="datos" hidden>
+      <div class="op-fila"><button class="btn gris" id="btn-op-respaldo">💾 Respaldo</button><button class="btn gris" id="btn-op-historial">📊 Historial</button><button class="btn gris" id="btn-op-creditos">📜 Créditos</button></div>
+      <p class="sub" id="op-version"></p>
+      <div id="op-upd" class="op-fila"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
+    </div>
     <button class="btn gris" id="btn-op-volver">Volver</button>
   </div>
+  <div class="pantalla" id="salir"><div class="consejo-caja"><h2>¿Salir de Brechas Survivor?</h2><p>Tu progreso queda guardado en el teléfono.</p>
+    <div class="op-fila"><button class="btn" id="btn-salir-si">Salir</button><button class="btn gris" id="btn-salir-no">Seguir jugando</button></div><p class="sub" id="salir-web"></p></div></div>
 
   <script src="js/datos.js"></script>
   <script src="js/motor.js"></script>
