@@ -30,13 +30,16 @@ function dibujar() {
     spriteVfx('poison_aura_01', cuadroVfx('poison_aura_01', J.tb), J.p.x, J.p.y + 6, J.hab[id].r / 55, 0, 0.75);
   }
   dibujarVfx(true);
+  dibujarMonedas();
   // personajes y obstáculos ordenados por y (los de abajo tapan a los de arriba: puedes pasar detrás de un árbol)
   const lista = J.enem.filter(e => enPantalla(e.x, e.y, 60));
   lista.push(J.p);
   for (const o of J.mapa.obst) for (const pz of piezas(o)) if (enPantalla(pz.x, pz.y, 140)) lista.push(pz);
+  if (J.mundo === 'pradera') for (const o of J.cosas) if (enPantalla(o.x, o.y, 90)) lista.push({ cosa: o, y: o.y });
   lista.sort((a, b) => a.y - b.y);
   for (const e of lista) {
     if (e.obst) { dibujarPieza(e); continue; }
+    if (e.cosa) { dibujarCosa(e.cosa); continue; }
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1), 0, 0, 6.28); ctx.fill();
     if (e === J.p) {
       if (J.p.inv > 0 && Math.floor(J.tb * 20) % 2) continue;
@@ -65,6 +68,7 @@ function dibujar() {
     ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.t, t.x, t.y);
   }
   ctx.globalAlpha = 1;
+  etiquetaCosa();
   hud();
 }
 function portal(x, y, c) {
@@ -102,7 +106,7 @@ function hud() {
   const tt = J.mundo === 'pradera' ? reloj(J.t) : MUNDOS[J.mundo].nombre;
   ctx.strokeText(tt, W / 2, 28); ctx.fillText(tt, W / 2, 28);
   ctx.textAlign = 'left'; ctx.font = 'bold 12px monospace';
-  const info = `Nv ${J.nivel}  ☠ ${J.kills}  ⟁ ${J.brechas}`;
+  const info = `Nv ${J.nivel}  ☠ ${J.kills}  ⟁ ${J.brechas}  ◉ ${J.oro}`;
   ctx.strokeText(info, 10, 26); ctx.fillText(info, 10, 26);
   // vida
   ctx.fillStyle = '#3a0d14'; ctx.fillRect(10, 34, 140, 9); ctx.fillStyle = '#e8384f'; ctx.fillRect(10, 34, 140 * Math.max(0, p.vida / p.vidaMax), 9);

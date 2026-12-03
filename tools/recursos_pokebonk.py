@@ -19,7 +19,8 @@ BIOMAS = {
 }
 ARBOLES = {'oak', 'w_oak_big', 'w_pine_tall', 'w_pine_twin', 'w_willow', 'w_maple_red', 'w_blossom', 'w_birch_gold'}
 GRANDES = {'boulder', 'arch', 'hollowlog', 'log', 'stump', 'w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_rock_moss'}
-ALTO = {'tree': 118, 'big': 58, 'small': 30}   # alto objetivo en píxeles del mundo (un personaje LPC mide ~50)
+ALTO = {'tree': 118, 'big': 58, 'small': 30}
+COMUNES = {'altar': 70, 'greed': 68, 'boss': 78, 'rock': 42, 'berry': 66, 'cage': 50}   # alto en el mundo   # alto objetivo en píxeles del mundo (un personaje LPC mide ~50)
 
 
 def categoria(n):
@@ -77,6 +78,16 @@ if __name__ == '__main__':
         assert all(cats.values()), (b, cats)   # autocomprobación: cada mundo tiene árboles, objetos grandes y chicos
         idx[b] = {'objetos': pos, 'fuera': bool(cfg['fuera'])}
         print(b, cats, hoja.size)
+    # objetos con los que se interactúa (atlas común de PokéBonk; los cofres son Pokéballs y no se usan)
+    meta = json.load(open(f'{env}/common/atlas.json'))['sprites']
+    im = Image.open(f'{env}/common/atlas.png').convert('RGBA')
+    comunes = {}
+    for n, alto in COMUNES.items():
+        v = meta[n]; o = im.crop((v['x'], v['y'], v['x'] + v['w'], v['y'] + v['h'])); o = o.crop(o.getbbox())
+        comunes[n] = (o.resize((round(o.width * alto / o.height), alto), Image.LANCZOS), 'comun')
+    hoja, pos = empaquetar(comunes, 512)
+    hoja.save(f'{sal}/comun.png', optimize=True)
+    idx['_comun'] = {'objetos': pos}
     with open(js, 'w') as f:
         f.write('// Generado por tools/recursos_pokebonk.py. Arte de los mundos: PokéBonk (Charcher), con permiso del autor.\n')
         f.write('window.MUNDO_IDX = ' + json.dumps(idx, separators=(',', ':')) + ';\n')

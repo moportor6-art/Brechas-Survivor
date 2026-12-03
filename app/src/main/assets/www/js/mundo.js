@@ -21,6 +21,7 @@ const BIOMAS_BR = {
 };
 const OBJ_CAT = {};   // mundo → categoría → nombres de objetos de su hoja
 for (const [m, d] of Object.entries(window.MUNDO_IDX || {})) {
+  if (m[0] === '_') continue;
   OBJ_CAT[m] = { tree: [], big: [], small: [] };
   for (const [n, v] of Object.entries(d.objetos)) OBJ_CAT[m][v[4]].push(n);
 }
@@ -145,7 +146,7 @@ function patron(n) {
   const im = mimg(n);
   return im.complete && im.naturalWidth ? (PATRONES[n] = ctx.createPattern(im, 'repeat')) : null;
 }
-for (const m of Object.keys(window.MUNDO_IDX || {})) ['objetos', 'ground', 'path', 'cliff'].concat(MUNDO_IDX[m].fuera ? ['fuera'] : []).forEach(t => mimg(m + '/' + t));
+for (const m of Object.keys(window.MUNDO_IDX || {}).filter(k => k[0] !== '_')) ['objetos', 'ground', 'path', 'cliff'].concat(MUNDO_IDX[m].fuera ? ['fuera'] : []).forEach(t => mimg(m + '/' + t));
 function objeto(m, spr, x, y) {
   const v = MUNDO_IDX[m] && MUNDO_IDX[m].objetos[spr], im = mimg(m + '/objetos');
   if (!v || !im.complete || !im.naturalWidth) return;

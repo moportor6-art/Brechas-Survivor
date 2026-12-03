@@ -15,6 +15,7 @@ function carta(o) {
     const n = J && J.hab[o.id] ? J.hab[o.id].nivel : 0;
     return { color: el(o.id).color, titulo: hab(o.id).nombre, sub: n ? `Nivel ${n} → ${n + 1}` : `Nueva · ${el(o.id).nombre}`, txt: hab(o.id).desc + ' ' + el(o.id).efecto + '.' };
   }
+  if (o.tipo === 'pj') return { color: '#c79bff', titulo: PERSONAJES[o.id].nombre, sub: PERSONAJES[o.id].vida + ' de vida', txt: PERSONAJES[o.id].desc, retrato: o.id };
   if (o.tipo === 'obj') { const n = J.obj[o.id] || 0, d = OBJETOS[o.id]; return { color: '#8a8aa6', titulo: d.nombre, sub: n ? `Nivel ${n} → ${n + 1}` : 'Nuevo', txt: d.txt(d.val * (n + 1)) }; }
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
@@ -31,24 +32,32 @@ function mostrarCartas(titulo, ops, alElegir) {
     b.style.borderColor = c.color;
     if (c.color2) b.style.background = `linear-gradient(135deg, ${c.color}33, ${c.color2}33), #1b1530`;
     b.innerHTML = `<b style="color:${c.color}">${esc(c.titulo)}</b><small>${esc(c.sub)}</small><span>${esc(c.txt)}</span>`;
-    b.onclick = () => { pantalla(null); alElegir(o); };
+    if (c.retrato) b.insertAdjacentHTML('afterbegin', `<div class="retrato" style="background-image:url(assets/pj/${c.retrato}.png)"></div>`);
+    b.onclick = () => { sonar('confirm'); pantalla(null); alElegir(o); };
     cont.appendChild(b);
   }
   pantalla('cartas');
 }
 function mostrarSubida(ops) { J.modo = 'elegir'; mostrarCartas('¡Subiste al nivel ' + J.nivel + '!', ops, o => { aplicarOpcion(o); J.modo = 'juego'; }); }
-function mostrarRecompensa(ops) { J.modo = 'elegir'; mostrarCartas('Recompensa de la brecha', ops, o => { aplicarOpcion(o); salirBrecha(); J.modo = 'juego'; }); }
+function mostrarRecompensa(ops) {
+  const brecha = J.mundo !== 'pradera';
+  J.modo = 'elegir';
+  mostrarCartas(brecha ? 'Recompensa de la brecha' : 'Recompensa del desafío', ops, o => { aplicarOpcion(o); if (brecha) salirBrecha(); J.modo = 'juego'; });
+}
 
 function empezar() {
-  const ops = Object.keys(HABILIDADES).map(id => ({ tipo: 'hab', id }));
   J = null;
-  mostrarCartas('Elige tu primera habilidad', ops, o => { nuevaPartida('caminante', o.id); });
+  const ops = Object.keys(PERSONAJES).map(id => ({ tipo: 'pj', id }));
+  mostrarCartas('Elige personaje', ops, o => {
+    const hab = Object.keys(HABILIDADES).map(id => ({ tipo: 'hab', id }));
+    mostrarCartas(PERSONAJES[o.id].nombre + ': elige tu primera habilidad', hab, h => nuevaPartida(o.id, h.id));
+  });
 }
 function alPausar() {
   if (!J || J.modo === 'fin') return;
   if (J.modo === 'pausa') return seguir();
   if (J.modo !== 'juego') return;
-  J.modo = 'pausa';
+  J.modo = 'pausa'; sonar('pause');
   const linea = (t, v) => `<li><b>${esc(t)}</b> ${esc(v)}</li>`;
   let h = '';
   for (const id in J.hab) h += linea(J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre, J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel);
@@ -70,6 +79,7 @@ function finPartida(gano) {
   r.brechas = (r.brechas || 0) + J.brechas;
   if (gano) r.victorias = (r.victorias || 0) + 1;
   try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { /* sin guardado */ }
+  sonar(gano ? 'op_victory' : 'gameover');
   $('fin-titulo').textContent = gano ? '¡Venciste al Rey de las brechas!' : 'Caíste';
   $('fin-datos').innerHTML = `Tiempo ${reloj(J.t)} · Nivel ${J.nivel} · ${J.kills} derrotados · ${J.brechas} brechas cerradas`;
   setTimeout(() => pantalla('fin'), 600);
@@ -97,6 +107,10 @@ window.psBack = function () {
 };
 window.juegoSilencio = function (s) { if (s && J && J.modo === 'juego') alPausar(); };
 
+$('op-sfx').value = Math.round(ajustes.sfx * 100); $('op-sfx-v').textContent = $('op-sfx').value + '%';
+$('op-sfx').oninput = e => { volumen(e.target.value / 100); $('op-sfx-v').textContent = e.target.value + '%'; };
+$('op-sfx').onchange = () => sonar('xp', { min: 0 });
+document.addEventListener('click', e => { if (e.target.closest('.btn, #btn-pausa')) sonar('click', { vol: 0.6 }); });
 $('btn-jugar').onclick = empezar;
 $('btn-opciones').onclick = opciones;
 $('btn-op-volver').onclick = menu;

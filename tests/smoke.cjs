@@ -27,8 +27,9 @@ async function main() {
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(300); await shot('2-elegir');
+  await elegirCarta(); await sleep(300); await shot('2b-habilidad');
   await elegirCarta(); await sleep(200);
-  if (!(await page.evaluate(() => J && J.modo === 'juego'))) fail.push('no empezó la partida');
+  if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante'))) fail.push('no empezó la partida');
   // piloto: camina en círculos y elige la primera carta cuando sube de nivel
   const piloto = async (seg, foto) => {
     for (let i = 0; i < seg * 4; i++) {
@@ -40,6 +41,25 @@ async function main() {
     }
   };
   await piloto(12, '3-partida');
+  // cosas del mapa: santuario (bendición), mena (oro), cofre (cuesta oro y da carta), altar del desafío (jefe y recompensa)
+  const usar = tipo => page.evaluate(t => { const o = J.cosas.find(c => c.tipo === t && !c.usado); if (!o) return false; J.p.x = o.x; J.p.y = o.y + 4; return true; }, tipo);
+  if (!(await usar('santuario'))) fail.push('no hay santuarios');
+  await sleep(2600);
+  if (!(await page.evaluate(() => J.cosas.some(c => c.tipo === 'santuario' && c.usado)))) fail.push('el santuario no se activó');
+  await usar('mena'); await sleep(1500);
+  if (!(await page.evaluate(() => J.oro > 0))) fail.push('la mena no dio oro');
+  await page.evaluate(() => { J.oro += 50; }); await usar('cofre'); await sleep(1300);
+  if (!(await page.evaluate(() => J.modo === 'elegir' && /Cofre/.test(document.getElementById('cartas-titulo').textContent)))) fail.push('el cofre no se abrió');
+  await shot('3b-cofre'); await elegirCarta(); await sleep(200);
+  await usar('altar_jefe'); await sleep(3000);
+  if (!(await page.evaluate(() => J.jefe && J.jefe.altar))) fail.push('el altar no invocó al jefe');
+  await page.evaluate(() => { J.jefe.vida = 1; J.jefe.x = J.p.x + 30; J.jefe.y = J.p.y; });
+  for (let i = 0; i < 40 && !(await page.evaluate(() => /desafío/.test(document.getElementById('cartas-titulo').textContent) && J.modo === 'elegir')); i++) {
+    await page.evaluate(() => { if (J.modo === 'elegir') document.querySelector('.carta').click(); if (J.jefe) J.jefe.vida = 1; if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } }); await sleep(100);
+  }
+  if (!(await page.evaluate(() => /desafío/.test(document.getElementById('cartas-titulo').textContent)))) fail.push('el jefe del altar no dio recompensa');
+  await elegirCarta(); await sleep(200);
+  if (!(await page.evaluate(() => J.mundo === 'pradera' && J.modo === 'juego'))) fail.push('después del desafío no siguió la partida');
   await page.evaluate(() => { J.t = 200; J.hab.bola_fuego = J.hab.bola_fuego || { nivel: 1, t: 0, evo: false }; J.hab.cuchillas = { nivel: 3, t: 0, evo: false }; J.sigBrecha = J.t; });
   await sleep(400);
   if (!(await page.evaluate(() => !!J.portal))) fail.push('no apareció la brecha');
@@ -64,7 +84,7 @@ async function main() {
     await elegirCarta(); await sleep(300);
   }
   const vuelta = await page.evaluate(() => [J.mundo, J.brechas, J.sin.length + J.rel.size + Object.values(J.hab).filter(h => h.evo).length]);
-  if (vuelta[0] !== 'pradera' || vuelta[1] !== 1 || vuelta[2] !== 1) fail.push('al volver: ' + vuelta);
+  if (vuelta[0] !== 'pradera' || vuelta[1] !== 1 || vuelta[2] < 1) fail.push('al volver: ' + vuelta);
   await piloto(3);
   await page.evaluate(() => { J.t = AJUSTES_PARTIDA.duracion; });
   await sleep(600);

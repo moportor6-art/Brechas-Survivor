@@ -6,7 +6,15 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 
 ## Fase 1 (esta versión)
 
-- **Personaje:** el Caminante (sprites LPC). Eliges tu primera habilidad entre 9, una por elemento.
+- **6 personajes LPC con pasiva propia:** Caminante (+15% experiencia), Maga (+20% área, -10% recarga, 85 de vida),
+  Caballera (130 de vida, -2 de daño recibido, más lenta), Cazadora (+12% crítico, +10% velocidad), Nigromante (cada 20
+  derrotados se cura y gana daño) y Bárbaro (+25% daño, 120 de vida, -10% área). Después eliges tu primera habilidad.
+- **Sonido:** ~50 efectos (disparo propio de cada elemento, golpes, críticos, monedas, cofres, nivel, jefes, brecha,
+  terremoto, fusión, victoria…) del port de Godot de JayElDragon y de PXVLO, con permiso. Volumen en Opciones.
+- **Cosas en la Pradera (estilo Megabonk, arte de PokéBonk):** te quedas encima y se llena una barra.
+  Santuarios (bendición al azar), Altar de la codicia (más enemigos, más oro y experiencia), Altar del desafío (invoca a
+  un jefe de brecha; al vencerlo da recompensa de brecha y oro), menas de oro, arbustos de bayas (curan y vuelven a
+  crecer), jaulas (el prisionero te enseña algo) y cofres que cuestan oro (cada vez más). Los enemigos sueltan oro.
 - **9 elementos** con efecto propio en cada golpe: fuego (quema), hielo (ralentiza), rayo (salta), veneno (se acumula),
   sombra (roba vida), luz (crítico y más daño a jefes), roca (aturde), viento (empuja), agua (ralentiza y cura).
 - **9 habilidades** (proyectil, cadena, aura, órbita, pilar, lanza, buscadores, ola) con 5 niveles y **8 objetos**;

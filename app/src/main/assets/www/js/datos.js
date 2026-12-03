@@ -93,6 +93,16 @@ const RELIQUIAS = {
   lupa: { nombre: 'Ojo de halcón', desc: '+15% crítico y críticos x2.5.', icono: '✦' },
 };
 
+// Personajes jugables (hoja LPC en assets/pj, tools/lpc_componer.py): pasiva = bonos que se suman a los de la partida
+const PERSONAJES = {
+  caminante: { nombre: 'Caminante', desc: 'Equilibrado. +15% de experiencia.', vida: 100, bon: { xp: 0.15 } },
+  maga: { nombre: 'Maga', desc: '+20% área y -10% recarga, pero solo 85 de vida.', vida: 85, bon: { area: 0.2, cd: 0.1 } },
+  caballera: { nombre: 'Caballera', desc: '130 de vida y -2 de daño recibido, pero 8% más lenta.', vida: 130, armadura: 2, bon: { vel: -0.08 } },
+  cazadora: { nombre: 'Cazadora', desc: '+12% crítico y +10% velocidad.', vida: 95, bon: { crit: 0.12, vel: 0.1 } },
+  nigromante: { nombre: 'Nigromante', desc: 'Cada 20 enemigos derrotados te curas 8 de vida y ganas +1% de daño (hasta +40%).', vida: 95, bon: {} },
+  barbaro: { nombre: 'Bárbaro', desc: '+25% daño y 120 de vida, pero -10% área.', vida: 120, bon: { dano: 0.25, area: -0.1 } },
+};
+
 // Enemigos (hoja LPC en assets/pj). vida/daño/vel base; el tiempo los hace más fuertes
 const ENEMIGOS = {
   zombi:     { hoja: 'zombi', vida: 18, dano: 6, vel: 38, xp: 1, radio: 13 },

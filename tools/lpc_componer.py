@@ -19,6 +19,25 @@ PJ = {
     'orco': ('muscular', [('body/body.json', 'dark_green'), ('head/heads/fantasy/heads_orc_male.json', 'dark_green'), ('legs/pants/legs_pants.json', 'walnut'),
                           ('feet/boots/feet_boots_basic.json', 'black')]),
     'lobo': ('male', [('body/body.json', 'fur_grey'), ('head/heads/beast/heads_wolf_male.json', 'fur_grey'), ('legs/pants/legs_pants.json', 'charcoal')]),
+    # personajes jugables nuevos
+    'maga': ('female', [('body/body.json', 'light'), ('head/heads/human/heads_human_female.json', {'color_1': 'light', 'color_2': 'purple'}),
+                        ('head/faces/face_neutral.json', {'color_1': 'light', 'color_2': 'purple'}), ('feet/shoes/feet_shoes_basic.json', 'purple'),
+                        ('torso/dresses/dress_sash.json', 'purple'), ('hair/long/hair_long_straight.json', 'platinum'), ('headwear/hats/magic/hat_magic_wizard.json', 'purple')]),
+    'caballera': ('female', [('body/body.json', 'amber'), ('head/heads/human/heads_human_female.json', {'color_1': 'amber', 'color_2': 'blue'}),
+                             ('head/faces/face_neutral.json', {'color_1': 'amber', 'color_2': 'blue'}), ('legs/legs_armour.json', 'steel'),
+                             ('feet/boots/feet_boots_basic.json', 'black'), ('torso/armour/torso_armour_plate.json', 'steel'),
+                             ('hair/braids/hair_high_ponytail.json', 'blonde'), ('torso/cape/cape_solid.json', 'blue')]),
+    'cazadora': ('female', [('body/body.json', 'olive'), ('head/heads/human/heads_human_female.json', {'color_1': 'olive', 'color_2': 'green'}),
+                            ('head/faces/face_neutral.json', {'color_1': 'olive', 'color_2': 'green'}), ('legs/leggings/legs_leggings.json', 'forest'),
+                            ('feet/boots/feet_boots_basic.json', 'brown'), ('torso/armour/torso_armour_leather.json', {'color_1': 'walnut', 'color_2': 'bronze'}),
+                            ('hair/braids/hair_braid.json', 'redhead'), ('torso/backpack/quiver.json', 'quiver'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'forest')]),
+    'nigromante': ('male', [('body/body.json', 'taupe'), ('head/heads/human/heads_human_male.json', {'color_1': 'taupe', 'color_2': 'red'}),
+                            ('head/faces/face_neutral.json', {'color_1': 'taupe', 'color_2': 'red'}), ('legs/pants/legs_pants.json', 'black'),
+                            ('feet/boots/feet_boots_basic.json', 'black'), ('torso/jacket/torso_jacket_iverness.json', 'black'),
+                            ('hair/long/hair_long_messy.json', 'raven'), ('torso/cape/cape_tattered.json', 'purple')]),
+    'barbaro': ('muscular', [('body/body.json', 'bronze'), ('head/heads/human/heads_human_male.json', {'color_1': 'bronze', 'color_2': 'gray'}),
+                             ('head/faces/face_neutral.json', {'color_1': 'bronze', 'color_2': 'gray'}), ('legs/pants/legs_pants.json', 'brown'),
+                             ('feet/boots/feet_boots_basic.json', 'brown'), ('hair/beards/beards_beard.json', 'carrot'), ('hair/bald/hair_longhawk.json', 'carrot'), ('torso/torso_bandages.json', 'white')]),
     # jefes de brecha
     'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
     'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
@@ -66,7 +85,7 @@ class Gen:
             d = json.load(open(f'{self.r}/sheet_definitions/{defi}'))
             for k in sorted(k for k in d if k.startswith('layer_')):
                 L = d[k]
-                ruta = (L.get(body) or L.get('male')).replace('${head}', 'male')
+                ruta = (L.get(body) or L.get('male')).replace('${head}', 'female' if body == 'female' else 'male')
                 out.append((L['zPos'], ruta, d, color))
         rutas = []
         for _, ruta, d, color in out:

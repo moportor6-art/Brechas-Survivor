@@ -27,12 +27,14 @@
   <div class="pantalla" id="fin"><h2 id="fin-titulo"></h2><p class="sub" id="fin-datos"></p><button class="btn" id="btn-fin">Volver al menú</button></div>
   <div class="pantalla" id="opciones">
     <h2>Opciones</h2><p class="sub" id="op-version"></p>
+    <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
     <div id="op-upd"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
     <button class="btn gris" id="btn-op-volver">Volver</button>
   </div>
 
   <script src="js/datos.js"></script>
   <script src="js/motor.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/worldgen.js"></script>
   <script src="js/mundo-indice.js"></script>
   <script src="js/mundo.js"></script>
@@ -40,6 +42,7 @@
   <script src="js/vfx.js"></script>
   <script src="js/juego.js"></script>
   <script src="js/dibujo.js"></script>
+  <script src="js/interactivos.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>

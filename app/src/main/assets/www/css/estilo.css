@@ -17,3 +17,6 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 #pausa-lista { list-style: none; padding: 0; margin: 0; max-width: 560px; font-size: 14px; columns: 2; }
 #pausa-lista li { margin: 3px 0; }
 @media (max-height: 430px) { h1 { font-size: 40px; } .carta { width: 200px; min-height: 100px; } }
+.ajuste { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.ajuste input { width: 180px; accent-color: #c79bff; }
+.retrato { width: 96px; height: 96px; align-self: center; background-size: 864px 480px; background-position: -96px -192px; image-rendering: pixelated; margin: -8px 0 -4px; }
