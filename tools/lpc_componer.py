@@ -75,6 +75,14 @@ PJ = {
                            ('legs/pants/legs_pants.json', 'charcoal'), ('feet/boots/feet_boots_basic.json', 'black'),
                            ('torso/aprons/torso_aprons_apron.json', 'white'), ('headwear/coverings/hoods/hat_hood_sack_cloth.json', 'walnut')]),
 
+    # mercader errante (v0.19): viejo encapuchado con túnica y mochila
+    'mercader': ('male', [('body/body.json', 'taupe'), ('head/heads/human/heads_human_male_elderly.json', {'color_1': 'taupe', 'color_2': 'brown'}),
+                          ('feet/shoes/feet_shoes_basic.json', 'brown'), ('legs/pants/legs_pants.json', 'brown'), ('torso/shirts/longsleeve/torso_clothes_longsleeve_laced.json', 'brown'), ('torso/vest/torso_clothes_vest.json', 'walnut'),
+                          ('hair/beards/beards_beard.json', 'white'), ('torso/backpack/backpack.json', 'leather'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'maroon')]),
+    # jefe final del Camposanto (v0.20): el Sepulturero, enorme, con capucha de saco y capa raída
+    'sepulturero': ('male', [('body/body.json', 'zombie'), ('head/heads/undead/heads_zombie.json', 'zombie'), ('legs/pants/legs_pants.json', 'black'),
+                                 ('feet/boots/feet_boots_basic.json', 'black'), ('torso/aprons/torso_aprons_apron.json', 'charcoal'),
+                                 ('headwear/coverings/hoods/hat_hood_sack_cloth.json', 'black'), ('torso/cape/cape_tattered.json', 'black')]),
     'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
     'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
     'caballero': ('male', [('body/body.json', 'black'), ('head/heads/human/heads_human_male.json', {'color_1': 'black', 'color_2': 'red'}),

@@ -306,7 +306,7 @@ function usarHabilidades(dt) {
     if (H.t > 0) continue;
     H.t = valorHab(id, 'cd') * st.cd() * (J.balada > 0 ? 0.6 : 1);
     if (arc('eco_arcano') && Math.random() < 0.25) H.t = 0.18;   // Eco arcano: se repite enseguida
-    sonar({ cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock', tajo: 'op_slash', escudo: 'shot_fairy', flecha: 'shot_flying', invocar: 'shot_dark', torbellino: 'op_slash', meteoro: 'shot_beam', boomerang: 'shot_poison', enredadera: 'shot_water', cancion: 'op_thunder' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
+    sonar(SONIDO_HAB[id] || { cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock', tajo: 'op_slash', escudo: 'shot_fairy', flecha: 'shot_flying', invocar: 'shot_dark', torbellino: 'op_slash', meteoro: 'shot_beam', boomerang: 'shot_poison', enredadera: 'shot_water', cancion: 'op_thunder' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
     const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0) + (d.n ? st.cantidad() : 0);
     if (ARMAS[d.tipo]) { ARMAS[d.tipo](id, H, d, n, dano, area, ex, p); continue; }   // armas nuevas (armas.js)
     if (d.tipo === 'proyectil') {
@@ -514,7 +514,7 @@ function opcionesNivel() {
 }
 function aplicarOpcion(o) {
   if (o.tipo === 'hab') { if (J.hab[o.id]) J.hab[o.id].nivel++; else J.hab[o.id] = { nivel: 1, t: 0.3, evo: false, desde: J.t }; }
-  else if (o.tipo === 'obj') { J.obj[o.id] = (J.obj[o.id] || 0) + 1; if (o.id === 'corazon') { J.p.vidaMax += OBJETOS.corazon.val; curar(OBJETOS.corazon.val); } }
+  else if (o.tipo === 'obj') { J.obj[o.id] = (J.obj[o.id] || 0) + 1; (perfil.comp.obj = perfil.comp.obj || {})[o.id] = 1; if (o.id === 'corazon') { J.p.vidaMax += OBJETOS.corazon.val; curar(OBJETOS.corazon.val); } }
   else if (o.tipo === 'evo') { J.stats.evos = (J.stats.evos || 0) + 1; sonar('op_evolve'); vfx('light_aura_01', 0, 0, 1, { sigue: J.p, dy: 6, pasadas: 4 }); J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
   else if (o.tipo === 'sin') { J.stats.sinergias = (J.stats.sinergias || 0) + 1; sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
   else if (o.tipo === 'rel') { sonar('op_reward'); J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }

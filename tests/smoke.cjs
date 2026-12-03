@@ -357,6 +357,19 @@ async function main() {
   await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false, oscuro: true, sangre: 'normal' }); guardarAjustes(); alMenu(); });
   const back = await page.evaluate(() => window.psBack());
   if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
+  // v0.19: logros nuevos, compendio, consejos, mando y sonidos
+  const v19 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null);
+    o.sonidos = ['op_whip', 'op_throw', 'toll', 'shot_ghost', 'buy'].every(n => SONIDOS.includes(n)) && SONIDO_HAB.latigo === 'op_whip';
+    MANDO.mira[0] = [1, 0]; J.p.fx = 0; J.p.fy = 1; const a = apuntar(J.p, 300); o.stick = a.x > J.p.x && Math.abs(a.y - J.p.y) < 1; MANDO.mira[0] = [0, 0];
+    J.stats.ataudes = 1; J.compras = 3; J.segadoras = 1; J.diario = fechaHoy(); const r = cerrarPartida(false);
+    o.logros = perfil.logros.ataud1 && perfil.logros.segadora && perfil.logros.diario && r.nuevos.some(t => /ataúd/.test(t));
+    pantallaCompendio(); o.compendio = /Arcanas/.test(document.getElementById('compendio-lista').textContent) && /Pasivos/.test(document.getElementById('compendio-lista').textContent);
+    ajustes.consejos = true; perfil.consejos = {}; nuevaPartida('caminante'); pantalla(null); J.t = 26; perfil.consejos.inicio = true; perfil.consejos.cosas = true;
+    await new Promise(z => setTimeout(z, 150)); o.consejo = J.modo === 'consejo' && /Ritmo/.test(document.getElementById('consejo-titulo').textContent);
+    cerrarConsejo(); ajustes.consejos = false; return o;
+  });
+  for (const [k, v] of Object.entries(v19)) if (!v) fail.push('v0.19: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

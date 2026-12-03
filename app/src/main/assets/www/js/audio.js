@@ -11,7 +11,10 @@ const guardarAjustes = () => { try { localStorage.setItem(AJ_KEY, JSON.stringify
 const SONIDOS = ['hit', 'hurt', 'xp', 'levelup', 'chest', 'coin', 'heal', 'boss', 'bossDown', 'rift', 'descend', 'quake', 'fusion', 'gameover', 'click',
   'confirm', 'back', 'pause', 'select', 'error', 'break', 'burst1', 'burst3', 'shot_fire', 'shot_ice', 'shot_electric', 'shot_poison', 'shot_dark',
   'shot_fairy', 'shot_rock', 'shot_flying', 'shot_water', 'shot_nova', 'shot_beam', 'shot_orbit', 'op_crit', 'op_enemydie', 'op_evolve', 'op_revive',
-  'op_victory', 'op_warn', 'op_thunder', 'op_slash', 'op_laser', 'op_wind', 'op_boom', 'op_magnet', 'op_achievement', 'op_reward', 'op_gem'];
+  'op_victory', 'op_warn', 'op_thunder', 'op_slash', 'op_laser', 'op_wind', 'op_boom', 'op_magnet', 'op_achievement', 'op_reward', 'op_gem',
+  'op_whip', 'op_throw', 'op_bell', 'toll', 'shot_psychic', 'shot_ghost', 'shot_steel', 'buy'];
+// sonido propio de las armas de la v0.15 (manda sobre el del tipo y el del elemento)
+const SONIDO_HAB = { agua_bendita: 'op_throw', latigo: 'op_whip', hacha: 'op_throw', cruz: 'shot_steel', relampago: 'op_thunder', drenar: 'shot_ghost', granada: 'op_throw', espinas: 'shot_steel', haz: 'shot_psychic' };
 // sonido de disparo de cada elemento
 const SONIDO_ELEM = { fuego: 'shot_fire', hielo: 'shot_ice', rayo: 'shot_electric', veneno: 'shot_poison', sombra: 'shot_dark', luz: 'shot_fairy', roca: 'shot_rock', viento: 'shot_flying', agua: 'shot_water' };
 let actx = null, maestro = null, voces = 0;

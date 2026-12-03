@@ -14,6 +14,8 @@ function vibrar(ms, fuerza = 0.6) {
 // Apuntado: auto (al más cercano, como siempre), semi (al más cercano delante de ti; si no hay, hacia donde miras)
 // y manual (siempre hacia donde miras, como en Vampire Survivors). Lo usan proyectiles, flechas, dagas y el tajo.
 function apuntar(p, r) {
+  const mira = typeof MANDO !== 'undefined' && MANDO.mira && MANDO.mira[0];
+  if (mira && (mira[0] || mira[1])) return { x: p.x + mira[0] * 100, y: p.y + mira[1] * 100 };   // stick derecho: apuntas tú
   const m = ajustes.apuntado || 'auto', l = Math.hypot(p.fx, p.fy);
   if (m === 'auto' || !l) return enemigoCercano(p.x, p.y, r);
   const frente = { x: p.x + p.fx / l * 100, y: p.y + p.fy / l * 100 };
@@ -39,7 +41,7 @@ function segadoraPaso() {
   J.segadoras = (J.segadoras || 0) + 1;
   const [x, y] = puntoLibre(J.p.x, J.p.y, 240, 300), e = crearEnemigo('fantasma', x, y, { escala: 2.1 });
   Object.assign(e, { hoja: 'liche', segadora: true, nombre: 'La Segadora', vel: 120 + J.segadoras * 25, dano: 65535, vida: 1, vidaMax: 1, xp: 0, mov: 'flota' });
-  aviso('La Segadora viene por ti'); sonar('boss'); vibrar(500, 1); cam.temblor = 0.5;
+  aviso('La Segadora viene por ti'); sonar('toll'); vibrar(500, 1); cam.temblor = 0.5;
   vfx('dark_impact_03', x, y - 30, 2);
 }
 
@@ -58,7 +60,7 @@ function abrirTienda() {
     if (o.id === 'salir') { J.modo = 'juego'; return; }
     const t = TIENDA.find(x => x.id === o.id), pr = precioTienda(t);
     if (J.oro < pr) { sonar('error'); return abrirTienda(); }
-    J.oro -= pr; J.compras = (J.compras || 0) + 1; J.modo = 'juego';
+    J.oro -= pr; J.compras = (J.compras || 0) + 1; J.modo = 'juego'; sonar('buy');
     t.fn();
     if (J.modo === 'juego' && o.id !== 'mejora') abrirTienda();   // sigue comprando hasta que salgas
   });
@@ -84,7 +86,7 @@ function ponerAtaud(out) {
 function abrirAtaud(o) {
   perfil.stats['ataud_' + o.pj] = 1; guardarPerfil();
   aviso('¡' + PERSONAJES[o.pj].nombre + ' despierta! Ya puedes jugar con él');
-  sonar('op_achievement'); vibrar(300, 1); cam.temblor = 0.4;
+  sonar('op_bell'); sonar('op_achievement'); vibrar(300, 1); cam.temblor = 0.4; J.stats.ataudes = (J.stats.ataudes || 0) + 1;
   vfx('dark_impact_03', o.x, o.y - 20, 1.6); vfx('light_column_01', o.x, o.y, 1); particulas(o.x, o.y - 10, '#b06cff', 24, 120);
 }
 function dibujarAtaud(o) {   // ataúd de madera negra con cruz de plata

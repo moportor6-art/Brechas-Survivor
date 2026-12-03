@@ -1,10 +1,10 @@
 'use strict';
 // ─── Mando (Gamepad API, mapeo estándar: Xbox / PlayStation / genéricos) ───
-// Juego: stick izquierdo o cruceta para moverte, A o Y = definitiva ★, Start = pausa, B = atrás.
+// Juego: stick izquierdo o cruceta para moverte, stick derecho para apuntar, A o Y = definitiva ★, RB = velocidad ×1.5, Start = pausa, B = atrás.
 // Menús: stick o cruceta mueven el foco entre botones y cartas, A elige, B vuelve.
 // Cooperativo: con dos mandos, el 1 es del jugador 1 y el 2 del jugador 2; con uno solo, el mando es del jugador 2
 // (el 1 juega con el teclado WASD o el táctil).
-const MANDO = { dir: [[0, 0], [0, 0]], previo: {}, conectados: 0 };
+const MANDO = { dir: [[0, 0], [0, 0]], mira: [[0, 0], [0, 0]], previo: {}, conectados: 0 };
 const ZM = 0.22;   // zona muerta
 function padsConectados() { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); } catch (e) { return []; } }
 // qué mando le toca a cada jugador
@@ -23,6 +23,8 @@ function leerMandos() {
       const l = Math.hypot(x, y); if (l < ZM) x = y = 0; else if (l > 1) { x /= l; y /= l; }
     }
     MANDO.dir[j] = [x, y];
+    let mx = p ? p.axes[2] || 0 : 0, my = p ? p.axes[3] || 0 : 0; const lm = Math.hypot(mx, my);
+    MANDO.mira[j] = lm < 0.4 ? [0, 0] : [mx / lm, my / lm];
   }
   for (const p of pads) {   // botones: solo al bajar (no se repiten mientras siguen apretados)
     const prev = MANDO.previo[p.index] || [], ahora = p.buttons.map(b => b.pressed);
@@ -35,6 +37,7 @@ function leerMandos() {
       if (baja(0)) { const f = document.activeElement; if (f && f !== document.body && visible(f)) f.click(); else moverFoco(0, 1); }
     } else if (J && J.modo === 'juego') {
       if (baja(0) || baja(3)) { if (j === 0) definitiva(); else if (typeof definitivaP2 === 'function') definitivaP2(); }
+      if (baja(5) && j === 0) { ajustes.rapido = !ajustes.rapido; guardarAjustes(); pintarBotonVel(); aviso(ajustes.rapido ? 'Velocidad ×1.5' : 'Velocidad normal'); }
     }
     if (baja(1) && window.psBack) psBack();
     if (baja(9)) { if (J && (J.modo === 'juego' || J.modo === 'pausa')) alPausar(); else if (window.psBack) psBack(); }

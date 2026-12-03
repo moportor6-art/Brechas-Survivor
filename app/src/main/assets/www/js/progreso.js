@@ -37,6 +37,16 @@ const LOGROS = [
   { id: 'eco', txt: 'Vence a tu propio eco', ok: s => s.ecos >= 1, oro: 150 },
   { id: 'colosal', txt: 'Cierra una brecha de riesgo ☠☠☠', ok: s => s.anomalias >= 1, oro: 120 },
   { id: 'invasor', txt: 'Derrota a 3 jefes invasores (total)', ok: s => s.invasores >= 3, oro: 100 },
+  { id: 'arcanas5', txt: 'Prueba 5 arcanas distintas', ok: () => Object.keys(perfil.comp.arcanas || {}).length >= 5, oro: 120 },
+  { id: 'arcanas10', txt: 'Prueba las 10 arcanas', ok: () => Object.keys(perfil.comp.arcanas || {}).length >= 10, oro: 300 },
+  { id: 'ataud1', txt: 'Abre un ataúd sellado', ok: s => s.ataudes >= 1, oro: 150 },
+  { id: 'ataud3', txt: 'Libera a los tres personajes secretos', ok: s => s.ataudes >= 3, oro: 500 },
+  { id: 'diario', txt: 'Juega un desafío diario', ok: s => s.diarios >= 1, oro: 60 },
+  { id: 'diario7', txt: 'Juega 7 desafíos diarios (total)', ok: s => s.diarios >= 7, oro: 250 },
+  { id: 'segadora', txt: 'Ve a la Segadora cara a cara', ok: s => s.segadoras >= 1, oro: 100 },
+  { id: 'mercader', txt: 'Compra 15 veces al mercader (total)', ok: s => s.compras >= 15, oro: 120 },
+  { id: 'torre', txt: 'Vence a la Gárgola madre en la Torre', ok: s => s.victoriaTorre >= 1, oro: 400 },
+  { id: 'armas10', txt: 'Usa las 10 armas nuevas', ok: () => ['agua_bendita', 'latigo', 'hacha', 'cruz', 'grimorio', 'relampago', 'drenar', 'granada', 'espinas', 'haz'].every(k => perfil.comp.hab[k]), oro: 200 },
   { id: 'comp', txt: 'Descubre 12 sinergias en el compendio', ok: () => Object.keys(perfil.comp.sin).length >= 12, oro: 200 },
 ];
 // misiones diarias: 3 al día (las mismas todo el día); se cumplen en una sola partida
@@ -53,7 +63,8 @@ const MISIONES = [
 let perfil = { oro: 0, mejoras: {}, logros: {}, comprados: [], stats: {}, misiones: { dia: '', lista: [] }, comp: {}, eco: null };
 try { Object.assign(perfil, JSON.parse(localStorage.getItem(PERFIL_KEY)) || {}); } catch (e) { /* perfil nuevo */ }
 perfil.stats = Object.assign({ kills: 0, brechas: 0, partidas: 0, victorias: 0, mejorTiempo: (() => { try { return JSON.parse(localStorage.getItem('brechas.records')).mejorTiempo || 0; } catch (e) { return 0; } })(), cofres: 0, santuarios: 0,
-  desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0, victoriaMaldita: 0, victoriaClasico: 0, victoriaDificil: 0, mejorInfinito: 0 }, perfil.stats);
+  desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0, victoriaMaldita: 0, victoriaClasico: 0, victoriaDificil: 0, mejorInfinito: 0,
+  ataudes: 0, diarios: 0, segadoras: 0, compras: 0, victoriaTorre: 0, victoriaCamposanto: 0 }, perfil.stats);
 perfil.modo = perfil.modo || 'normal'; perfil.mapa = perfil.mapa || 'pradera';
 perfil.trajes = perfil.trajes || {}; perfil.trajesComprados = perfil.trajesComprados || []; perfil.maldicion = perfil.maldicion || 0;
 perfil.comp = Object.assign({ enem: {}, hab: {}, evo: {}, sin: {} }, perfil.comp);
@@ -89,6 +100,8 @@ function cerrarPartida(gano) {
   s.partidas++; s.kills += J.kills; s.brechas += J.brechas; s.cofres += J.stats.cofres; s.santuarios += J.stats.santuarios; s.desafios += J.stats.desafios;
   s.evos += J.stats.evos || 0; s.sinergias += J.stats.sinergias || 0;
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
+  s.ataudes += J.stats.ataudes || 0; s.diarios += J.diario ? 1 : 0; s.segadoras += J.segadoras || 0; s.compras += J.compras || 0;
+  if (gano && J.mapa.id === 'torre') s.victoriaTorre++; if (gano && J.mapa.id === 'camposanto') s.victoriaCamposanto++;
   guardarEco();
   s.mejorTiempo = Math.max(s.mejorTiempo, Math.floor(J.t)); s.nivelMax = Math.max(s.nivelMax, J.nivel);
   if (gano) { s.victorias++; s.victoriaMaldita = Math.max(s.victoriaMaldita, J.maldicion || 0); if (J.modoJuego === 'clasico') s.victoriaClasico++; if (J.modoJuego === 'dificil') s.victoriaDificil++; }
@@ -145,6 +158,8 @@ function pantallaCompendio() {
     sec('Enemigos', Object.keys(ENEMIGOS).map(id => ({ ok: C.enem[id], t: NOMBRES_ENEM[id] || id, hoja: ENEMIGOS[id].hoja, n: C.enem[id] + ' derrotados' }))) +
     sec('Jefes', Object.keys(JEFES).filter(id => id !== 'eco').map(id => ({ ok: C.enem[id], t: JEFES[id].nombre, hoja: JEFES[id].hoja, n: C.enem[id] + ' veces' }))) +
     sec('Armas y habilidades', Object.keys(HABILIDADES).map(id => ({ ok: C.hab[id], t: HABILIDADES[id].nombre, n: ELEMENTOS[HABILIDADES[id].elem].nombre, ico: ICONO_HAB[id] }))) +
+    sec('Pasivos', Object.keys(OBJETOS).map(id => ({ ok: C.obj && C.obj[id], t: OBJETOS[id].nombre, n: OBJETOS[id].txt(OBJETOS[id].val), ico: ICONO_OBJ[id] }))) +
+    sec('Arcanas', Object.keys(ARCANAS).map(id => ({ ok: (C.arcanas || {})[id], t: ARCANAS[id].nombre, n: ARCANAS[id].desc, ico: ARCANAS[id].ico }))) +
     sec('Evoluciones', Object.keys(EVOLUCIONES).map(id => ({ ok: C.evo[id], t: EVOLUCIONES[id].nombre, n: HABILIDADES[id].nombre, ico: ICONO_HAB[id] }))) +
     sec('Sinergias', sin);
   pantalla('compendio');

@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.19
+- 10 logros nuevos (arcanas, ataúdes, desafío diario, Segadora, mercader, Torre, armas nuevas) y el compendio suma Pasivos y Arcanas.
+- Consejos del tutorial para arcanas, mercader, ataúdes, velocidad/puntería y la Segadora.
+- Mando: el stick derecho apunta (en cualquier modo) y RB cambia la velocidad ×1.5.
+- Sonidos propios para las armas nuevas, el mercader (compra), la Segadora (campana) y los ataúdes.
+- El mercader tiene hoja LPC propia (viejo encapuchado con mochila).
+
 ## v0.18.1
 - Puente de pruebas para [OhMyGame](https://github.com/WhiteTowerAI/ohmygame): abriendo el juego con `?ohmygamePlaytest=1`, su agente lee el estado (`__OHMYGAME_PLAYTEST__.snapshot()`) y puede usar `reset`, `setSeed` (misma semilla = misma partida) y `step`. Sin ese parámetro no se activa nada.
 

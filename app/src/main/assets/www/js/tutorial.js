@@ -9,6 +9,11 @@ const CONSEJOS = {
   definitiva: ['Definitiva lista', () => `Toca el botón ★ (o E / espacio / botón Y del mando) para lanzar <b>${DEFINITIVAS[J.pj].nombre}</b>: ${DEFINITIVAS[J.pj].desc} Se recarga derrotando enemigos.`],
   invasion: ['Invasión', () => 'Dejaste cerrar una brecha y su mundo salió a la pradera, con su jefe debilitado. Si lo vences suelta monedas.'],
   eco: ['El Eco del caído', () => 'Tu partida anterior volvió como jefe, con su personaje y sus ataques. Si lo vences te deja su habilidad propia como <b>Legado</b>.'],
+  arcanas: ['Arcanas', () => 'Al empezar y al minuto 10 eliges una <b>Arcana</b>: cambia las reglas de toda la partida. Se pueden apagar en Opciones.'],
+  mercader: ['Mercader errante', () => 'Quédate encima para comprar con el oro de la partida: pociones, cargas de rerrolar, imán o una mejora. Cada compra sube los precios; vuelve en un rato.'],
+  ataud: ['Ataúd sellado', () => 'Algo duerme aquí. Quédate encima hasta que se llene la barra para abrirlo: libera a un <b>personaje secreto</b> para siempre.'],
+  velocidad: ['Ritmo y puntería', () => 'El botón <b>×1</b> de arriba acelera el juego a ×1.5 (RB en el mando). En Opciones puedes apuntar en automático, semi o manual; con mando, el stick derecho apunta.'],
+  segadora: ['La Segadora', () => 'Llegó la Segadora: no se la puede herir y mata de un toque. Vence al jefe final cuanto antes.'],
   final: ['El jefe final', () => 'Se acabó el tiempo: ' + nombreFinal() + ' vino por ti. Vencerlo gana la partida.'],
 };
 perfil.consejos = perfil.consejos || {};
@@ -26,7 +31,12 @@ function cerrarConsejo() { if (J && J.modo === 'consejo') { J.modo = 'juego'; pa
 function revisarConsejos() {
   if (!ajustes.consejos || !J || J.modo !== 'juego') return;
   if (J.t > 0.5 && mostrarConsejo('inicio')) return;
+  if (J.inter && J.inter.tipo === 'mercader' && mostrarConsejo('mercader')) return;
+  if (J.inter && J.inter.tipo === 'ataud' && mostrarConsejo('ataud')) return;
   if (J.inter && mostrarConsejo('cosas')) return;
+  if (J.mundo === 'pradera' && J.t > 2.5 && J.t < 3 && ajustes.arcanas !== false && !J.arcanaInicio && mostrarConsejo('arcanas')) return;
+  if (J.t > 25 && mostrarConsejo('velocidad')) return;
+  if (J.segadoras && mostrarConsejo('segadora')) return;
   if (J.portal) { if (J.portal.mundo === 'eco' && mostrarConsejo('eco')) return; if (J.portal.anom !== 'estable' && mostrarConsejo('anomalia')) return; if (mostrarConsejo('brecha')) return; }
   if (J.jefe && J.jefe.invasor && mostrarConsejo('invasion')) return;
   if (J.jefe && J.jefe.final && mostrarConsejo('final')) return;
