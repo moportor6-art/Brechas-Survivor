@@ -51,6 +51,36 @@ const ARMAS = {
     } };
     una(); if (ex.repite) for (let k = 1; k < ex.repite; k++) J.retrasos.push({ t: k * 0.35, fn: una });
     if (d.esquiva) p.inv = Math.max(p.inv, d.esquiva * (ex.esquiva || 1));
+    if (d.curaPct) { curar(p.vidaMax * d.curaPct * (ex.cura || 1)); texto(p.x, p.y - 50, '♪', '#9fe0ff'); }
+  },
+  linea(id, H, d, n, dano, area, ex, p) {   // estocada / disparo perforante: atraviesa en línea al más cercano
+    const obj = apuntar(p, 340); if (!obj) { H.t = 0.2; return; }
+    const largo = valorHab(id, 'largo') * area * (ex.largo || 1), a0 = Math.atan2(obj.y - p.y, obj.x - p.x);
+    const tiro = () => { for (const a of ex.abanico ? [a0 - 0.25, a0, a0 + 0.25] : [a0]) {
+      const x2 = p.x + Math.cos(a) * largo, y2 = p.y - 18 + Math.sin(a) * largo;
+      J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2, y2, color: d.colorLinea, v: 0.22, max: 0.22 });
+      vfx(E2K[d.elem] + '_slash_01' in VFX_IDX ? E2K[d.elem] + '_slash_01' : 'wind_slash_01', p.x + Math.cos(a) * 30, p.y - 18 + Math.sin(a) * 30, 0.7, { rot: a });
+      for (const e of J.enem) { if (e.muerto || e.brasero) continue; const t = (e.x - p.x) * Math.cos(a) + (e.y - p.y) * Math.sin(a);
+        if (t > 0 && t < largo && Math.abs(-(e.x - p.x) * Math.sin(a) + (e.y - p.y) * Math.cos(a)) < d.ancho + e.radio) golpear(e, dano, d.elem, id); }
+    } };
+    tiro(); if (ex.repite) for (let k = 1; k < ex.repite; k++) J.retrasos.push({ t: k * 0.12, fn: tiro });
+  },
+  cruzado(id, H, d, n, dano, area, ex, p) {   // filo cruzado: dos cortes en X sobre el más cercano
+    const r = valorHab(id, 'radio') * area * (ex.radio || 1);
+    const vivos = J.enem.filter(e => !e.muerto && !e.brasero && Math.hypot(e.x - p.x, e.y - p.y) < 260).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, n);
+    if (!vivos.length) { H.t = 0.25; return; }
+    for (const e of vivos) {
+      for (const a of [0.785, 2.356]) J.marcas.push({ tipo: 'tajo', x: e.x - Math.cos(a) * r * 0.5, y: e.y - 18 - Math.sin(a) * r * 0.5, r: r * 0.9, a, color: '#e8f0ff', v: 0.22, max: 0.22 });
+      vfx('wind_slash_01', e.x, e.y - 18, r / 50, { rot: 0.785 });
+      cerca(e.x, e.y - 10, r, o => golpear(o, dano, d.elem, id));
+    }
+  },
+  cono(id, H, d, n, dano, area, ex, p) {   // embestida: golpe en cono hacia delante que lanza lejos
+    const r = valorHab(id, 'radio') * area * (ex.radio || 1), o = apuntar(p, r * 1.8), a0 = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx);
+    J.marcas.push({ tipo: 'tajo', x: p.x, y: p.y - 12, r, a: a0, color: '#e8c890', v: 0.3, max: 0.3 });
+    vfx('rock_charge_01', p.x + Math.cos(a0) * r * 0.5, p.y - 10 + Math.sin(a0) * r * 0.5, r / 60, { rot: a0 }); cam.temblor = Math.max(cam.temblor, 0.1);
+    cerca(p.x, p.y - 10, r, e => { const da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a0 + 9.42) % 6.28) - 3.14);
+      if (da < 0.9) { golpear(e, dano, d.elem, id); if (!e.jefe) { empujar(e, 40); if (ex.aturde) e.aturdido = Math.max(e.aturdido || 0, ex.aturde); } } });
   },
   rayo_azar(id, H, d, n, dano, area, ex, p) {   // anillo del relámpago
     const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area * (ex.radio || 1);
@@ -151,9 +181,11 @@ function dibujarCruz(q) {
   ctx.restore();
 }
 
-// murciélagos (hoja del monstruo, chiquita) y avispas (a mano): antes eran bolitas de color
+const BUSCA_VIS = new Set(['murcielagos', 'enjambre', 'halcon']);
+// murciélagos (hoja del monstruo, chiquita), avispas (a mano) y el halcón (cuervo dorado): antes eran bolitas de color
 function dibujarBuscador(q) {
   const a = Math.atan2(q.vy, q.vx);
+  if (q.id === 'halcon') { dibujarPJTinte('m_cuervo', q.x, q.y + 12, q.vx > 0 ? 'der' : 'izq', 1 + Math.floor(J.tb * 14 + q.tam) % 4, 0.9, '#c8a060', 0.35); return; }
   if (q.id === 'murcielagos') { dibujarPJ('m_murcielago', q.x, q.y + 12, Math.abs(q.vx) > Math.abs(q.vy) ? (q.vx > 0 ? 'der' : 'izq') : q.vy > 0 ? 'abajo' : 'arriba', 1 + Math.floor(J.tb * 12 + q.tam) % 4, 0.85); return; }
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a); ctx.scale(1.7, 1.7);
   const ala = Math.sin(J.tb * 60) * 2;
@@ -162,5 +194,12 @@ function dibujarBuscador(q) {
   ctx.fillStyle = '#e8b828'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 2.8, 0, 0, 6.28); ctx.fill();
   ctx.fillStyle = '#1a1424'; ctx.fillRect(-2.5, -2.8, 1.4, 5.6); ctx.fillRect(0.5, -2.8, 1.4, 5.6);
   ctx.fillStyle = '#58b030'; ctx.fillRect(-7, -0.5, 2, 1);
+  ctx.restore();
+}
+function dibujarEscudoArma(q) {   // escudo de la Caballera girando: plata con cruz dorada
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 10); ctx.scale(ESC_ARMA, ESC_ARMA);
+  ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(7, -5); ctx.lineTo(6, 3); ctx.lineTo(0, 9); ctx.lineTo(-6, 3); ctx.lineTo(-7, -5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c8ccd8'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(6, -4.5); ctx.lineTo(5, 2.5); ctx.lineTo(0, 7.5); ctx.lineTo(-5, 2.5); ctx.lineTo(-6, -4.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd84a'; ctx.fillRect(-0.8, -5, 1.6, 10); ctx.fillRect(-3.5, -1.5, 7, 1.6);
   ctx.restore();
 }

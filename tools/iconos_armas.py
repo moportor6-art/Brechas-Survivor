@@ -151,6 +151,66 @@ def copo():
     contorno(g); pon(g, [(16, 16), (15, 16), (16, 15)], 'L')
     return g
 
+# v0.28: más armas de clase
+def espada(g, x0, y0, x1, y1):
+    linea(g, x0, y0, x1, y1, 'C', 3); linea(g, x0, y0, x1, y1, 'B', 1)
+def estocada():
+    g = lienzo(); espada(g, 6, 26, 26, 6); linea(g, 6, 21, 11, 26, 'a', 2); linea(g, 3, 29, 6, 26, 'W', 2)
+    for i in range(3): pon(g, [(28 - i, 3 + i)], 'L')
+    contorno(g); return g
+def filo():
+    g = lienzo(); espada(g, 5, 27, 27, 5); espada(g, 5, 5, 27, 27); contorno(g); pon(g, [(16, 16)], 'a'); return g
+def corte():
+    g = lienzo()
+    sombrear(g, lambda x, y: elipse(14, 16, 12, 13)(x, y) and not elipse(9, 16, 11, 13)(x, y), 16, 16, 10, 13, 'bBC')
+    contorno(g); pon(g, [(26, 10), (28, 16), (26, 22)], 'L'); return g
+def escudo_ic():
+    g = lienzo()
+    sombrear(g, poligono([(16, 3), (28, 7), (26, 19), (16, 29), (6, 19), (4, 7)]), 16, 14, 12, 13, 'bBC')
+    contorno(g); pon(g, [(15, y) for y in range(8, 23)] + [(16, y) for y in range(8, 23)] + [(x, 13) for x in range(10, 22)] + [(x, 14) for x in range(10, 22)], 'A'); return g
+def aura_ic():
+    g = lienzo()
+    sombrear(g, lambda x, y: elipse(16, 16, 13, 13)(x, y) and not elipse(16, 16, 9, 9)(x, y), 16, 16, 13, 13, 'aAA')
+    sombrear(g, elipse(16, 16, 5, 5), 16, 16, 5, 5, 'bBC'); contorno(g); pon(g, [(16, 5), (16, 27), (5, 16), (27, 16)], 'L'); return g
+def embestida_ic():
+    g = lienzo()
+    sombrear(g, poligono([(4, 10), (20, 6), (28, 16), (20, 26), (4, 22)]), 16, 16, 12, 10, 'bBC')
+    for y in (8, 16, 24): linea(g, 1, y, 6, y, 'a', 1)
+    contorno(g); pon(g, [(22, 12), (23, 13)], 'L'); return g
+def flecha_ex():
+    g = lienzo(); linea(g, 4, 28, 20, 12, 'W', 2); pon(g, [(3, 27), (5, 29), (2, 29)], 'a')
+    sombrear(g, elipse(24, 9, 6, 6), 24, 9, 6, 6, 'bBC'); contorno(g)
+    for x, y in ((28, 2), (30, 6), (31, 10), (25, 1)): pon(g, [(x, y)], 'A'); return g
+def perforante():
+    g = lienzo(); linea(g, 2, 16, 29, 16, 'W', 2)
+    sombrear(g, poligono([(24, 11), (31, 16), (24, 21)]), 27, 16, 3, 4, 'bBC'); pon(g, [(2, 13), (4, 13), (2, 19), (4, 19)], 'a')
+    for x in (10, 16): pon(g, [(x, 11), (x, 21)], 'A')
+    contorno(g); return g
+def halcon_ic():
+    g = lienzo()
+    sombrear(g, poligono([(2, 14), (14, 10), (16, 4), (19, 11), (30, 13), (19, 17), (17, 27), (14, 18)]), 16, 14, 12, 10, 'bBC')
+    pon(g, [(21, 12)], 'r'); pon(g, [(23, 13), (24, 14)], 'a'); contorno(g); return g
+def sismico():
+    g = lienzo()
+    sombrear(g, lambda x, y: y >= 20 and y <= 28, 16, 24, 14, 4, 'bBC')
+    for x0, h in ((6, 10), (14, 16), 22 and (22, 12)): sombrear(g, poligono([(x0 - 4, 21), (x0 + 4, 21), (x0, 21 - h)]), x0, 16, 4, h / 2, 'aAA')
+    contorno(g); pon(g, [(9, 24), (16, 26), (24, 23)], 'o'); return g
+def balada_ic():
+    g = lienzo()
+    sombrear(g, poligono([(8, 4), (12, 4), (24, 12), (24, 28), (8, 28)]), 15, 16, 8, 12, 'bBC')
+    for x in (12, 15, 18, 21): linea(g, x, 6, x, 26, 'W', 1)
+    contorno(g); pon(g, [(27, 6), (28, 7), (26, 8)], 'a'); return g
+def nota_ic():
+    g = lienzo()
+    sombrear(g, elipse(11, 23, 6, 5), 11, 23, 6, 5, 'bBC'); pon(g, [(16, y) for y in range(4, 23)] + [(17, y) for y in range(4, 23)], 'B')
+    linea(g, 17, 4, 25, 10, 'B', 2); contorno(g); pon(g, [(22, 18), (24, 16), (26, 18), (28, 16)], 'A'); return g
+def tambor_ic():
+    g = lienzo()
+    sombrear(g, lambda x, y: (6 <= x <= 26 and 12 <= y <= 26) or elipse(16, 12, 10, 4)(x, y), 16, 18, 10, 9, 'bBC')
+    sombrear(g, elipse(16, 12, 9, 3), 16, 12, 9, 3, 'wWW')
+    for x in range(7, 26, 4): linea(g, x, 14, x + 2, 25, 'a', 1)
+    linea(g, 22, 2, 18, 9, 'W', 2); contorno(g); return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -171,6 +231,19 @@ ICONOS = {
     'w-acorde': (nota, '#4a6ac8', '#ffe040', '#ffffff'),
     'w-humo': (humo, '#3a3a48', '#78a860', '#e0e0f0'),
     'w-nova': (copo, '#7ab8e8', '#ffffff', '#ffffff'),
+    'w-estocada': (estocada, '#b8c0d0', '#7a4a2a', '#ffffff'),
+    'w-filo': (filo, '#b8c0d0', '#c03030', '#ffffff'),
+    'w-corte': (corte, '#9fd8e8', '#ffffff', '#ffffff'),
+    'w-escudo': (escudo_ic, '#a8b0c8', '#e0b030', '#ffffff'),
+    'w-aura': (aura_ic, '#e8c860', '#fff0a0', '#ffffff'),
+    'w-embestida': (embestida_ic, '#8a6a4a', '#e0c890', '#fff0d0'),
+    'w-flecha-ex': (flecha_ex, '#c04020', '#ffb030', '#ffe0a0'),
+    'w-perforante': (perforante, '#8a9098', '#e0d0a0', '#ffffff'),
+    'w-halcon': (halcon_ic, '#8a6a40', '#e0b030', '#f0e0c0'),
+    'w-sismico': (sismico, '#6a5a48', '#a08868', '#e0d0b0'),
+    'w-balada': (balada_ic, '#b08850', '#58a0e0', '#fff0c0'),
+    'w-nota': (nota_ic, '#7a5ae0', '#ffe040', '#ffffff'),
+    'w-tambor': (tambor_ic, '#a04030', '#e0c070', '#fff0d0'),
 }
 
 def main():

@@ -187,6 +187,11 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.28
+- Clases estrictas: cada personaje solo aprende lo propio de su oficio. Caminante (espadachín): espadas, hachas y frascos; Maga: magia; Caballera (paladina): martillo, lanza y cruz sagradas, agua bendita, escudo arrojadizo, aura y embestida; Cazadora: arco, trampas y halcón; Nigromante: sombra, sangre y huesos; Bárbaro y Carnicero: fuerza bruta; Pícaro: venenos, trampas y puñaladas; Druida: naturaleza, tormenta y luna; Bardo: música y trueno.
+- 13 armas de clase nuevas con evolución, ícono PixelHand y sonido: Estocada, Filo cruzado, Corte de viento, Escudo arrojadizo, Aura sagrada, Embestida, Flecha explosiva, Disparo perforante, Halcón, Golpe sísmico, Balada curativa, Nota cortante y Tambor de guerra.
+- Las auras usan el efecto de su elemento (antes todas el de veneno). Balance por simulación: Halcón +80%, Nota cortante +30%, Aura sagrada −15% (además cura).
+
 ## v0.27
 - Cada sinergia ataca según su nombre (js/sinergias.js): Tornado ígneo/Ventisca/Tifón… un tornado que avanza y arrastra; Vapor/Humo negro/Plaga… una nube que se queda y frena; Plasma/Juicio/Electrocución… rayos en cadena; Magma/Géiser/Glaciar/Cristal… columnas que brotan del suelo; Granizo y Llama infernal… lluvia del cielo; Aurora/Purga/Arcoíris… un haz que atraviesa; Eclipse/Halo/Sol naciente… una onda (Imán terrestre y Abismo además atraen); Espectros… fantasmas que persiguen.
 - Al lanzarse se ve el nombre de la sinergia; la carta y el compendio dicen qué forma tiene.

@@ -29,7 +29,8 @@ function dibujar() {
   for (const id in J.hab) if (J.hab[id].r) {   // aura (nube tóxica): suelo teñido + aura KanaWorks
     ctx.fillStyle = ELEMENTOS[HABILIDADES[id].elem].color; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.ellipse(J.p.x, J.p.y - 8, J.hab[id].r, J.hab[id].r * 0.75, 0, 0, 6.28); ctx.fill();
     ctx.globalAlpha = 0.45 + Math.sin(J.tb * 4) * 0.1; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;   // borde: se ve hasta dónde llega
-    spriteVfx('poison_aura_01', cuadroVfx('poison_aura_01', J.tb), J.p.x, J.p.y + 6, J.hab[id].r / 55, 0, 0.75);
+    const au = E2K[HABILIDADES[id].elem] + '_aura_01', an = VFX_IDX[au] ? au : 'poison_aura_01';   // cada aura con el de su elemento
+    spriteVfx(an, cuadroVfx(an, J.tb), J.p.x, J.p.y + 6, J.hab[id].r / 55, 0, 0.75);
   }
   dibujarVfx(true);
   dibujarMonedas();
@@ -82,10 +83,10 @@ function dibujar() {
     if (HABILIDADES[id].icono_orb) pintarIcono(HABILIDADES[id].icono_orb, x - 13, y - 13 + Math.sin(J.tb * 4 + a) * 2, 26); else
     if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.62 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
   for (const q of J.proy) if (q.flecha) dibujarFlecha(q.x, q.y, Math.atan2(q.vy, q.vx));
-  for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q);
+  for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q); else if (q.escudo) dibujarEscudoArma(q);
   dibujarZonas(false); dibujarSinergiasFx();
-  for (const q of J.proy) if (q.busca && (q.id === 'murcielagos' || q.id === 'enjambre')) dibujarBuscador(q);
-  for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha || (q.busca && (q.id === 'murcielagos' || q.id === 'enjambre'))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const q of J.proy) if (q.busca && BUSCA_VIS.has(q.id)) dibujarBuscador(q);
+  for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);

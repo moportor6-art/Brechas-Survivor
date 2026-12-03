@@ -95,21 +95,48 @@ const HABILIDADES = {
     dano: [10, 13, 16, 20, 25], cd: [4, 3.7, 3.4, 3.1, 2.8], radio: [70, 76, 82, 90, 100] },
   nova_helada: { nombre: 'Nova helada', elem: 'hielo', tipo: 'golpe', blanco: 'yo', vfxG: 'ice_aura_01', lento: 2, desc: 'Una explosión de hielo a tu alrededor que congela el paso.',
     dano: [18, 23, 29, 36, 44], cd: [3.2, 3, 2.8, 2.6, 2.4], radio: [85, 92, 100, 110, 122] },
+  // v0.28: más armas de clase para que cada personaje tenga solo habilidades coherentes
+  estocada: { nombre: 'Estocada', elem: 'viento', tipo: 'linea', ancho: 16, colorLinea: '#dfe8f0', desc: 'Una estocada rapidísima que atraviesa en línea al enemigo más cercano.',
+    dano: [20, 25, 31, 38, 47], cd: [1.3, 1.2, 1.1, 1.0, 0.9], largo: [110, 120, 130, 142, 156] },
+  filo_cruzado: { nombre: 'Filo cruzado', elem: 'viento', tipo: 'cruzado', desc: 'Dos cortes en cruz sobre el enemigo más cercano.',
+    dano: [18, 23, 28, 35, 43], cd: [1.7, 1.6, 1.45, 1.3, 1.15], radio: [46, 50, 54, 58, 64] },
+  corte_viento: { nombre: 'Corte de viento', elem: 'viento', tipo: 'proyectil', desc: 'Lanzas el filo de la espada como una onda de viento que atraviesa.',
+    dano: [15, 19, 24, 30, 37], cd: [1.4, 1.3, 1.2, 1.1, 1.0], n: [1, 1, 2, 2, 3], vel: 300, perfora: 3 },
+  escudo_arrojadizo: { nombre: 'Escudo arrojadizo', elem: 'luz', tipo: 'boomerang', escudoVis: true, desc: 'Lanzas el escudo: rebota entre enemigos y vuelve a tu brazo.',
+    dano: [18, 23, 29, 36, 44], cd: [1.8, 1.7, 1.55, 1.4, 1.25], n: [1, 1, 1, 2, 2], vel: 240 },
+  aura_sagrada: { nombre: 'Aura sagrada', elem: 'luz', tipo: 'aura', cura: 1, desc: 'Luz a tu alrededor que quema a los malditos y te cura poco a poco.',
+    dano: [4, 5, 7, 8, 10], cd: [0.7, 0.66, 0.62, 0.58, 0.54], radio: [60, 66, 72, 80, 88] },
+  embestida: { nombre: 'Embestida', elem: 'roca', tipo: 'cono', desc: 'Embistes hacia delante: golpea y lanza lejos a los de enfrente.',
+    dano: [20, 25, 31, 38, 47], cd: [2.4, 2.25, 2.1, 1.95, 1.8], radio: [70, 76, 82, 90, 100] },
+  flecha_explosiva: { nombre: 'Flecha explosiva', elem: 'fuego', tipo: 'proyectil', flechaVis: true, desc: 'Una flecha con pólvora que estalla al dar en el blanco.',
+    dano: [18, 23, 29, 36, 44], cd: [1.6, 1.5, 1.4, 1.3, 1.2], n: [1, 1, 2, 2, 3], vel: 330, radio: 38 },
+  disparo_perforante: { nombre: 'Disparo perforante', elem: 'viento', tipo: 'linea', ancho: 10, colorLinea: '#f0e0b0', desc: 'Un tiro tensado al máximo que atraviesa toda una fila.',
+    dano: [24, 30, 37, 46, 56], cd: [2.0, 1.85, 1.7, 1.55, 1.4], largo: [260, 280, 300, 320, 350] },
+  halcon: { nombre: 'Halcón', elem: 'viento', tipo: 'buscador', desc: 'Tu halcón se lanza en picada sobre los enemigos.',
+    dano: [29, 36, 45, 56, 68], cd: [1.6, 1.5, 1.4, 1.3, 1.2], n: [1, 1, 2, 2, 3], vel: 240 },   // +80% tras la simulación
+  golpe_sismico: { nombre: 'Golpe sísmico', elem: 'roca', tipo: 'golpe', blanco: 'cercano', vfxG: 'rock_column_01', aturde: 0.5, desc: 'Golpeas el suelo y la tierra revienta bajo el enemigo más cercano.',
+    dano: [24, 30, 37, 46, 56], cd: [2.4, 2.25, 2.1, 1.95, 1.8], n: [1, 1, 1, 2, 2], radio: [46, 50, 55, 60, 66] },
+  balada: { nombre: 'Balada curativa', elem: 'agua', tipo: 'golpe', blanco: 'yo', vfxG: null, colorOnda: '#9fe0ff', curaPct: 0.05, lento: 0.5, desc: 'Una balada que te cura y aturde un poco a los que la oyen.',
+    dano: [8, 10, 12, 15, 18], cd: [5, 4.7, 4.4, 4.1, 3.8], radio: [80, 86, 92, 100, 110] },
+  nota_cortante: { nombre: 'Nota cortante', elem: 'rayo', tipo: 'proyectil', desc: 'Notas afiladas que vuelan hacia el enemigo y lo atraviesan.',
+    dano: [17, 21, 26, 32, 40], cd: [1.1, 1.0, 0.95, 0.9, 0.8], n: [1, 2, 2, 3, 3], vel: 280, perfora: 1 },
+  tambor: { nombre: 'Tambor de guerra', elem: 'roca', tipo: 'golpe', blanco: 'yo', vfxG: null, colorOnda: '#f0c080', aturde: 0.7, desc: 'Un redoble que retumba y deja aturdidos a los que te rodean.',
+    dano: [12, 15, 19, 24, 29], cd: [3.4, 3.2, 3.0, 2.8, 2.6], radio: [90, 98, 106, 116, 128] },
 };
-// Qué puede aprender cada personaje (además de su habilidad propia): identidad de clase.
+// Qué puede aprender cada personaje (además de su habilidad propia): identidad de clase (v0.28: listas estrictas).
 const CLASES = {
-  caminante: ['cuchillas', 'lanza', 'hacha', 'cruz', 'latigo', 'espinas', 'granada', 'agua_bendita', 'martillo_sagrado', 'bola_fuego', 'pilar'],
-  maga: ['bola_fuego', 'esquirla', 'cadena', 'relampago', 'haz', 'grimorio', 'nube', 'ola', 'nova_helada', 'pilar'],
-  caballera: ['martillo_sagrado', 'lanza', 'cruz', 'agua_bendita', 'haz', 'hacha', 'pilar', 'espinas', 'grito_guerra'],
-  cazadora: ['lluvia_flechas', 'cuchillas', 'espinas', 'granada', 'hacha', 'lanza', 'latigo', 'enjambre'],
-  nigromante: ['calavera_aullante', 'murcielagos', 'drenar', 'grimorio', 'latigo', 'nube', 'esquirla', 'espinas'],
-  barbaro: ['grito_guerra', 'hacha', 'pilar', 'espinas', 'granada', 'latigo', 'lanza'],
-  picaro: ['bomba_humo', 'cuchillas', 'espinas', 'granada', 'latigo', 'drenar', 'nube', 'cruz', 'enjambre'],
-  druida: ['enjambre', 'ola', 'nube', 'espinas', 'pilar', 'relampago', 'esquirla', 'haz'],
-  bardo: ['acorde', 'cadena', 'relampago', 'cuchillas', 'haz', 'lanza', 'cruz', 'ola'],
-  esqueleto: ['calavera_aullante', 'hacha', 'espinas', 'latigo', 'drenar', 'murcielagos', 'grito_guerra', 'lanza'],
-  liche: ['calavera_aullante', 'murcielagos', 'drenar', 'esquirla', 'nova_helada', 'haz', 'nube', 'cadena'],
-  carnicero: ['grito_guerra', 'latigo', 'espinas', 'granada', 'drenar', 'pilar', 'bomba_humo', 'lanza'],
+  caminante: ['cuchillas', 'hacha', 'estocada', 'filo_cruzado', 'corte_viento', 'grito_guerra', 'granada'],   // espadachín errante
+  maga: ['bola_fuego', 'esquirla', 'cadena', 'relampago', 'haz', 'grimorio', 'nube', 'ola', 'nova_helada', 'pilar'],   // hechicera
+  caballera: ['martillo_sagrado', 'lanza', 'cruz', 'agua_bendita', 'escudo_arrojadizo', 'aura_sagrada', 'embestida'],   // paladina con escudo
+  cazadora: ['lluvia_flechas', 'flecha_explosiva', 'disparo_perforante', 'halcon', 'espinas', 'cuchillas'],   // arquera y trampera
+  nigromante: ['calavera_aullante', 'murcielagos', 'drenar', 'grimorio', 'latigo', 'nube'],   // sombra, sangre y huesos
+  barbaro: ['grito_guerra', 'hacha', 'golpe_sismico', 'embestida', 'filo_cruzado'],   // fuerza bruta
+  picaro: ['bomba_humo', 'espinas', 'granada', 'nube', 'cuchillas', 'estocada'],   // venenos, trampas y puñaladas
+  druida: ['enjambre', 'ola', 'nube', 'espinas', 'pilar', 'relampago', 'haz'],   // naturaleza, tormenta y luna
+  bardo: ['acorde', 'cadena', 'relampago', 'balada', 'nota_cortante', 'tambor'],   // música y trueno
+  esqueleto: ['calavera_aullante', 'hacha', 'grito_guerra', 'murcielagos', 'filo_cruzado', 'embestida'],   // guerrero no muerto
+  liche: ['calavera_aullante', 'murcielagos', 'drenar', 'esquirla', 'nova_helada', 'nube', 'cadena'],   // hechicero no muerto
+  carnicero: ['grito_guerra', 'latigo', 'embestida', 'golpe_sismico', 'filo_cruzado'],   // bruto sanguinario
 };
 const aprende = (pj, id) => !CLASES[pj] || CLASES[pj].includes(id);
 
@@ -171,6 +198,19 @@ const EVOLUCIONES = {
   acorde: { obj: 'pergamino', nombre: 'Sinfonía de la tormenta', desc: 'El acorde suena dos veces y llega más lejos.', mult: 1.7, extra: { radio: 1.25, repite: 2 } },
   bomba_humo: { obj: 'capa', nombre: 'Velo de sombras', desc: 'Humo más grande y más tiempo intocable.', mult: 1.7, extra: { radio: 1.3, esquiva: 2 } },
   nova_helada: { obj: 'alcance', nombre: 'Invierno eterno', desc: 'Una nova enorme que congela casi del todo.', mult: 1.7, extra: { radio: 1.3, lento: 2 } },
+  estocada: { obj: 'botas', nombre: 'Mil estocadas', desc: 'Tres estocadas seguidas, más largas.', mult: 1.6, extra: { repite: 3, largo: 1.3 } },
+  filo_cruzado: { obj: 'fuerza', nombre: 'Cruz del verdugo', desc: 'Cortes en cruz sobre dos enemigos, más grandes.', mult: 1.7, extra: { n: 1, radio: 1.3 } },
+  corte_viento: { obj: 'alcance', nombre: 'Vendaval cortante', desc: 'Más cortes que atraviesan a todos.', mult: 1.6, extra: { n: 2, perfora: 6 } },
+  escudo_arrojadizo: { obj: 'armadura', nombre: 'Égida', desc: 'Dos escudos más grandes y te bloquea un golpe cada vez que vuelven.', mult: 1.7, extra: { n: 1, bloquea: true } },
+  aura_sagrada: { obj: 'corazon', nombre: 'Santuario viviente', desc: 'Aura más grande que cura el triple.', mult: 1.6, extra: { radio: 1.3, cura: 3 } },
+  embestida: { obj: 'armadura', nombre: 'Ariete', desc: 'Embestida enorme que aturde a todos.', mult: 1.7, extra: { radio: 1.35, aturde: 1 } },
+  flecha_explosiva: { obj: 'alcance', nombre: 'Saeta de dragón', desc: 'Más flechas con explosiones enormes.', mult: 1.6, extra: { n: 2, radio: 1.5 } },
+  disparo_perforante: { obj: 'prisa', nombre: 'Disparo del ocaso', desc: 'Tres tiros en abanico.', mult: 1.6, extra: { abanico: true } },
+  halcon: { obj: 'botas', nombre: 'Rey de los cielos', desc: 'Una bandada de halcones.', mult: 1.6, extra: { n: 3 } },
+  golpe_sismico: { obj: 'fuerza', nombre: 'Terremoto', desc: 'La tierra revienta bajo varios enemigos y tiembla todo.', mult: 1.7, extra: { n: 2, radio: 1.3, aturde: 2 } },
+  balada: { obj: 'corazon', nombre: 'Himno de los héroes', desc: 'Cura el doble y suena más lejos.', mult: 1.5, extra: { radio: 1.3, cura: 2 } },
+  nota_cortante: { obj: 'pergamino', nombre: 'Fuga en re menor', desc: 'Una lluvia de notas que atraviesan a todos.', mult: 1.6, extra: { n: 2, perfora: 5 } },
+  tambor: { obj: 'pergamino', nombre: 'Redoble del fin', desc: 'El tambor suena dos veces y aturde el doble.', mult: 1.7, extra: { repite: 2, aturde: 2 } },
 };
 
 // Sinergias: dos habilidades se funden (se ganan en las brechas). Cada golpe de una aplica el elemento de la otra,

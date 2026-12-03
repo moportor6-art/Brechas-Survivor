@@ -15,7 +15,9 @@ const SONIDOS = ['hit', 'hurt', 'xp', 'levelup', 'chest', 'coin', 'heal', 'boss'
   'op_whip', 'op_throw', 'op_bell', 'toll', 'shot_psychic', 'shot_ghost', 'shot_steel', 'buy'];
 // sonido propio de las armas de la v0.15 (manda sobre el del tipo y el del elemento)
 const SONIDO_HAB = { agua_bendita: 'op_throw', latigo: 'op_whip', hacha: 'op_throw', cruz: 'shot_steel', relampago: 'op_thunder', drenar: 'shot_ghost', granada: 'op_throw', espinas: 'shot_steel', haz: 'shot_psychic',
-  martillo_sagrado: 'shot_fairy', grito_guerra: 'op_boom', lluvia_flechas: 'shot_flying', calavera_aullante: 'shot_ghost', enjambre: 'shot_poison', acorde: 'op_thunder', bomba_humo: 'shot_poison', nova_helada: 'shot_ice' };
+  martillo_sagrado: 'shot_fairy', grito_guerra: 'op_boom', lluvia_flechas: 'shot_flying', calavera_aullante: 'shot_ghost', enjambre: 'shot_poison', acorde: 'op_thunder', bomba_humo: 'shot_poison', nova_helada: 'shot_ice',
+  estocada: 'op_slash', filo_cruzado: 'op_slash', corte_viento: 'op_wind', escudo_arrojadizo: 'shot_steel', embestida: 'op_boom', flecha_explosiva: 'shot_flying',
+  disparo_perforante: 'shot_flying', halcon: 'op_wind', golpe_sismico: 'quake', balada: 'heal', nota_cortante: 'shot_electric', tambor: 'op_boom' };
 // sonido de disparo de cada elemento
 const SONIDO_ELEM = { fuego: 'shot_fire', hielo: 'shot_ice', rayo: 'shot_electric', veneno: 'shot_poison', sombra: 'shot_dark', luz: 'shot_fairy', roca: 'shot_rock', viento: 'shot_flying', agua: 'shot_water' };
 let actx = null, maestro = null, voces = 0;

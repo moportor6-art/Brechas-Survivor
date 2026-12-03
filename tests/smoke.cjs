@@ -448,11 +448,14 @@ async function main() {
   // v0.26: identidad de clase (cada personaje aprende lo suyo) y 8 armas de clase nuevas
   const v26 = await page.evaluate(async () => {
     const o = {};
-    o.pools = Object.entries(CLASES).every(([pj, l]) => PERSONAJES[pj] && l.length >= 7 && l.every(h => HABILIDADES[h] && !HABILIDADES[h].propia));
+    o.pools = Object.entries(CLASES).every(([pj, l]) => PERSONAJES[pj] && l.length >= MAX_HAB - 1 && l.every(h => HABILIDADES[h] && !HABILIDADES[h].propia));
+    o.coherencia = !CLASES.cazadora.includes('lanza') && !CLASES.cazadora.includes('hacha') && CLASES.caballera.includes('escudo_arrojadizo') && !CLASES.caballera.includes('hacha');
     o.todasSeAprenden = Object.keys(HABILIDADES).every(h => HABILIDADES[h].propia || Object.values(CLASES).some(l => l.includes(h)));
     nuevaPartida('maga'); const ofrecidas = new Set(); for (let i = 0; i < 60; i++) for (const x of opcionesNivel()) if (x.tipo === 'hab') ofrecidas.add(x.id);
     o.maga = [...ofrecidas].every(h => h === 'meteoro' || CLASES.maga.includes(h)) && !ofrecidas.has('lluvia_flechas') && !ofrecidas.has('martillo_sagrado');
-    const nuevas = ['martillo_sagrado', 'grito_guerra', 'lluvia_flechas', 'calavera_aullante', 'enjambre', 'acorde', 'bomba_humo', 'nova_helada'];
+    nuevaPartida('cazadora'); const ofC = new Set(); for (let i = 0; i < 60; i++) for (const x of opcionesNivel()) if (x.tipo === 'hab') ofC.add(x.id); o.cazadora = !ofC.has('lanza') && !ofC.has('hacha');
+    const nuevas = ['martillo_sagrado', 'grito_guerra', 'lluvia_flechas', 'calavera_aullante', 'enjambre', 'acorde', 'bomba_humo', 'nova_helada',
+      'estocada', 'filo_cruzado', 'corte_viento', 'escudo_arrojadizo', 'aura_sagrada', 'embestida', 'flecha_explosiva', 'disparo_perforante', 'halcon', 'golpe_sismico', 'balada', 'nota_cortante', 'tambor'];
     const sinDano = [];
     for (const h of nuevas) {   // cada una sola contra un grupo
       nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab = { [h]: { nivel: 5, t: 0, evo: true } };
@@ -461,7 +464,7 @@ async function main() {
     }
     o.nuevasPegan = sinDano.join(',') || true;
     o.iconos = nuevas.every(h => ICONO_HAB[h] && EVOLUCIONES[h]);
-    abrirPreparar(); o.preparar = document.querySelectorAll('.aprende-ico img').length >= 7;
+    abrirPreparar(); o.preparar = document.querySelectorAll('.aprende-ico img').length >= 5;
     return o;
   });
   for (const [k, v] of Object.entries(v26)) if (v !== true) fail.push('v0.26: ' + k + ' ' + v);

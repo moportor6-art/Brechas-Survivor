@@ -317,7 +317,7 @@ function usarHabilidades(dt) {
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * 0.18;
         J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, v: 1.6, dano, elem: d.elem,
-          radio: d.radio ? d.radio * area * (ex.radio || 1) : 0, perfora: (d.perfora || 0) + (ex.perfora || 0), tam: 4 * Math.sqrt(area) * (ex.radio || 1), tocados: new Set() });
+          radio: d.radio ? d.radio * area * (ex.radio || 1) : 0, perfora: (d.perfora || 0) + (ex.perfora || 0), tam: 4 * Math.sqrt(area) * (ex.radio || 1), tocados: new Set(), flecha: !!d.flechaVis });
       }
     } else if (d.tipo === 'cadena') {
       let e = enemigoCercano(p.x, p.y, 300); const hechos = new Set(); let prev = { x: p.x, y: p.y - 30 };
@@ -329,7 +329,7 @@ function usarHabilidades(dt) {
       const obj = apuntar(p, 320); if (!obj) { H.t = 0.2; continue; }
       const a0 = Math.atan2(obj.y - p.y, obj.x - p.x);
       for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.35;
-        J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, vel: d.vel, v: 2.2, ida: 0.45, vuelve: true, dueno: p, dano, elem: d.elem, perfora: 99, tam: 5, tocados: new Set(), daga: !d.cruz, cruz: !!d.cruz }); }
+        J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, vel: d.vel, v: 2.2, ida: 0.45, vuelve: true, dueno: p, dano, elem: d.elem, perfora: 99, tam: 5, tocados: new Set(), daga: !d.cruz && !d.escudoVis, cruz: !!d.cruz, escudo: !!d.escudoVis, bloquea: !!ex.bloquea }); }
     } else if (d.tipo === 'enredadera') {   // Druida: lianas a los más cercanos, los atrapan y te curan
       const vivos = J.enem.filter(e => !e.muerto && Math.hypot(e.x - p.x, e.y - p.y) < 230).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
       if (!vivos.length) { H.t = 0.2; continue; }
@@ -429,6 +429,7 @@ function aura(id, H, dt, dano, area) {
   if (H.t > 0) return;
   H.t = valorHab(id, 'cd') * st.cd();
   cerca(J.p.x, J.p.y, r, e => { golpear(e, dano, HABILIDADES[id].elem, id); if (H.evo && Math.random() < 0.05) curar(1); });
+  if (HABILIDADES[id].cura) curar(HABILIDADES[id].cura * 0.6 * ((H.evo && EVOLUCIONES[id].extra.cura) || 1));   // Aura sagrada
 }
 function sinergias(dt) {
   for (const s of J.sin) {
@@ -464,7 +465,7 @@ function moverProyectiles(dt) {
       if (!q.regreso) { q.regreso = true; q.tocados.clear(); }
       const o = q.dueno || J.p, dx = o.x - q.x, dy = o.y - 18 - q.y, l = Math.hypot(dx, dy) || 1;
       q.vx = dx / l * q.vel * 1.2; q.vy = dy / l * q.vel * 1.2;
-      if (l < 14) q.v = 0;
+      if (l < 14) { q.v = 0; if (q.bloquea) o.bloqueo = Math.max(o.bloqueo || 0, 1); }   // la Égida vuelve y te cubre
     }
     if (q.grav) q.vy += q.grav * dt;   // hacha: cae
     q.x += q.vx * dt; q.y += q.vy * dt;
