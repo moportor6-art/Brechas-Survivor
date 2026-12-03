@@ -22,6 +22,7 @@ function dibujar() {
   dibujarMapa();   // suelo, orilla, decoración y obstáculos generados (mundo.js)
   for (const k of J.marcas) if (k.tipo === 'zona') { ctx.fillStyle = k.color; ctx.globalAlpha = 0.25 + 0.25 * (1 - k.v / k.max); ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r, k.r * 0.7, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
   dibujarGemas();
+  dibujarSuelo();
   if (J.portal) portal(J.portal.x, J.portal.y, J.portal.anom && J.portal.anom !== 'estable' ? ANOMALIAS[J.portal.anom].color : MUNDOS[J.portal.mundo].detalle);
   if (J.cofre) cofre(J.cofre.x, J.cofre.y);
   for (const id in J.hab) if (J.hab[id].r) {   // aura (nube tóxica): suelo teñido + aura KanaWorks
@@ -63,7 +64,8 @@ function dibujar() {
       // estados sobre la cabeza: quemado, envenenado, ralentizado, atrapado
       const est = [];
       if (e.quema && e.quema.t > 0) est.push('st-burn'); if (e.veneno && e.veneno.t > 0) est.push('st-poison');
-      if (e.lento > 0) est.push('st-chill'); if (e.aturdido > 0) est.push('st-root');
+      if (e.lento > 0 || (J.congelado > 0 && !e.jefe)) est.push('st-chill'); if (e.aturdido > 0) est.push('st-root');
+      if (e.afijo) { const im = imagenTexto(AFIJOS[e.afijo].nombre, AFIJOS[e.afijo].color, false); ctx.drawImage(im, e.x - im.w / 2, e.y - 64 * e.escala - im.h, im.w, im.h); }
       est.forEach((n, i) => pintarIcono(n, e.x - est.length * 4 + i * 8, e.y - 50 * e.escala - 8, 8));
     }
   }

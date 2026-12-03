@@ -14,6 +14,7 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
   };
   J.hab[inicial] = { nivel: 1, t: 0.5, evo: false };
+  J.cargas = { rerrolar: 2, saltar: 2, desterrar: 1 }; J.desterrados = new Set(); J.suelo = []; J.danoPor = {}; J.killsPor = {};
   const PJ = PERSONAJES[pj] || PERSONAJES.caminante;   // pasiva del personaje
   Object.assign(J.bon, PJ.bon); J.p.vida = J.p.vidaMax = PJ.vida; J.armBase = PJ.armadura || 0;
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
@@ -54,7 +55,7 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (crit) dano *= st.critX();
   if (e.jefe && elem === 'luz') dano *= 1.3;
   dano = Math.max(1, Math.round(dano));
-  e.vida -= dano; e.flash = 0.08; sangreGolpe(e);
+  contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e);
   if (ajustes.numeros) texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
   if (ajustes.dps) { J.dpsLog = J.dpsLog || []; J.dpsLog.push([J.tb, dano]); }
   if (!opt.sinEfecto) {
@@ -102,12 +103,13 @@ function matar(e) {
   if (e.jefe) particulas(e.x, e.y - 14, '#ffd84a', 40);   // la sangre de los normales sale de sangreMuerte()
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
   if (!e.eco) perfil.comp.enem[e.tipo] = (perfil.comp.enem[e.tipo] || 0) + 1;   // compendio
-  sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); if (!e.jefe) cargarDefinitiva(1 / 45);
+  contarBaja(e); sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); eliteMuere(e);
+  if (!e.jefe && !e.afijo && Math.random() < 0.006) soltarObjeto(e.x, e.y);   // a veces sueltan algo if (!e.jefe) cargarDefinitiva(1 / 45);
   if (e.jefe) {
     cam.temblor = 0.5; anillo(e.x, e.y, 120, '#ffd84a', 0.8);
     vfx('fire_impact_03', e.x, e.y - 24, 1.7); vfx('light_column_01', e.x, e.y + 6, 1.4); vfx(E2K[e.def.elem] + '_impact_01', e.x, e.y - 24, 1.5);
     if (e.final) return finPartida(true);
-    if ((J.mundo !== 'pradera' && !e.invasor) || e.altar) J.cofre = { x: e.x, y: e.y };
+    if ((J.mundo !== 'pradera' && !e.invasor) || e.altar || e.mini) J.cofre = { x: e.x, y: e.y };
     if (e.eco) legadoEco();
     if (e.invasor) { J.stats.invasores = (J.stats.invasores || 0) + 1; for (let i = 0; i < 10; i++) J.monedas.push({ x: e.x + azar(-30, 30), y: e.y + azar(-20, 20), v: 3 }); }
     if (e.altar) J.stats.desafios++;
@@ -150,7 +152,14 @@ function moverEnemigos(dt) {
     if (e.vida <= 0) { matar(e); continue; }
     if (e.flash > 0) e.flash -= dt;
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }
+    if (J.congelado > 0 && !e.jefe) continue;   // reloj: todo quieto
     if (e.jefe) { iaJefe(e, dt); continue; }
+    if (e.cruza) {   // enjambre: cruza recto y se va
+      e.x += e.cruza.vx * dt; e.y += e.cruza.vy * dt; e.paso += dt * 8; e.dir = e.cruza.vx > 0 ? 'der' : 'izq';
+      if ((e.vidaT -= dt) <= 0) e.muerto = true;
+      const pp = objetivoDe ? (J.coop ? objetivoDe(e) : J.p) : J.p; if (Math.hypot(pp.x - e.x, pp.y - e.y) < e.radio + 10) { if (pp === J.p) tocarJugador(e); else tocarP2(e); }
+      continue;
+    }
     const dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
     let v = e.vel * (e.lento > 0 ? 0.5 : 1);
     if (e.lento > 0) e.lento -= dt;
@@ -178,7 +187,7 @@ function tocarJugador(e) {
   const d = Math.max(1, e.dano - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
   p.vida -= d; p.inv = 0.5; cam.temblor = 0.15; sonar('hurt', { vol: 0.7 });
   texto(p.x, p.y - 44, '-' + Math.round(d), '#ff5a5a');
-  if ((ENEMIGOS[e.tipo] || {}).roba && e.vidaMax) e.vida = Math.min(e.vidaMax, e.vida + d * 2);   // el vampiro se cura al morder
+  if (((ENEMIGOS[e.tipo] || {}).roba || e.roba) && e.vidaMax) e.vida = Math.min(e.vidaMax, e.vida + d * 2);   // el vampiro se cura al morder
   if (J.rel.has('espejo') && e.vida !== undefined && !e.muerto) golpear(e, d * 0.5, 'luz', null, { sinEfecto: true });
   if (p.vida <= 0) {
     if (J.rel.has('corazon_brecha') && !p.revivir) { vfx('light_shield_01', 0, 0, 0.8, { sigue: p, dy: -20, pasadas: 4 }); sonar('op_revive'); p.revivir = true; p.vida = p.vidaMax / 2; p.inv = 2; anillo(p.x, p.y, 90, '#ff6b8a', 0.8); texto(p.x, p.y - 60, '¡Revives!', '#ff6b8a', true); }
@@ -474,15 +483,15 @@ function recoger(dt) {
 function opcionesNivel() {
   const ops = [];
   const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
-  for (const id in HABILIDADES) if ((!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
-  for (const id in OBJETOS) if (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ) ops.push({ tipo: 'obj', id });
+  for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
+  for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);
   if (!out.length) out.push({ tipo: 'cura' });
   return out;
 }
 function aplicarOpcion(o) {
-  if (o.tipo === 'hab') { if (J.hab[o.id]) J.hab[o.id].nivel++; else J.hab[o.id] = { nivel: 1, t: 0.3, evo: false }; }
+  if (o.tipo === 'hab') { if (J.hab[o.id]) J.hab[o.id].nivel++; else J.hab[o.id] = { nivel: 1, t: 0.3, evo: false, desde: J.t }; }
   else if (o.tipo === 'obj') { J.obj[o.id] = (J.obj[o.id] || 0) + 1; if (o.id === 'corazon') { J.p.vidaMax += OBJETOS.corazon.val; curar(OBJETOS.corazon.val); } }
   else if (o.tipo === 'evo') { J.stats.evos = (J.stats.evos || 0) + 1; sonar('op_evolve'); vfx('light_aura_01', 0, 0, 1, { sigue: J.p, dy: 6, pasadas: 4 }); J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
   else if (o.tipo === 'sin') { J.stats.sinergias = (J.stats.sinergias || 0) + 1; sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
@@ -573,9 +582,9 @@ function paso(dt) {
   if (J.mundo === 'pradera') {
     J.t += dt; J.eliteT -= dt;
     aparecer(dt);
-    if (J.eliteT <= 0) { J.eliteT = 60; const [ex, ey] = puntoLibre(p.x, p.y, 280, 340); crearEnemigo('orco', ex, ey, { vidaX: 8, xpX: 12, escala: 1.4 }); aviso('¡Un orco jefe se acerca!'); sonar('op_warn'); }
+    if (J.eliteT <= 0) { J.eliteT = 60; const [ex, ey] = puntoLibre(p.x, p.y, 280, 340); const el = hacerElite(crearEnemigo('orco', ex, ey, { vidaX: 8, xpX: 12, escala: 1.4 })); aviso('¡Un orco ' + AFIJOS[el.afijo].nombre.toLowerCase() + ' se acerca!'); sonar('op_warn'); }
     if (!J.final && J.t >= AJUSTES_PARTIDA.duracion) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy, true); aviso('¡El Rey de las brechas!'); }
-    brechas(dt);
+    brechas(dt); eventosPaso(dt);
   } else enBrecha(dt);
   llenarRejilla(J.enem);
   moverEnemigos(dt * ritmoEnemigos());
@@ -588,6 +597,7 @@ function paso(dt) {
   moverProyectiles(dt);
   recoger(dt);
   actualizarInteractivos(dt);
+  sueloPaso(dt);
   if (J.cofre && J.mundo === 'pradera' && J.modo === 'juego' && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
   for (const t of J.textos) { t.v -= dt; t.y -= 26 * dt; }
   J.textos = J.textos.filter(t => t.v > 0);

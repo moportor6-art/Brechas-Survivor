@@ -132,6 +132,17 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   Normal / Reducida / Sin sangre, y Ambiente oscuro sí/no, en Gráficos.
 - Interfaz en negro, vino y hueso.
 
+## v0.11 — mecánicas
+
+- Subida de nivel con **Rerrolar** (2), **Saltar** (2, te curas 15%) y **Desterrar** (1, esa carta no vuelve); la
+  carta dice qué cambia (Daño 18→24 · Cantidad 1→2…).
+- **Eventos de oleada** cada 70–100 s: enjambre de murciélagos que cruza, cerco que te rodea y marea de babas.
+- **Minijefes:** el Carnicero (5:00) y la Madre de las babas (10:00), con cofre de recompensa.
+- **Objetos en el suelo:** corazón (cura 30%), imán, reloj (congela 4 s) y bomba de sangre (limpia la pantalla).
+- **Élites con atributo** (Veloz, Blindado, Vampírico, Explosivo) que sueltan un cofre de élite.
+- **Tabla de daño por arma** al terminar (daño, DPS y bajas).
+- Enemigos grandes y jefes ensangrentados (`tools/lpc_componer.py`).
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

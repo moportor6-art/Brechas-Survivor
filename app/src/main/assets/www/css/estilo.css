@@ -60,3 +60,6 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 .carta-ico img.elem { width: 20px; height: 20px; position: absolute; left: 28px; bottom: -2px; } .carta-ico span { font-weight: 900; color: #ffd84a; }
 .carta-ico.evo img:first-child { filter: drop-shadow(0 0 4px #ffd84a); } .li-ico { width: 20px; height: 20px; vertical-align: middle; margin-right: 6px; image-rendering: pixelated; }
 .comp-ico { width: 32px; height: 32px; display: block; margin: 0 auto; image-rendering: pixelated; } .menu-ico { width: 22px; height: 22px; vertical-align: middle; margin-right: 8px; image-rendering: pixelated; }
+.tabla-dano { margin: 10px auto 0; border-collapse: collapse; font-size: 13px; } .tabla-dano th { color: #c8584a; font-weight: 700; padding: 2px 8px; text-align: left; }
+.tabla-dano td { padding: 2px 8px; border-top: 1px solid #fff1; } .tabla-dano td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+#cartas.desterrando .carta { border-color: #ff3a3a !important; box-shadow: 0 0 12px #ff3a3a66; }

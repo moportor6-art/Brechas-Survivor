@@ -32,7 +32,7 @@ async function main() {
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
   for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro', 'picaro', 'druida', 'bardo']) {
     const r = await page.evaluate(async pj => {
-      nuevaPartida(pj); const h = PERSONAJES[pj].habilidad; J.hab[h].nivel = 5; J.hab[h].evo = true; mostrarSubida = () => {};
+      nuevaPartida(pj); const h = PERSONAJES[pj].habilidad; J.hab[h].nivel = 5; J.hab[h].evo = true; window.__ms = window.__ms || mostrarSubida; mostrarSubida = () => {};
       for (let i = 0; i < 30; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 40, 140); crearEnemigo('zombi', x, y); }
       await new Promise(r => setTimeout(r, 3000)); J.p.vida = J.p.vidaMax;
       return [h, J.kills, Object.keys(J.hab).every(k => !HABILIDADES[k].propia || HABILIDADES[k].propia === pj)];
@@ -86,7 +86,7 @@ async function main() {
   if (!(await page.evaluate(() => /Sinergias/.test(document.getElementById('compendio-lista').textContent)))) fail.push('compendio vacío');
   await page.evaluate(() => { pantalla(null); });
   await shot('2b-personajes');
-  await page.evaluate(() => { delete window.mostrarSubida; });
+  await page.evaluate(() => { mostrarSubida = window.__ms; });
   await page.evaluate(() => nuevaPartida('caminante')); await sleep(200);
   // piloto: camina en círculos y elige la primera carta cuando sube de nivel
   const piloto = async (seg, foto) => {
@@ -248,6 +248,26 @@ async function main() {
   });
   if (co.some(x => !x)) fail.push('cooperativo: ' + co + ' ' + await page.evaluate(() => JSON.stringify([J.modo, J.p2.caido, J.p2.reviveT, J.p.vida])));
   await shot('12-coop');
+  // v0.11: subida con rerrolar/saltar/desterrar, eventos, minijefes, objetos del suelo y élites
+  const mec = await page.evaluate(async () => {
+    const o = {}; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e6;
+    mostrarSubida(opcionesNivel()); const antes = [...document.querySelectorAll('#cartas-lista .carta')].map(c => c.textContent).join();
+    document.getElementById('x-rerrolar').click(); o.rerrolar = J.cargas.rerrolar === 1 && J.modo === 'elegir';
+    document.getElementById('x-desterrar').click(); document.querySelector('#cartas-lista .carta').click(); o.desterrar = J.desterrados.size === 1 && J.modo === 'elegir';
+    const v = J.p.vida = J.p.vidaMax / 2; document.getElementById('x-saltar').click(); o.saltar = J.modo === 'juego' && J.p.vida > v;
+    for (const k of Object.keys(EVENTOS)) { const n = J.enem.length; EVENTOS[k].fn(); o['ev_' + k] = J.enem.length > n + 10; }
+    J.enem = []; J.jefe = null; J.t = 301; eventosPaso(0.016); o.carnicero = !!(J.jefe && J.jefe.tipo === 'carnicero' && J.jefe.mini);
+    J.jefe.vida = 1; golpear(J.jefe, 99, 'fuego', 'tajo'); o.cofreMini = !!J.cofre; J.cofre = null;
+    for (const t of ['carne', 'iman', 'reloj', 'bomba']) { soltarObjeto(J.p.x + 4, J.p.y, t); }
+    for (let i = 0; i < 5; i++) crearEnemigo('zombi', J.p.x + 60 + i * 10, J.p.y);
+    await new Promise(r => setTimeout(r, 200)); o.suelo = J.suelo.length === 0 && J.congelado > 0;
+    const el = hacerElite(crearEnemigo('orco', J.p.x + 40, J.p.y, { escala: 1.4 })); el.vida = 1; golpear(el, 99, 'fuego', 'tajo');
+    o.elite = !!el.afijo && J.suelo.some(s => s.tipo === 'cofrecito');
+    o.tabla = /Tajo/.test(tablaDano());
+    return o;
+  });
+  for (const [k, v] of Object.entries(mec)) if (!v) fail.push('mecánica: ' + k);
+  await shot('14-mecanicas');
   // sangre y ambiente oscuro: matar deja manchas en el suelo
   const sg = await page.evaluate(async () => {
     ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));

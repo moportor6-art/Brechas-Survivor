@@ -12,7 +12,10 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function carta(o) {
   const hab = (id) => HABILIDADES[id], el = id => ELEMENTOS[HABILIDADES[id].elem];
   if (o.tipo === 'hab') {
-    const n = J && J.hab[o.id] ? J.hab[o.id].nivel : 0;
+    const n = J && J.hab[o.id] ? J.hab[o.id].nivel : 0, H = hab(o.id);
+    const NOM = { dano: 'Daño', n: 'Cantidad', cd: 'Recarga', radio: 'Área', largo: 'Largo' };
+    const cambios = n ? Object.keys(NOM).filter(k => Array.isArray(H[k]) && H[k][n - 1] !== H[k][n]).map(k => `${NOM[k]} ${H[k][n - 1]}→${H[k][n]}`).join(' · ') : '';
+    if (cambios) return { color: el(o.id).color, titulo: H.nombre, sub: `Nivel ${n} → ${n + 1}`, txt: cambios };
     return { color: el(o.id).color, titulo: hab(o.id).nombre, sub: o.legado ? 'Legado del eco · ' + el(o.id).nombre : n ? `Nivel ${n} → ${n + 1}` : `Nueva · ${el(o.id).nombre}`, txt: hab(o.id).desc + ' ' + el(o.id).efecto + '.' };
   }
   if (o.tipo === 'pj') { const P = PERSONAJES[o.id], H = HABILIDADES[P.habilidad], abierto = desbloqueado(o.id);
@@ -26,7 +29,7 @@ function carta(o) {
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
 }
 function mostrarCartas(titulo, ops, alElegir) {
-  $('cartas-titulo').textContent = titulo; $('cartas-extra').innerHTML = '';
+  $('cartas-titulo').textContent = titulo; $('cartas-extra').innerHTML = ''; $('cartas').classList.remove('desterrando');
   const cont = $('cartas-lista'); cont.innerHTML = '';
   for (const o of ops) {
     const c = carta(o), b = document.createElement('button');
@@ -45,7 +48,23 @@ function mostrarCartas(titulo, ops, alElegir) {
   }
   pantalla('cartas');
 }
-function mostrarSubida(ops) { J.modo = 'elegir'; mostrarCartas('¡Subiste al nivel ' + J.nivel + '!', ops, o => { aplicarOpcion(o); J.modo = 'juego'; }); }
+// Subida de nivel con Rerrolar (otras 3 cartas), Saltar (te curas un 15%) y Desterrar (esa carta no vuelve en la partida)
+function mostrarSubida(ops, titulo) {
+  J.modo = 'elegir'; J.desterrando = false;
+  const t = titulo || '¡Subiste al nivel ' + J.nivel + '!';
+  mostrarCartas(t, ops, o => {
+    if (J.desterrando) {   // la carta elegida se destierra y salen otras
+      J.desterrados.add(o.tipo + ':' + (o.id || '')); J.cargas.desterrar--; sonar('break');
+      return mostrarSubida(opcionesNivel(), t);
+    }
+    aplicarOpcion(o); J.modo = 'juego';
+  });
+  const C = J.cargas, b = (id, txt, n, ok = n > 0) => `<button class="btn gris chico" id="${id}"${ok ? '' : ' disabled'}>${txt} (${n})</button>`;
+  $('cartas-extra').innerHTML = b('x-rerrolar', '🎲 Rerrolar', C.rerrolar) + b('x-saltar', '⏭ Saltar', C.saltar) + b('x-desterrar', '✖ Desterrar', C.desterrar);
+  $('x-rerrolar').onclick = () => { C.rerrolar--; sonar('select'); mostrarSubida(opcionesNivel(), t); };
+  $('x-saltar').onclick = () => { C.saltar--; curar(J.p.vidaMax * 0.15); sonar('heal'); pantalla(null); J.modo = 'juego'; };
+  $('x-desterrar').onclick = () => { J.desterrando = !J.desterrando; $('cartas').classList.toggle('desterrando', J.desterrando); $('cartas-titulo').textContent = J.desterrando ? 'Toca la carta que quieres desterrar' : t; };
+}
 function mostrarRecompensa(ops) {
   const brecha = J.mundo !== 'pradera';
   J.modo = 'elegir';
@@ -110,7 +129,7 @@ function finPartida(gano) {
   $('fin-titulo').textContent = gano ? '¡Venciste al Rey de las brechas!' : 'Caíste';
   const res = typeof cerrarPartida === 'function' ? cerrarPartida(gano) : null;
   $('fin-datos').innerHTML = `Tiempo ${reloj(J.t)} · Nivel ${J.nivel} · ${J.kills} derrotados · ${J.brechas} brechas cerradas`
-    + (res ? `<br><b>+${res.oro} oro</b> (tienes ${res.total})` + res.nuevos.map(t => '<br>' + esc(t)).join('') : '');
+    + (res ? `<br><b>+${res.oro} oro</b> (tienes ${res.total})` + res.nuevos.map(t => '<br>' + esc(t)).join('') : '') + tablaDano();
   setTimeout(() => pantalla('fin'), 600);
 }
 function menu() {

@@ -207,6 +207,9 @@ const MUNDOS = {
 MUNDOS.glaciar = { nombre: 'Brecha: Glaciar aullante', detalle: '#bfefff', jefe: 'lobo_escarcha', esbirros: ['lobo', 'escarcha', 'rata', 'escarcha'] };
 MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: 'rey_lagarto', esbirros: ['lagarto', 'cristalino', 'rata', 'cristalino'] };
 MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'seta', 'goblin', 'seta'] };
+// Minijefes de la pradera (aparecen a los 5 y 10 minutos; ver eventos.js)
+JEFES.carnicero = { nombre: 'El Carnicero', hoja: 'carnicero', vida: 1300, dano: 26, vel: 68, escala: 1.7, patrones: ['cargar', 'embestida', 'saltar'], elem: 'sombra' };
+JEFES.madre_babas = { nombre: 'Madre de las babas', hoja: 'm_lodo', vida: 1600, dano: 22, vel: 42, escala: 3, patrones: ['saltar', 'invocar', 'anillo'], elem: 'veneno', esbirro: 'baba' };
 // El Eco del caído: tu partida anterior vuelve como jefe (hoja, nombre y ataques salen de esa partida)
 JEFES.eco = { nombre: 'Eco del caído', hoja: 'caminante', vida: 1000, dano: 24, vel: 70, escala: 1.35, patrones: ['cargar', 'anillo'], elem: 'sombra', esbirro: 'esqueleto' };
 MUNDOS.eco = { nombre: 'Brecha: Eco del caído', detalle: '#b8c7ff', jefe: 'eco', esbirros: ['fantasma', 'ojo', 'vampiro'], bioma: 'cripta' };

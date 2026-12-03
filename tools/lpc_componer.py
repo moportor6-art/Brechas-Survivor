@@ -70,6 +70,11 @@ PJ = {
                        ('torso/vest/torso_clothes_vest.json', 'yellow'), ('hair/spiky/hair_halfmessy.json', 'blonde'),
                        ('headwear/hats/caps/hat_cap_cavalier.json', 'red'), ('headwear/hats/caps/hat_cap_cavalier_feather.json', 'white')]),
 
+    # minijefe: el Carnicero (capucha de saco, delantal ensangrentado)
+    'carnicero': ('male', [('body/body.json', 'taupe'), ('head/heads/human/heads_human_male.json', {'color_1': 'taupe', 'color_2': 'red'}),
+                           ('legs/pants/legs_pants.json', 'charcoal'), ('feet/boots/feet_boots_basic.json', 'black'),
+                           ('torso/aprons/torso_aprons_apron.json', 'white'), ('headwear/coverings/hoods/hat_hood_sack_cloth.json', 'walnut')]),
+
     'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
     'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
     'caballero': ('male', [('body/body.json', 'black'), ('head/heads/human/heads_human_male.json', {'color_1': 'black', 'color_2': 'red'}),
@@ -99,6 +104,25 @@ def con_traje(items, cambios):
     return [items[0]] + [(d, v if d.startswith('head/') else c(v)) for d, v in items[1:]]   # ni la cabeza ni los ojos
 for _pj, _ts in TRAJES.items():
     for _i, _c in enumerate(_ts, 1): PJ[f'{_pj}_t{_i}'] = (PJ[_pj][0], con_traje(PJ[_pj][1], _c))
+
+# Tono macabro: manchas de sangre sobre el cuerpo (solo donde hay píxeles), fijas por cuadro
+SANGRIENTOS = {'carnicero': 22, 'minotauro': 12, 'troll': 10, 'jabali_ancestral': 10, 'lobo_escarcha': 8, 'orco': 8, 'lobo': 6,
+               'jabali': 6, 'zombi': 8, 'frankenstein': 8, 'vampiro': 6, 'caballero': 8, 'rey_lagarto': 6}
+def ensangrentar(hoja, n, semilla):
+    import random
+    px = hoja.load(); r = random.Random(semilla)
+    rojos = [(110, 8, 14, 255), (140, 14, 20, 255), (78, 4, 10, 255)]
+    puntos = [(r.randint(20, 44), r.randint(26, 60), r.randint(1, 3)) for _ in range(n)]
+    for fila in range(5):
+        for col in range(9):
+            for x0, y0, t in puntos:
+                for dx in range(-t, t + 1):
+                    for dy in range(-t, t + 2):
+                        if abs(dx) + abs(dy) > t + (1 if dy > 0 else 0): continue
+                        x, y = col * 64 + x0 + dx, fila * 64 + y0 + dy
+                        if 0 <= x < hoja.width and 0 <= y < hoja.height and px[x, y][3] > 200:
+                            px[x, y] = rojos[(x0 + y0 + dx * 3 + dy) % 3]
+    return hoja
 
 ANIMS = [('walk', 4, 9), ('hurt', 1, 6)]
 W = 64
@@ -187,6 +211,7 @@ if __name__ == '__main__':
     g, creditos = Gen(raiz), {}
     for nombre, (body, items) in PJ.items():
         hoja, defs = g.hoja(body, items, lista)
+        if nombre in SANGRIENTOS: hoja = ensangrentar(hoja, SANGRIENTOS[nombre], nombre)
         assert hoja.getbbox(), nombre + ' salió vacío'   # autocomprobación
         hoja.save(f'{sal}/{nombre}.png', optimize=True)
         for d in defs:
