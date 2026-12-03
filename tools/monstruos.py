@@ -237,6 +237,81 @@ def mano(f):
     sombra_suelo(g, 16, 8)
     return g
 
+# ── jefes grandes (lienzo de 48 px; main() cambia N mientras los dibuja) ──
+GRANDES_JEFES = {'gargola', 'coloso', 'ojo_abismo'}
+
+def poligono(pts):
+    def dentro(x, y):
+        x, y, c, j = x + 0.5, y + 0.5, False, len(pts) - 1
+        for i in range(len(pts)):
+            (xi, yi), (xj, yj) = pts[i], pts[j]
+            if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi: c = not c
+            j = i
+        return c
+    return dentro
+
+def linea(g, x0, y0, x1, y1, c, grosor=1):
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(n + 1):
+        x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
+        pon(g, [(x + dx, y + dy) for dx in range(-(grosor // 2), grosor - grosor // 2) for dy in range(-(grosor // 2), grosor - grosor // 2)], c)
+
+def gargola(f):
+    """gárgola de piedra agazapada que bate las alas (mira a la derecha)"""
+    g = lienzo(); bat = [0, -4, -7, -3][f]; cuerpo_y = [0, -1, -2, -1][f]
+    ala = poligono([(20, 24 + cuerpo_y), (4, 6 + bat), (8, 14 + bat), (3, 18 + bat), (9, 22 + bat), (5, 28 + bat // 2), (18, 31 + cuerpo_y)])
+    sombrear(g, ala, 12, 18, 10, 12, 'aAA')
+    forma = lambda x, y: (elipse(23, 33 + cuerpo_y, 10, 9)(x, y) or elipse(31, 21 + cuerpo_y, 7, 6)(x, y) or elipse(19, 42, 4, 4)(x, y)
+                          or elipse(29, 42, 4, 4)(x, y) or elipse(36, 34 + cuerpo_y, 3, 6)(x, y))
+    sombrear(g, forma, 26, 28, 12, 14, 'bBC')
+    linea(g, 14, 38, 8, 42, 'b', 2); linea(g, 8, 42, 5, 39, 'b', 2)   # cola
+    linea(g, 28, 16 + cuerpo_y, 25, 10 + cuerpo_y, 'b', 2); linea(g, 33, 16 + cuerpo_y, 35, 10 + cuerpo_y, 'b', 2)   # cuernos
+    contorno(g)
+    pon(g, [(32, 20 + cuerpo_y), (33, 20 + cuerpo_y), (36, 20 + cuerpo_y)], 'r')   # ojos que arden
+    pon(g, [(x, 24 + cuerpo_y) for x in range(32, 38)], 'o'); pon(g, [(33, 24 + cuerpo_y), (35, 24 + cuerpo_y), (37, 24 + cuerpo_y)], 'w')
+    pon(g, [(20, 30 + cuerpo_y), (23, 34 + cuerpo_y), (27, 31 + cuerpo_y), (21, 37 + cuerpo_y)], 'o')   # grietas
+    pon(g, [(27, 17 + cuerpo_y), (28, 17 + cuerpo_y)], 'L')
+    for cx in (17, 21, 27, 31): pon(g, [(cx, 46)], 'W')   # garras
+    sombra_suelo(g, 24, 13)
+    return g
+
+def coloso(f):
+    """coloso de huesos: cráneo sobre un costillar, brazos que se balancean"""
+    g = lienzo(); bal = [0, 2, 0, -2][f]; sube = [0, -1, 0, -1][f]
+    forma = lambda x, y: (elipse(24, 13 + sube, 9, 8)(x, y) or elipse(24, 31 + sube, 11, 9)(x, y) or elipse(24, 21 + sube, 4, 4)(x, y))
+    sombrear(g, forma, 24, 22, 11, 16, 'bBC')
+    for x0, y0, x1, y1 in ((14, 25, 8 + bal, 38), (34, 25, 40 - bal, 38)): linea(g, x0, y0 + sube, x1, y1, 'B', 3)   # brazos
+    for fx in (8 + bal, 40 - bal): sombrear(g, elipse(fx, 40, 4, 3), fx, 40, 4, 3, 'bBC')   # puños
+    for lx in (19, 29): linea(g, lx, 38 + sube, lx + (bal // 2 if lx < 24 else -bal // 2), 46, 'B', 3)   # piernas
+    contorno(g)
+    for y in range(26 + sube, 38 + sube, 3): pon(g, [(x, y) for x in range(16, 33) if forma(x, y) and abs(x - 24) > 1], 'o')   # entre costillas
+    pon(g, [(24, y) for y in range(23 + sube, 39 + sube)], 'C')   # esternón
+    for ex in (19, 27): pon(g, [(ex + i, 12 + sube + j) for i in range(3) for j in range(3)], 'o'); pon(g, [(ex + 1, 13 + sube)], 'r')
+    pon(g, [(23, 16 + sube), (24, 17 + sube), (25, 16 + sube)], 'o')   # nariz
+    pon(g, [(x, 19 + sube) for x in range(19, 30)], 'o'); pon(g, [(x, 19 + sube) for x in range(19, 30, 2)], 'W')   # dientes
+    pon(g, [(18, 8 + sube), (19, 7 + sube)], 'L'); pon(g, [(30, 10 + sube), (31, 12 + sube), (16, 30 + sube)], 'a')   # musgo y sangre seca
+    sombra_suelo(g, 24, 14)
+    return g
+
+def ojo_abismo(f):
+    """ojo gigante del abismo con tentáculos que se retuercen"""
+    g = lienzo(); fl = [0, -1, -2, -1][f]
+    for i, bx in enumerate((14, 19, 24, 29, 34)):   # tentáculos
+        x, y = bx, 30 + fl
+        for k in range(14):
+            x2 = bx + round(2.5 * math.sin(k * 0.6 + f * 1.4 + i))
+            pon(g, [(x2, y + k), (x2 + 1, y + k)] if k < 10 else [(x2, y + k)], 'a' if k % 4 else 'A'); 
+    sombrear(g, elipse(24, 20 + fl, 14, 13), 24, 20 + fl, 14, 13, 'bBC')
+    contorno(g)
+    sombrear(g, elipse(27, 20 + fl, 8, 8), 27, 20 + fl, 8, 8, 'WWW')   # el blanco
+    sombrear(g, elipse(28, 20 + fl, 5, 5), 28, 20 + fl, 5, 5, 'aAA')   # iris
+    mir = [0, 1, 0, -1][f]
+    pon(g, [(28 + mir + i, 19 + fl + j) for i in range(2) for j in range(3)], 'o'); pon(g, [(26, 17 + fl)], 'L')
+    for vx, vy in ((20, 15), (21, 16), (21, 24), (20, 25), (33, 14), (34, 26)): pon(g, [(vx, vy + fl)], 'r')   # venas
+    pon(g, [(x, 10 + fl) for x in range(19, 32)], 'o')   # párpado
+    sombra_suelo(g, 24, 10)
+    return g
+
 # paletas: tonos (oscuro, medio, claro) del cuerpo + acento + brillo (paleta sombría)
 import colorsys
 def rampa(medio, paso=0.17):
@@ -264,6 +339,9 @@ PAL = {k: (fn, rampa(c), rampa(a)[:2], l) for k, (fn, c, a, l) in {
     'abominacion': (abominacion, '#a03a42', '#4a1020', '#ffd0c8'),
     'cabeza': (cabeza, '#a08a72', '#3a2418', '#ffffff'),
     'mano': (mano, '#948070', '#7a1418', '#ffffff'),
+    'gargola': (gargola, '#6a6878', '#3e3a4c', '#d8d4e8'),
+    'coloso': (coloso, '#b0a48a', '#4a6a2a', '#fff4d8'),
+    'ojo_abismo': (ojo_abismo, '#5a2a4a', '#a02a3a', '#ffe8f0'),
 }.items()}
 
 def leyenda(nombre):
@@ -275,9 +353,11 @@ def main():
     ph, sal = sys.argv[1], sys.argv[2]
     trabajo = '/tmp/monstruos_ph'; os.makedirs(trabajo, exist_ok=True)
     pedido = []
+    global N
     for nombre, (fn, cuerpo, acento, luz) in PAL.items():
+        N = 48 if nombre in GRANDES_JEFES else 32
         cuadros = [[''.join(f) for f in fn(i)] for i in range(4)]
-        pedido.append({'id': nombre, 'cuadros': cuadros, 'leyenda': leyenda(nombre),
+        pedido.append({'id': nombre, 'n': N, 'cuadros': cuadros, 'leyenda': leyenda(nombre),
                        'ramps': {'cuerpo': cuerpo, 'acento': acento, 'luz': [luz], 'hueso': ['#b8ae9a', '#e4dccc']},
                        'single': {'tinta': '#1a1424', 'ojo': '#ff3a3a', 'suelo': '#00000055'}})
     json.dump(pedido, open(f'{trabajo}/pedido.json', 'w'))
@@ -285,20 +365,20 @@ def main():
     if r.returncode: sys.exit(r.stderr[-3000:])
     salida = json.loads(r.stdout)
     for nombre, pngs in salida.items():
-        fr = [Image.open(p).convert('RGBA') for p in pngs]
+        fr = [Image.open(p).convert('RGBA') for p in pngs]; n = fr[0].width; ox, oy = (64 - n) // 2, 64 - n
         hoja = Image.new('RGBA', (9 * 64, 5 * 64))
         for fila in range(4):
             for c in range(9):
                 im = fr[c % 4] if c else fr[0]
                 if fila == 1: im = im.transpose(Image.FLIP_LEFT_RIGHT)   # izquierda = espejo (los diseños miran a la derecha)
-                hoja.alpha_composite(im, (c * 64 + 16, fila * 64 + 32))
+                hoja.alpha_composite(im, (c * 64 + ox, fila * 64 + oy))
         for c in range(6):   # herido: el primer cuadro más claro
             im = fr[0].copy(); px = im.load()
-            for y in range(N):
-                for x in range(N):
+            for y in range(n):
+                for x in range(n):
                     p = px[x, y]
                     if p[3] > 200: px[x, y] = tuple(min(255, v + 70) for v in p[:3]) + (p[3],)
-            hoja.alpha_composite(im, (c * 64 + 16, 4 * 64 + 32))
+            hoja.alpha_composite(im, (c * 64 + ox, 4 * 64 + oy))
         px = hoja.load()   # la sombra del suelo, semitransparente (PixelHand exporta colores opacos)
         for y in range(hoja.height):
             for x in range(hoja.width):

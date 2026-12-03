@@ -6,7 +6,7 @@
 // Los efectos y partículas van después, así brillan sobre lo oscuro. Coste: 2-3 rellenos de pantalla por cuadro.
 // Sangre: gotas con gravedad al golpear y al morir, y manchas que se estampan en el suelo ya pintado (los trozos de
 // mundo.js), así que quedan toda la partida sin costar nada por cuadro.
-const GRADO = { pradera: '#a99aae', camposanto: '#7a7590', volcan: '#c07a6c', pantano: '#8d9a7e', cripta: '#6c7088', cueva: '#767ea0', glaciar: '#98a8bc',
+const GRADO = { pradera: '#a99aae', camposanto: '#7a7590', torre: '#6e6488', volcan: '#c07a6c', pantano: '#8d9a7e', cripta: '#6c7088', cueva: '#767ea0', glaciar: '#98a8bc',
   santuario: '#8a9886', ruinas: '#a08e7e', eco: '#7a7890' };
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mezcla = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
@@ -26,7 +26,7 @@ function ambiente() {
   ctx.globalCompositeOperation = 'multiply';
   ctx.fillStyle = mezcla(GRADO[J.mundo === 'pradera' ? J.mapa.id : J.mundo] || '#a99aae', mald > 0 ? '#5a2a2e' : '#4a4258', Math.min(0.75, noche * 0.45 + mald * 0.4)); ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over';
-  const niebla = 0.05 + noche * 0.1 + mald * 0.12 + (J.mapa.id === 'camposanto' ? 0.06 : 0) + (J.modoJuego === 'dificil' ? 0.04 : 0);   // niebla roja que se espesa
+  const niebla = 0.05 + noche * 0.1 + mald * 0.12 + (J.mapa.id === 'camposanto' || J.mapa.id === 'torre' ? 0.06 : 0) + (J.modoJuego === 'dificil' ? 0.04 : 0);   // niebla roja que se espesa
   ctx.fillStyle = `rgba(110,8,14,${niebla.toFixed(3)})`; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(vineta(), -W * 0.08, -H * 0.12, W * 1.16, H * 1.24);
   // luces (en coordenadas del mundo)

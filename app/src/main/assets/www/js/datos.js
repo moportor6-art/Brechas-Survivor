@@ -180,6 +180,8 @@ const PERSONAJES = {
   // personajes secretos: salen de los ataúdes escondidos (extras.js). Su id es el nombre de su hoja.
   esqueleto: { nombre: 'Osario', habilidad: 'cruz', desc: 'No siente el dolor: -3 de daño recibido y +10% daño, pero 10% más lento.', vida: 90, armadura: 3, bon: { dano: 0.1, vel: -0.1 },
     secreto: true, req: { txt: 'Secreto: un ataúd sellado en la Pradera', stat: 'ataud_esqueleto', n: 1 }, precio: Infinity },
+  carnicero: { nombre: 'El Carnicero', habilidad: 'hacha', desc: '150 de vida y se cura 1 por cada 10 enemigos, pero 12% más lento.', vida: 150, bon: { vel: -0.12, dano: 0.1 },
+    secreto: true, req: { txt: 'Secreto: un ataúd sellado en la Torre de los Lamentos', stat: 'ataud_carnicero', n: 1 }, precio: Infinity },
   liche: { nombre: 'Liche', habilidad: 'grimorio', desc: '+20% área y -15% recarga, pero solo 75 de vida.', vida: 75, bon: { area: 0.2, cd: 0.15 },
     secreto: true, req: { txt: 'Secreto: un ataúd sellado en el Camposanto', stat: 'ataud_liche', n: 1 }, precio: Infinity },
   // (las definitivas van abajo, en DEFINITIVAS)
@@ -259,6 +261,10 @@ MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: '
 MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'seta', 'goblin', 'seta'] };
 // Minijefes de la pradera (aparecen a los 5 y 10 minutos; ver eventos.js)
 JEFES.carnicero = { nombre: 'El Carnicero', hoja: 'carnicero', vida: 1300, dano: 26, vel: 68, escala: 1.7, patrones: ['cargar', 'embestida', 'saltar'], elem: 'sombra' };
+// jefes grandes hechos con PixelHand (tools/monstruos.py, lienzo de 48 px)
+JEFES.gargola = { nombre: 'Gárgola madre', nombreFinal: 'Gárgola madre', hoja: 'm_gargola', vida: 1700, dano: 30, vel: 66, escala: 2.3, patrones: ['saltar', 'anillo', 'invocar', 'cargar'], elem: 'roca', esbirro: 'murcielago' };
+JEFES.coloso = { nombre: 'Coloso de huesos', hoja: 'm_coloso', vida: 1700, dano: 30, vel: 48, escala: 2.3, patrones: ['saltar', 'cargar', 'invocar'], elem: 'sombra', esbirro: 'esqueleto' };
+JEFES.ojo_abismo = { nombre: 'Ojo del abismo', hoja: 'm_ojo_abismo', vida: 1300, dano: 22, vel: 40, escala: 2.2, patrones: ['anillo', 'cadena', 'cristal'], elem: 'sombra', esbirro: 'ojo' };
 JEFES.madre_babas = { nombre: 'Madre de las babas', hoja: 'm_lodo', vida: 1600, dano: 22, vel: 42, escala: 3, patrones: ['saltar', 'invocar', 'anillo'], elem: 'veneno', esbirro: 'baba' };
 // El Eco del caído: tu partida anterior vuelve como jefe (hoja, nombre y ataques salen de esa partida)
 JEFES.eco = { nombre: 'Eco del caído', hoja: 'caminante', vida: 1000, dano: 24, vel: 70, escala: 1.35, patrones: ['cargar', 'anillo'], elem: 'sombra', esbirro: 'esqueleto' };
@@ -292,7 +298,18 @@ const MODOS = {
   dificil:  { nombre: 'Difícil', desc: '15 min; enemigos +60% vida, +35% daño, más rápidos y más', dur: 15 * 60, vida: 1.6, dano: 1.35, aparicion: 1.3, oro: 1.6, vel: 1.1 },
 };
 // Mapas principales: la Pradera y el Camposanto (tumbas, niebla, más oscuro)
-const MAPAS = { pradera: { nombre: 'Pradera de Valdren' }, camposanto: { nombre: 'Camposanto de Valdren' } };
+const MAPAS = { pradera: { nombre: 'Pradera de Valdren' }, camposanto: { nombre: 'Camposanto de Valdren' },
+  // tercer mapa: losas, obeliscos y candelabros; su jefe de los 15/30 min es la Gárgola madre (no el Rey)
+  torre: { nombre: 'Torre de los Lamentos', jefeFinal: 'gargola', minis: [[300, 'ojo_abismo'], [600, 'coloso']] } };
+// el jefe del final y su nombre dependen del mapa
+const jefeFinalDe = () => (J && MAPAS[J.mapa.id] && MAPAS[J.mapa.id].jefeFinal) || AJUSTES_PARTIDA.jefeFinal;
+const nombreFinal = () => JEFES[jefeFinalDe()].nombreFinal || 'Rey de las brechas';
+const OLEADAS_TORRE = [
+  [['murcielago', 2], ['rata', 2]], [['esqueleto', 2], ['murcielago', 2], ['ojo', 1]], [['esqueleto', 2], ['fatuo', 2], ['cuervo', 2]],
+  [['fantasma', 2], ['ojo', 2], ['esqueleto', 2]], [['vampiro', 2], ['fatuo', 2], ['murcielago', 3]], [['cabeza', 2], ['fantasma', 2], ['vampiro', 1]],
+  [['vampiro', 2], ['ojo', 2], ['mano', 2]], [['frankenstein', 1], ['cabeza', 2], ['fatuo', 3]], [['abominacion', 1], ['vampiro', 2], ['ojo', 3]],
+  [['frankenstein', 2], ['vampiro', 2], ['cabeza', 2], ['fantasma', 2]], [['abominacion', 2], ['frankenstein', 1], ['mano', 3], ['vampiro', 2]],
+];
 const OLEADAS_CAMPOSANTO = [
   [['zombi', 2], ['cuervo', 1]], [['zombi', 2], ['esqueleto', 2], ['larva', 2]], [['esqueleto', 2], ['fantasma', 1], ['cuervo', 2]],
   [['fantasma', 2], ['arana', 2], ['zombi', 1]], [['arana', 2], ['mano', 2], ['esqueleto', 2]], [['fantasma', 2], ['cabeza', 2], ['vampiro', 1]],
@@ -313,5 +330,6 @@ const DEFINITIVAS = {
   druida:     { nombre: 'Bosque viviente', desc: 'Raíces atrapan 3 s a todo lo que ves y recuperas un 30% de vida.' },
   bardo:      { nombre: 'Balada heroica', desc: 'Durante 8 s tus habilidades recargan un 40% más rápido y te curas.' },
   esqueleto:  { nombre: 'Danza macabra', desc: 'Veinticuatro cruces giran a tu alrededor y vuelven a ti.' },
+  carnicero:  { nombre: 'Matanza', desc: 'Doce hachas salen en espiral y te curas un 20% de vida.' },
   liche:      { nombre: 'Noche eterna', desc: 'Todo lo que ves recibe daño de sombra y queda lento 4 s; te curas por cada uno.' },
 };

@@ -27,7 +27,7 @@ async function main() {
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; ajustes.arcanas = false; }); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(400); await shot('2-elegir');
-  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 11))) fail.push('no abrió Preparar');
+  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 12))) fail.push('no abrió Preparar');
   await page.evaluate(() => { prepPj = 'caminante'; }); await page.click('#prep-jugar'); await sleep(300);
   if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
@@ -330,6 +330,22 @@ async function main() {
     delete perfil.stats.ataud_esqueleto; return o;
   });
   for (const [k, v] of Object.entries(v17)) if (!v) fail.push('v0.17: ' + k);
+  // v0.18: Torre de los Lamentos, su jefe final y jefes grandes de PixelHand
+  const v18 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'torre'; perfil.modo = 'normal'; delete perfil.stats.ataud_carnicero; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    o.mapa = J.mapa.id === 'torre' && J.mapa.deco.length > 50 && J.cosas.some(c => c.tipo === 'ataud' && c.pj === 'carnicero');
+    J.t = 900; await new Promise(r => setTimeout(r, 200)); o.final = !!J.jefe && J.jefe.final && J.jefe.tipo === 'gargola' && J.jefe.nombre === 'Gárgola madre'; const fin = J.jefe; if (!fin) return { final: false, dbg: JSON.stringify([J.t, J.final, J.modo, J.mundo, !!J.jefe]) };
+    for (const id of ['coloso', 'ojo_abismo']) { const e = crearJefe(id, J.p.x + 120, J.p.y); e.mini = true; }
+    await new Promise(r => setTimeout(r, 1500)); o.jefesVivos = J.enem.filter(e => e.jefe).length >= 1;
+    fin.vida = 1; golpear(fin, 99, 'fuego'); await new Promise(r => setTimeout(r, 800));
+    o.gana = J.modo === 'fin' && /Gárgola madre/.test(document.getElementById('fin-titulo').textContent);
+    perfil.stats.ataud_carnicero = 1; nuevaPartida('carnicero'); pantalla(null); J.ult = 1; definitiva(); await new Promise(r => setTimeout(r, 900));
+    o.ultCarnicero = J.proy.filter(q => q.id === 'ult' && q.hacha).length > 0;
+    delete perfil.stats.ataud_carnicero; perfil.mapa = 'pradera'; return o;
+  });
+  for (const [k, v] of Object.entries(v18)) if (!v) fail.push('v0.18: ' + k + ' ' + (v18.dbg || ''));
+  await page.evaluate(() => { perfil.mapa = 'torre'; nuevaPartida('caminante'); pantalla(null); J.p.vida = 1e9; const e = crearJefe('gargola', J.p.x + 90, J.p.y); crearJefe('coloso', J.p.x - 90, J.p.y); crearJefe('ojo_abismo', J.p.x, J.p.y - 80); });
+  await sleep(600); await shot('15-torre'); await page.evaluate(() => { perfil.mapa = 'pradera'; });
   // sangre y ambiente oscuro: matar deja manchas en el suelo
   const sg = await page.evaluate(async () => {
     ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));

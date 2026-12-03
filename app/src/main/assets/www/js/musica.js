@@ -12,7 +12,8 @@ function pistaQueToca() {
   if (J.jefe && J.jefe.final && !J.jefe.muerto) return 'jefe_final';
   if (J.mundo !== 'pradera') return PISTAS_MUNDO[J.mundo] || 'jefe';
   if (J.jefe && !J.jefe.muerto) return 'jefe';
-  if (J.mapa && J.mapa.id === 'camposanto') return 'cripta';   // el camposanto suena a cripta
+  if (J.mapa && J.mapa.id === 'camposanto') return 'cripta';
+  if (J.mapa && J.mapa.id === 'torre') return 'ruinas';   // la torre suena a ruinas   // el camposanto suena a cripta
   return praderaN % 2 ? 'pradera2' : 'pradera';
 }
 function ponerPista(n) {

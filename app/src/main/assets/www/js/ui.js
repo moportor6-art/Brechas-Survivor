@@ -127,7 +127,7 @@ function finPartida(gano) {
   try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { /* sin guardado */ }
   sonar(gano ? 'op_victory' : 'gameover');
   vibrar(gano ? 600 : 300, 1);
-  $('fin-titulo').textContent = gano ? '¡Venciste al Rey de las brechas!' : 'Caíste';
+  $('fin-titulo').textContent = gano ? '¡Venciste a ' + (nombreFinal() === 'Rey de las brechas' ? 'el Rey de las brechas' : 'la ' + nombreFinal()) + '!' : 'Caíste';
   $('fin-sub').textContent = gano ? PERSONAJES[J.pj].nombre + ' sale de la última brecha con vida.' : `La brecha reclamó a ${PERSONAJES[J.pj].nombre} a los ${reloj(J.t)}.`;
   $('fin').classList.toggle('gano', !!gano); $('fin').classList.toggle('perdio', !gano);
   $('fin-retrato').style.backgroundImage = `url(assets/pj/${J.hoja || J.pj}.png)`;

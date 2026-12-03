@@ -24,7 +24,7 @@ function eventosPaso(dt) {
   if (J.eventoT === undefined) J.eventoT = 110;
   if ((J.eventoT -= dt) <= 0) { J.eventoT = azar(70, 100); const k = elegir(Object.keys(EVENTOS)); aviso(EVENTOS[k].aviso); sonar('op_warn'); EVENTOS[k].fn(); }
   J.minis = J.minis || {};
-  for (const [t, id] of MINIJEFES) if (J.t >= t && !J.minis[id] && !J.jefe) {
+  for (const [t, id] of (MAPAS[J.mapa.id].minis || MINIJEFES)) if (J.t >= t && !J.minis[id] && !J.jefe) {
     J.minis[id] = true; const [x, y] = puntoLibre(J.p.x, J.p.y, 230, 300), e = crearJefe(id, x, y); e.mini = true;
     aviso('¡' + e.nombre + ' te encontró!');
   }

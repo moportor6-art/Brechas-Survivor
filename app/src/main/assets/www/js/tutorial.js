@@ -9,7 +9,7 @@ const CONSEJOS = {
   definitiva: ['Definitiva lista', () => `Toca el botón ★ (o E / espacio / botón Y del mando) para lanzar <b>${DEFINITIVAS[J.pj].nombre}</b>: ${DEFINITIVAS[J.pj].desc} Se recarga derrotando enemigos.`],
   invasion: ['Invasión', () => 'Dejaste cerrar una brecha y su mundo salió a la pradera, con su jefe debilitado. Si lo vences suelta monedas.'],
   eco: ['El Eco del caído', () => 'Tu partida anterior volvió como jefe, con su personaje y sus ataques. Si lo vences te deja su habilidad propia como <b>Legado</b>.'],
-  final: ['El Rey de las brechas', () => 'Se acabó el tiempo: el Rey de las brechas vino por ti. Vencerlo gana la partida.'],
+  final: ['El jefe final', () => 'Se acabó el tiempo: ' + nombreFinal() + ' vino por ti. Vencerlo gana la partida.'],
 };
 perfil.consejos = perfil.consejos || {};
 let consejoAntes = null;

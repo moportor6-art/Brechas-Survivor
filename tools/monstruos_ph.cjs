@@ -15,12 +15,13 @@ for (const m of pedido) {
   const ramps = {}; for (const [k, cs] of Object.entries(m.ramps)) ramps[k] = { role: k === 'luz' ? 'light' : 'material', colors: cs };
   const single = {}; for (const [k, c] of Object.entries(m.single)) single[k] = { rgb: c.slice(0, 7), role: k === 'tinta' ? 'outline' : k === 'suelo' ? 'shadow' : 'accent' };
   try { call('palette_set', { id: m.id, spec: { ramps, single } }); } catch (e) { throw new Error(m.id + ' → ' + e.message); }
-  call('sprite_create', { id: m.id, w: 32, h: 32, palette: m.id, style: 'brechas', tier: 'support' });
+  const n = m.n || 32;
+  call('sprite_create', { id: m.id, w: n, h: n, palette: m.id, style: 'brechas', tier: 'support' });
   const cels = m.cuadros.map((_, i) => `${m.id}.f${i}`);
   call('asset_begin', { asset: m.id, brief: 'Monstruo de Brechas: ' + m.id, cels });
   out[m.id] = [];
   m.cuadros.forEach((mapa, i) => {
-    call('cel_new', { cel: cels[i], w: 32, h: 32, palette: m.id });
+    call('cel_new', { cel: cels[i], w: n, h: n, palette: m.id });
     call('draw_named_map', { cel: cels[i], legend: m.leyenda, map: mapa });
     call('save_cel', { cel: cels[i], sprite: m.id, cel_key: 'f' + i });
     const png = call('export_indexed_png', { cel: cels[i], name: `${m.id}_f${i}` });

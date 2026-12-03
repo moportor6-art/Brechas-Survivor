@@ -103,6 +103,7 @@ function matar(e) {
   if (e.brasero) { e.muerto = true; vfx('fire_impact_01', e.x, e.y - 14, 0.6); sonar('break', { vol: 0.5 }); soltarObjeto(e.x, e.y); return; }   // no cuenta como baja
   e.muerto = true; J.kills++;
   if (J.pj === 'nigromante' && J.kills % 20 === 0) { curar(8); if (J.bon.dano < 0.4) J.bon.dano += 0.01; vfx('dark_impact_01', J.p.x, J.p.y - 20, 0.6); }
+  if (J.pj === 'carnicero' && J.kills % 10 === 0) curar(1);   // pasiva del Carnicero
   sonar(e.jefe ? 'bossDown' : 'op_enemydie', { vol: e.jefe ? 1 : 0.28, min: e.jefe ? 0 : 70 });
   if (e.jefe) particulas(e.x, e.y - 14, '#ffd84a', 40);   // la sangre de los normales sale de sangreMuerte()
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
@@ -147,7 +148,7 @@ function aparecer(dt) {
   if (J.spawnT > 0) return;
   const m = Math.floor(J.t / 60);
   J.spawnT = Math.max(J.t > 1200 ? 0.16 : 0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion / (MODOS[J.modoJuego] || MODOS.normal).aparicion / (1 + nObj('calavera') * OBJETOS.calavera.val) / (arc('pacto_oscuro') ? 1.5 : 1);
-  const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : OLEADAS;
+  const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : J.mapa.id === 'torre' ? OLEADAS_TORRE : OLEADAS;
   // en Clásico (30 min) las oleadas avanzan a la mitad de velocidad; en Infinito se quedan en la última y crece la vida
   const iOla = J.modoJuego === 'clasico' ? Math.floor(m / 2) : m, ola = LISTA[Math.min(Math.floor(iOla * LISTA.length / 15), LISTA.length - 1)];
   for (let i = 0; i < tanda; i++) {
@@ -215,7 +216,7 @@ function crearJefe(id, x, y, final = false) {
   // los jefes escalan con el tiempo y con tu nivel (antes con los minutos y el equipo caían en segundos)
   const f = (final ? 2.2 : 1 + J.brechas * 0.35) * (1 + J.t / 60 * 0.18) * Math.pow(1 + Math.max(0, J.nivel - 15) * 0.1, 1.5) * MALD(J.maldicion || 0).vida * MO.vida;
   const e = { tipo: id, hoja: d.hoja, x, y, vida: d.vida * f, dano: d.dano * (final ? 1.4 : 1), vel: d.vel, radio: 16 * d.escala, escala: d.escala * (final ? 1.25 : 1),
-    jefe: true, final, nombre: final ? 'Rey de las brechas' : d.nombre, paso: 0, dir: 'abajo', flash: 0, ia: { t: 2, fase: 'andar' }, def: d };
+    jefe: true, final, nombre: final ? nombreFinal() : d.nombre, paso: 0, dir: 'abajo', flash: 0, ia: { t: 2, fase: 'andar' }, def: d };
   e.vidaMax = e.vida;
   J.enem.push(e); J.jefe = e;
   cam.temblor = 0.4; anillo(x, y, 90, ELEMENTOS[d.elem].color, 0.9);
@@ -605,9 +606,9 @@ function paso(dt) {
     aparecer(dt);
     if (J.eliteT <= 0) { J.eliteT = 60; const [ex, ey] = puntoLibre(p.x, p.y, 280, 340); const el = hacerElite(crearEnemigo('orco', ex, ey, { vidaX: 8, xpX: 12, escala: 1.4 })); aviso('¡Un orco ' + AFIJOS[el.afijo].nombre.toLowerCase() + ' se acerca!'); sonar('op_warn'); }
     if (J.modoJuego === 'infinito' && J.t >= 900 && J.t >= (J.reyT || 900) && !J.jefe) {   // infinito: el Rey vuelve cada 10 min, cada vez más fuerte
-      J.reyT = J.t + 600; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240), e = crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy); e.mini = true; e.nombre = 'Rey de las brechas'; aviso('¡El Rey de las brechas regresa!');
+      J.reyT = J.t + 600; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240), e = crearJefe(jefeFinalDe(), fx, fy); e.mini = true; e.nombre = nombreFinal(); aviso('¡' + nombreFinal() + ' regresa!');
     }
-    if (!J.final && J.t >= MODOS[J.modoJuego].dur) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy, true); aviso('¡El Rey de las brechas!'); }
+    if (!J.final && J.t >= MODOS[J.modoJuego].dur) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(jefeFinalDe(), fx, fy, true); aviso('¡' + nombreFinal() + '!'); }
     brechas(dt); eventosPaso(dt); segadoraPaso();
   } else enBrecha(dt);
   llenarRejilla(J.enem);

@@ -20,6 +20,8 @@ BIOMAS = {
     'cueva': {'src': 'mewden', 'fuera': None},
     'santuario': {'src': 'sanctum', 'fuera': 'ragelake/ground.png'},
     # segundo mapa principal: el camposanto (tumbas, ruinas, árboles secos, fogatas)
+    # tercer mapa principal: la Torre de los Lamentos (losas, obeliscos, candelabros, gárgolas, telarañas y huesos)
+    'torre': {'src': 'tower', 'fuera': None, 'extra': ('wilds', ['w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_campfire'])},
     'camposanto': {'src': 'graveyard', 'fuera': 'ragelake/ground.png', 'extra': ('wilds', ['w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_stump_mush', 'w_campfire', 'w_signpost', 'w_pine_twin'])},
 }
 ARBOLES = {'oak', 'w_oak_big', 'w_pine_tall', 'w_pine_twin', 'w_willow', 'w_maple_red', 'w_blossom', 'w_birch_gold'}

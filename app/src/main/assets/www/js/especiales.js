@@ -133,6 +133,10 @@ function definitiva() {
   } else if (J.pj === 'esqueleto') {
     for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28;
       J.proy.push({ id: 'ult', x: p.x, y: p.y - 18, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, vel: 300, v: 2.6, ida: 0.5, vuelve: true, dueno: p, dano: base * 1.6, elem: 'luz', perfora: 99, tam: 6, tocados: new Set(), cruz: true }); }
+  } else if (J.pj === 'carnicero') {
+    for (let i = 0; i < 12; i++) J.retrasos.push({ t: i * 0.06, fn: () => { const a = i / 12 * 6.28 + J.tb;
+      J.proy.push({ id: 'ult', x: p.x, y: p.y - 18, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200 - 140, grav: 360, v: 1.8, dano: base * 2, elem: 'fuego', perfora: 99, tam: 6, tocados: new Set(), hacha: true }); } });
+    curar(J.p.vidaMax * 0.2); vfx('fire_impact_03', 0, 0, 1.2, { sigue: p, dy: -20 });
   } else if (J.pj === 'liche') {
     let n = 0; for (const e of enPantallaVivos()) { e.lento = Math.max(e.lento || 0, 4); golpear(e, base * 1.5, 'sombra', 'ult'); vfx('dark_impact_01', e.x, e.y - 20, 0.6); n++; }
     curar(Math.min(30, n)); vfx('dark_aura_01', 0, 0, 1.6, { sigue: p, dy: 6, pasadas: 4 });

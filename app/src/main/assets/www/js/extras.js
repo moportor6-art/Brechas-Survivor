@@ -71,7 +71,7 @@ function cartaTienda(o) {
 
 // ─── v0.17: ataúdes con personajes secretos y desafío diario ───
 // Cada mapa esconde un ataúd sellado (lejos del inicio) mientras su personaje siga bloqueado. Abrirlo lo libera para siempre.
-const ATAUDES = { pradera: 'esqueleto', camposanto: 'liche' };
+const ATAUDES = { pradera: 'esqueleto', camposanto: 'liche', torre: 'carnicero' };
 function ponerAtaud(out) {
   const pj = ATAUDES[J.mapa.id], b = J.mapa.bounds;
   if (!pj || desbloqueado(pj) || J.diario) return;

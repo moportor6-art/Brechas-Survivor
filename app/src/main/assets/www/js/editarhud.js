@@ -26,7 +26,7 @@
     { id: 'habilidades', name: 'Habilidades', r: () => [6, 60, Math.max(1, Object.keys(J.hab).length) * 24 + 4, 24] },
     { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 86, Math.max(1, Object.keys(J.obj).length + J.rel.size) * 24 + 4, 24] },
     { id: 'dps', name: 'Daño por segundo', r: () => [6, 114, 92, 18] },
-    { id: 'fps', name: 'Contador de FPS', r: () => [W() - 114, 14, 54, 18] },
+    { id: 'fps', name: 'Contador de FPS', r: () => [W() - 170, 14, 54, 18] },
     { id: 'mapa', name: 'Minimapa', r: () => { const r = miniRect(); return [r[0] - 4, r[1] - 4, r[2] + 8, r[3] + 8]; } },
     { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(440, W() * 0.56); return [(W() - w) / 2 - 6, 44, w + 12, 30]; } },
     { id: 'avisos', name: 'Avisos', r: () => { const w = J.aviso ? ancho(J.aviso.t, 'bold 15px monospace') + 40 : W() * 0.5; return [W() / 2 - w / 2, H() * 0.3 - 17, w, 24]; } },

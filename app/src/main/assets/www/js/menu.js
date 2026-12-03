@@ -10,7 +10,7 @@ function fondoMenu() {
   const id = MAPAS[perfil.mapa] ? perfil.mapa : 'camposanto';
   if (!DEMO || DEMO.id !== id) {
     DEMO = { id, mapa: generarMapa('menu|' + id, id), t: 0, ult: performance.now(), bichos: [] };
-    const tipos = id === 'camposanto' ? ['zombi', 'esqueleto', 'm_fantasma', 'm_arana', 'm_cabeza', 'm_cuervo'] : ['zombi', 'goblin', 'm_baba', 'm_murcielago', 'lobo', 'm_seta'];
+    const tipos = id === 'camposanto' ? ['zombi', 'esqueleto', 'm_fantasma', 'm_arana', 'm_cabeza', 'm_cuervo'] : id === 'torre' ? ['esqueleto', 'm_murcielago', 'm_ojo', 'm_fatuo', 'vampiro', 'm_cuervo'] : ['zombi', 'goblin', 'm_baba', 'm_murcielago', 'lobo', 'm_seta'];
     for (let i = 0; i < 14; i++) {
       const [x, y] = puntoLibre(azar(-250, 250), azar(-180, 180), 0, 120, 14, DEMO.mapa);
       DEMO.bichos.push({ hoja: tipos[i % tipos.length], x, y, dx: 0, dy: 0, paso: Math.random() * 8, t: 0 });
@@ -34,7 +34,7 @@ function fondoMenu() {
   }
   // penumbra (como el ambiente oscuro de la partida) para que el menú se lea encima
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = id === 'camposanto' ? '#5e5872' : '#7a6e86'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = id !== 'pradera' ? '#5e5872' : '#7a6e86'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
   ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(70,6,12,.12)'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(vineta(), -lienzo.width * 0.08, -lienzo.height * 0.12, lienzo.width * 1.16, lienzo.height * 1.24); ctx.imageSmoothingEnabled = false;
 }
@@ -56,7 +56,7 @@ setInterval(() => {
 
 // ── Pantalla Preparar ──
 const ICONO_MODO = { normal: 'u-hourglass', clasico: 'l-clock', infinito: 'rift', dificil: 'maldicion' };
-const MINI_MAPA = { pradera: 'assets/ui/mapa_pradera.jpg', camposanto: 'assets/ui/mapa_camposanto.jpg' };
+const MINI_MAPA = { pradera: 'assets/ui/mapa_pradera.jpg', camposanto: 'assets/ui/mapa_camposanto.jpg', torre: 'assets/ui/mapa_torre.jpg' };
 let prepPj = null, prepComprar = false, prepP2 = null, prepLado = 1;   // en cooperativo, prepLado dice quién está eligiendo
 function abrirPreparar() {
   J = null;
