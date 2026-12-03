@@ -187,6 +187,11 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.15
+- 10 armas nuevas con evolución: Agua bendita, Látigo, Hacha, Cruz, Grimorio, Relámpago, Drenar, Granada, Espinas y Haz.
+- 6 pasivos nuevos: Vela (duración), Pergamino (+cantidad), Anillo (+XP), Calavera (más enemigos y botín), Capa (esquiva), Colmillo (cura al matar).
+- Arcanas: 10 modificadores de partida que se eligen al empezar y al minuto 10 (se pueden apagar en Opciones).
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

@@ -25,6 +25,7 @@ function carta(o) {
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
+  if (o.tipo === 'arcana') return { color: '#b06cff', titulo: ARCANAS[o.id].nombre, sub: 'Arcana', txt: ARCANAS[o.id].desc };
   if (o.tipo === 'rel') return { color: '#d8c8a8', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
 }
@@ -97,6 +98,7 @@ function alPausar() {
   for (const id in J.obj) h += linea(OBJETOS[id].nombre, 'Nv ' + J.obj[id], ICONO_OBJ[id]);
   for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre, 'e-twin');
   for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc, ICONO_REL[id]);
+  for (const id of J.arcanas || []) h += linea('Arcana · ' + ARCANAS[id].nombre, ARCANAS[id].desc, ARCANAS[id].ico);
   $('pausa-lista').innerHTML = h;
   // estadísticas actuales (como la ficha de la pausa de Vampire Survivors)
   const pc = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%', p = J.p;
@@ -197,6 +199,8 @@ $('btn-salir').onclick = salirGuardando;
 $('btn-rendirse').onclick = () => { if (J) finPartida(false); };
 $('btn-consejo').onclick = cerrarConsejo;
 $('op-consejos').value = ajustes.consejos ? '1' : '0';
+$('op-arcanas').value = ajustes.arcanas === false ? '0' : '1';
+$('op-arcanas').onchange = e => { ajustes.arcanas = e.target.value === '1'; guardarAjustes(); };
 $('op-consejos').onchange = e => { ajustes.consejos = e.target.value === '1'; guardarAjustes(); };
 $('btn-op-consejos').onclick = () => { perfil.consejos = {}; guardarPerfil(); ajustes.consejos = true; guardarAjustes(); $('op-consejos').value = '1'; sonar('confirm'); };
 $('btn-continuar').onclick = () => { if (!continuarPartida()) menu(); };

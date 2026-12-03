@@ -25,7 +25,7 @@ async function main() {
   await page.route('**/*', r => (r.request().url().startsWith(base) ? r.continue() : (fail.push('internet: ' + r.request().url()), r.abort())));
   const shot = async n => SHOTS && (fs.mkdirSync(SHOTS, { recursive: true }), await page.screenshot({ path: path.join(SHOTS, n + '.png') }));
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
-  await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; }); await shot('1-menu');
+  await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; ajustes.arcanas = false; }); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(400); await shot('2-elegir');
   if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 9))) fail.push('no abrió Preparar');
   await page.evaluate(() => { prepPj = 'caminante'; }); await page.click('#prep-jugar'); await sleep(300);
@@ -231,7 +231,7 @@ async function main() {
     const e = crearEnemigo('zombi', J.p.x + 100, J.p.y);
     return [trajeDe('maga') === 'maga_t1' && J.hoja === 'maga_t1', J.maldicion === 3 && e.vida > ENEMIGOS.zombi.vida * 1.5];
   });
-  if (tr.some(x => !x)) fail.push('trajes/maldición: ' + tr);
+  if (tr.some(x => !x)) fail.push('trajes/maldición: ' + tr + ' ' + await page.evaluate(() => JSON.stringify([perfil.oro, trajeDe('maga'), J.hoja, perfil.trajesComprados])));
   await page.evaluate(() => { pantalla(null); }); await sleep(300); await shot('11-traje');
   await page.evaluate(() => { perfil.maldicion = 0; pantallaTrajes(); }); await shot('11b-trajes');
   // cooperativo local: el jugador 2 se mueve con flechas, ataca con su habilidad, recibe daño y revive
@@ -286,6 +286,21 @@ async function main() {
     perfil.modo = m0; perfil.mapa = a0; return o;
   });
   for (const [k, v] of Object.entries(md)) if (!v) fail.push('modos: ' + k);
+  // v0.15: armas y pasivos nuevos, arcanas
+  const v15 = await page.evaluate(async () => {
+    const o = {}; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; mostrarSubida = () => {};
+    for (const id of ['agua_bendita', 'latigo', 'hacha', 'cruz', 'grimorio', 'relampago', 'drenar', 'granada', 'espinas', 'haz']) J.hab[id] = { nivel: 5, t: 0, evo: true };
+    for (const k of ['vela', 'pergamino', 'anillo', 'calavera', 'capa', 'colmillo']) J.obj[k] = 5;
+    for (let i = 0; i < 40; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 160); crearEnemigo('zombi', x, y); }
+    await new Promise(r => setTimeout(r, 2500)); o.armas = J.kills > 20 && J.zonas.length >= 0;
+    ajustes.arcanas = true; nuevaPartida('caminante'); pantalla(null); J.t = 4; await new Promise(r => setTimeout(r, 200));
+    o.arcanaOfrece = J.modo === 'elegir' && /Arcana/.test(document.getElementById('cartas-titulo').textContent);
+    document.querySelector('#cartas-lista .carta').click(); o.arcanaElegida = J.arcanas.size === 1 && J.modo === 'juego';
+    J.arcanas = new Set(Object.keys(ARCANAS)); J.p.vida = J.p.vidaMax = 1e9; for (let i = 0; i < 20; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 140); crearEnemigo('zombi', x, y); }
+    await new Promise(r => setTimeout(r, 1500)); o.arcanasJuntas = J.kills > 0;
+    ajustes.arcanas = false; mostrarSubida = window.__ms; return o;
+  });
+  for (const [k, v] of Object.entries(v15)) if (!v) fail.push('v0.15: ' + k);
   // sangre y ambiente oscuro: matar deja manchas en el suelo
   const sg = await page.evaluate(async () => {
     ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));

@@ -1,0 +1,130 @@
+'use strict';
+// ─── Armas nuevas (v0.15): charco, látigo, hacha, rayos al azar, drenar, granada, trampa y haz ───
+// usarHabilidades() (juego.js) llama a ARMAS[d.tipo] cuando el tipo no es de los de siempre; lo que dura en el suelo
+// (charcos, púas, haces) vive en J.zonas y se mueve en armasPaso() y se dibuja en dibujarZonas().
+const dur = (d, ex) => (d.dur || 1) * (1 + nObj('vela') * OBJETOS.vela.val) * (ex.dur || 1);
+const ARMAS = {
+  charco(id, H, d, n, dano, area, ex, p) {   // agua bendita: frascos a enemigos al azar de la pantalla
+    const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area;
+    for (let i = 0; i < n; i++) {
+      const e = vivos.length ? vivos[Math.floor(Math.random() * vivos.length)] : null;
+      const x = e ? e.x : p.x + azar(-90, 90), y = e ? e.y : p.y + azar(-70, 70);
+      J.retrasos.push({ t: 0.3 + i * 0.12, fn: () => { vfx('light_impact_01', x, y - 8, 0.8); J.zonas.push({ tipo: 'charco', id, x, y, r, dano, elem: d.elem, v: dur(d, ex), tick: 0, sigue: ex.sigue ? p : null, ox: x - p.x, oy: y - p.y }); } });
+    }
+  },
+  latigo(id, H, d, n, dano, area, ex, p) {   // horizontal, al frente y (desde nivel 2) atrás
+    const largo = valorHab(id, 'largo') * area * (ex.largo || 1), lado = p.fx < 0 ? -1 : 1;
+    for (let k = 0; k < n; k++) {
+      const s = k === 0 ? lado : -lado;
+      J.retrasos.push({ t: k * 0.15, fn: () => {
+        const cx = p.x + s * largo / 2, cy = p.y - 20;
+        vfx('dark_slash_01', cx, cy, largo / 80, { rot: s < 0 ? Math.PI : 0 });
+        J.marcas.push({ tipo: 'latigo', x: p.x + s * 8, y: cy, x2: p.x + s * largo, y2: cy + 4, color: '#b3243a', v: 0.18, max: 0.18 });
+        let golpes = 0;
+        for (const e of J.enem) if (!e.muerto && !e.brasero && (e.x - p.x) * s > 0 && Math.abs(e.x - p.x) < largo + e.radio && Math.abs(e.y - 14 - cy) < 22 + e.radio) { golpear(e, dano, d.elem, id); golpes++; }
+        if (ex.cura && golpes) curar(Math.min(4, golpes * 0.5));
+      } });
+    }
+  },
+  hacha(id, H, d, n, dano, area, ex, p) {   // arco con gravedad: sube y cae atravesando
+    for (let i = 0; i < n; i++) {
+      const vx = (i % 2 ? -1 : 1) * azar(40, 110) + (p.fx || 0) * 40;
+      J.proy.push({ id, x: p.x, y: p.y - 24, vx, vy: azar(-360, -300), grav: 720, v: 1.7, dano, elem: d.elem, perfora: 99, tam: (ex.grande ? 9 : 6) * Math.sqrt(area), radio: 0, tocados: new Set(), hacha: true, giro: (vx > 0 ? 1 : -1) * 14 });
+    }
+  },
+  rayo_azar(id, H, d, n, dano, area, ex, p) {   // anillo del relámpago
+    const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area * (ex.radio || 1);
+    for (let i = 0; i < n && vivos.length; i++) {
+      const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0];
+      vfx('thunder_strike_02', e.x, e.y + 4, 0.7 * (r / 30)); cam.temblor = Math.max(cam.temblor, 0.06);
+      cerca(e.x, e.y, r, o => golpear(o, dano, d.elem, id));
+    }
+  },
+  drenar(id, H, d, n, dano, area, ex, p) {   // colmillos: mordisco con cura
+    const vivos = J.enem.filter(e => !e.muerto && !e.brasero && Math.hypot(e.x - p.x, e.y - p.y) < 160 * area).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    for (const e of vivos.slice(0, n)) {
+      J.marcas.push({ tipo: 'linea', x: p.x, y: p.y - 18, x2: e.x, y2: e.y - 16, color: '#9a1a2a', v: 0.35, max: 0.35 });
+      vfx('dark_impact_01', e.x, e.y - 16, 0.6); golpear(e, dano, d.elem, id); curar(dano * 0.06 * (ex.cura || 1));
+    }
+    if (!vivos.length) H.t = 0.25;
+  },
+  granada(id, H, d, n, dano, area, ex, p) {   // frasco que cae donde está el enemigo y estalla
+    const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area;
+    for (let i = 0; i < n; i++) {
+      const e = vivos.length ? vivos[Math.floor(Math.random() * vivos.length)] : null;
+      const x = e ? e.x + azar(-10, 10) : p.x + azar(-120, 120), y = e ? e.y + azar(-10, 10) : p.y + azar(-80, 80);
+      J.marcas.push({ tipo: 'zona', x, y, r, color: '#ff8a2e', v: 0.55, max: 0.55 });
+      for (let k = 0; k < (ex.repite || 1); k++) J.retrasos.push({ t: 0.55 + k * 0.3, fn: () => {
+        vfx('fire_impact_03', x, y - 12, r / 42); sonar('op_boom', { vol: 0.3, min: 70 }); particulas(x, y - 6, '#ff8a2e', 6, 120);
+        cerca(x, y, r, o => golpear(o, dano, d.elem, id));
+      } });
+    }
+  },
+  trampa(id, H, d, n, dano, area, ex, p) {   // púas que quedan donde pasaste
+    J.zonas.push({ tipo: 'puas', id, x: p.x, y: p.y + 2, r: valorHab(id, 'radio') * area * (ex.radio || 1), dano, elem: d.elem, v: dur(d, ex), tick: 0, semilla: Math.random() * 1e4 });
+    if (J.zonas.length > 60) J.zonas.shift();
+  },
+  haz(id, H, d, n, dano, area, ex, p) {   // rayo lunar que gira
+    J.zonas.push({ tipo: 'haz', id, sigue: p, a: Math.atan2(p.fy, p.fx), largo: valorHab(id, 'largo') * area * (ex.largo || 1), dano, elem: d.elem, v: dur(d, ex), v0: dur(d, ex), tick: 0, doble: !!ex.doble });
+    vfx('light_charge_01', 0, 0, 0.8, { sigue: p, dy: -18 });
+  },
+};
+function armasPaso(dt) {
+  if (!J.zonas || !J.zonas.length) return;
+  for (const z of J.zonas) {
+    z.v -= dt; z.tick -= dt;
+    if (z.sigue && z.tipo === 'charco') { z.x = z.sigue.x + z.ox * 0.4; z.y = z.sigue.y + z.oy * 0.4; }
+    if (z.tick > 0) continue;
+    if (z.tipo === 'charco') { z.tick = 0.3; cerca(z.x, z.y, z.r, e => golpear(e, z.dano, z.elem, z.id, { sinEfecto: true })); }
+    else if (z.tipo === 'puas') { z.tick = 0.35; cerca(z.x, z.y, z.r, e => { golpear(e, z.dano, z.elem, z.id, { sinEfecto: true }); e.lento = Math.max(e.lento || 0, 0.5); }); }
+    else if (z.tipo === 'haz') {
+      z.tick = 0.12; z.a += 0.12 * 3.4;
+      const p = z.sigue, golpe = a => { const fx = Math.cos(a), fy = Math.sin(a);
+        for (const e of J.enem) { if (e.muerto || e.brasero) continue; const t = Math.max(0, Math.min(z.largo, (e.x - p.x) * fx + (e.y - p.y) * fy));
+          if (Math.hypot(p.x + fx * t - e.x, p.y + fy * t - e.y) < 12 + e.radio) golpear(e, z.dano, z.elem, z.id, { sinEfecto: true }); } };
+      golpe(z.a); if (z.doble) golpe(z.a + Math.PI);
+    }
+  }
+  J.zonas = J.zonas.filter(z => z.v > 0);
+}
+// charcos y púas en el suelo (antes que los personajes); los haces se dibujan con los efectos
+function dibujarZonas(suelo) {
+  if (!J.zonas) return;
+  for (const z of J.zonas) {
+    if (suelo && z.tipo === 'charco') {
+      const a = Math.min(1, z.v * 2) * (0.55 + Math.sin(J.tb * 9 + z.x) * 0.1);
+      ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.drawImage(brillo('#ffe27a'), z.x - z.r, z.y - z.r * 0.55, z.r * 2, z.r * 1.1); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+      if (Math.random() < 0.25) particulas(z.x + azar(-z.r, z.r) * 0.7, z.y + azar(-z.r, z.r) * 0.35, '#fff2a8', 1, 25);
+    } else if (suelo && z.tipo === 'puas') {
+      ctx.globalAlpha = Math.min(1, z.v * 2); let s = z.semilla;
+      for (let i = 0; i < 9; i++) {   // púas: triangulitos grises con punta clara
+        s = (s * 16807) % 2147483647; const px = z.x + ((s % 1000) / 1000 - 0.5) * z.r * 1.6; s = (s * 16807) % 2147483647; const py = z.y + ((s % 1000) / 1000 - 0.5) * z.r * 0.8;
+        ctx.fillStyle = '#3a3438'; ctx.beginPath(); ctx.moveTo(px - 3, py); ctx.lineTo(px, py - 7); ctx.lineTo(px + 3, py); ctx.fill();
+        ctx.fillStyle = '#c8c0b0'; ctx.fillRect(px - 0.5, py - 7, 1, 2);
+      }
+      ctx.globalAlpha = 1;
+    } else if (!suelo && z.tipo === 'haz') {
+      const p = z.sigue, a0 = Math.min(1, z.v * 3, (z.v0 - z.v) * 6);
+      for (const a of z.doble ? [z.a, z.a + Math.PI] : [z.a]) {
+        const x2 = p.x + Math.cos(a) * z.largo, y2 = p.y - 18 + Math.sin(a) * z.largo;
+        ctx.globalAlpha = a0 * 0.45; ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 18); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.globalAlpha = a0; ctx.strokeStyle = '#fffbe6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x, p.y - 18); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+// hacha y cruz (dibujadas en código, como las flechas y dagas)
+function dibujarHacha(q) {
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * q.giro); const s = q.tam / 6;
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(-1 * s, -7 * s, 2 * s, 14 * s);
+  ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.moveTo(1 * s, -7 * s); ctx.quadraticCurveTo(9 * s, -5 * s, 7 * s, 2 * s); ctx.lineTo(1 * s, -1 * s); ctx.fill();
+  ctx.fillStyle = '#e8ecf0'; ctx.fillRect(6 * s, -3 * s, 1.2 * s, 4 * s);
+  ctx.restore();
+}
+function dibujarCruz(q) {
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 12);
+  ctx.fillStyle = '#e8ecf4'; ctx.fillRect(-1.5, -7, 3, 14); ctx.fillRect(-5, -2.5, 10, 3);
+  ctx.fillStyle = '#ffe27a'; ctx.fillRect(-0.5, -1.5, 1, 1);
+  ctx.restore();
+}

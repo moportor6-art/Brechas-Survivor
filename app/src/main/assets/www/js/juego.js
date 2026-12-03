@@ -15,7 +15,7 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
   };
   J.hab[inicial] = { nivel: 1, t: 0.5, evo: false };
-  J.cargas = { rerrolar: 2, saltar: 2, desterrar: 1 }; J.desterrados = new Set(); J.suelo = []; J.danoPor = {}; J.killsPor = {};
+  J.cargas = { rerrolar: 2, saltar: 2, desterrar: 1 }; J.desterrados = new Set(); J.suelo = []; J.danoPor = {}; J.killsPor = {}; J.zonas = []; J.arcanas = new Set();
   const PJ = PERSONAJES[pj] || PERSONAJES.caminante;   // pasiva del personaje
   Object.assign(J.bon, PJ.bon); J.p.vida = J.p.vidaMax = PJ.vida; J.armBase = PJ.armadura || 0;
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
@@ -23,20 +23,21 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
   perfil.comp.hab[J.inicial = inicial] = 1;
   J.oroGanado = 0; J.mulOro = 1; J.ult = 0; J.furia = 0; J.balada = 0; J.levantar = 0; J.anom = null; J.legado = null; J.ecoActual = false;
   if (typeof aplicarMejoras === 'function') aplicarMejoras();   // mejoras permanentes (progreso.js)
-  J.maldicion = maldicionLibre() ? perfil.maldicion : 0; J.mulOro *= MALD(J.maldicion).oro * MODOS[J.modoJuego].oro; J.hoja = trajeDe(pj);
+  J.maldicion = maldicionLibre() ? perfil.maldicion : 0; J.mulOro *= MALD(J.maldicion).oro * MODOS[J.modoJuego].oro;  J.hoja = trajeDe(pj);   // (el Pacto oscuro suma su +50% al elegirlo)
 }
 
 // ── Estadísticas del jugador (objetos y reliquias) ──
 const nObj = k => J.obj[k] || 0;
 const st = {
-  dano: () => 1 + nObj('fuerza') * OBJETOS.fuerza.val + J.bon.dano,
-  cd: () => (1 - nObj('prisa') * OBJETOS.prisa.val - J.bon.cd) * (J.rel.has('reloj_roto') ? 0.8 : 1),
+  dano: () => 1 + nObj('fuerza') * OBJETOS.fuerza.val + J.bon.dano + arcanaDano(),
+  cd: () => (1 - nObj('prisa') * OBJETOS.prisa.val - J.bon.cd) * (J.rel.has('reloj_roto') ? 0.8 : 1) * (arc('tiempo_quebrado') ? 0.75 : 1),
   area: () => 1 + nObj('alcance') * OBJETOS.alcance.val + J.bon.area,
-  vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1),
+  vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1) * (arc('furia_herida') && J.p.vida < J.p.vidaMax / 2 ? 1.2 : 1),
   crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit,
   critX: () => (J.rel.has('lupa') ? 2.5 : 2) + ((PERSONAJES[J.pj] || {}).critX || 0),
-  iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)),
+  iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)) * (arc('atraccion') ? 3 : 1),
   extra: () => (J.rel.has('ojo_vacio') ? 1 : 0),
+  cantidad: () => Math.floor(nObj('pergamino') * OBJETOS.pergamino.val),   // pergamino: +1 cada 2 niveles
 };
 function valorHab(id, campo) {
   const h = HABILIDADES[id], v = h[campo], n = J.hab[id].nivel - 1;
@@ -58,6 +59,7 @@ function golpear(e, dano, elem, id, opt = {}) {
   dano = Math.max(1, Math.round(dano));
   contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e);
   if (ajustes.numeros) texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
+  if (crit && !opt.sinEfecto) arcanaCritico(e, dano, id);
   if (ajustes.dps) { J.dpsLog = J.dpsLog || []; J.dpsLog.push([J.tb, dano]); }
   if (!opt.sinEfecto) {
     efecto(e, elem, dano);
@@ -87,7 +89,7 @@ function efecto(e, elem, dano) {
   }
 }
 function empujar(e, f) { const dx = e.x - J.p.x, dy = e.y - J.p.y, l = Math.hypot(dx, dy) || 1; e.x += dx / l * f; e.y += dy / l * f; }
-function curar(v) { J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); }
+function curar(v) { const antes = J.p.vida; J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); if (J.p.vida > antes) arcanaCura(J.p.vida - antes); }
 function texto(x, y, t, color, grande) { if (J.textos.length < 120) J.textos.push({ x, y, t, color, grande, v: 0.8 }); }
 function particulas(x, y, color, n, vel = 80) {
   n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidadFx()]);
@@ -104,6 +106,8 @@ function matar(e) {
   sonar(e.jefe ? 'bossDown' : 'op_enemydie', { vol: e.jefe ? 1 : 0.28, min: e.jefe ? 0 : 70 });
   if (e.jefe) particulas(e.x, e.y - 14, '#ffd84a', 40);   // la sangre de los normales sale de sangreMuerte()
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
+  if (nObj('colmillo') && Math.random() < nObj('colmillo') * OBJETOS.colmillo.val) curar(2);
+  arcanaMuerte();
   if (!e.eco) perfil.comp.enem[e.tipo] = (perfil.comp.enem[e.tipo] || 0) + 1;   // compendio
   contarBaja(e); sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); eliteMuere(e);
   if (!e.jefe && !e.afijo && Math.random() < 0.006) soltarObjeto(e.x, e.y);   // a veces sueltan algo if (!e.jefe) cargarDefinitiva(1 / 45);
@@ -140,7 +144,7 @@ function aparecer(dt) {
   J.spawnT -= dt;
   if (J.spawnT > 0) return;
   const m = Math.floor(J.t / 60);
-  J.spawnT = Math.max(J.t > 1200 ? 0.16 : 0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion / (MODOS[J.modoJuego] || MODOS.normal).aparicion;
+  J.spawnT = Math.max(J.t > 1200 ? 0.16 : 0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion / (MODOS[J.modoJuego] || MODOS.normal).aparicion / (1 + nObj('calavera') * OBJETOS.calavera.val) / (arc('pacto_oscuro') ? 1.5 : 1);
   const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : OLEADAS;
   // en Clásico (30 min) las oleadas avanzan a la mitad de velocidad; en Infinito se quedan en la última y crece la vida
   const iOla = J.modoJuego === 'clasico' ? Math.floor(m / 2) : m, ola = LISTA[Math.min(Math.floor(iOla * LISTA.length / 15), LISTA.length - 1)];
@@ -189,8 +193,9 @@ function tocarJugador(e) {
   const p = J.p;
   if (J.rel.has('ancla') && !e.jefe && e.vida !== undefined) empujar(e, 24);
   if (p.inv > 0) return;
+  if (nObj('capa') && Math.random() < nObj('capa') * OBJETOS.capa.val) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#bfe8ff'); return; }   // capa sombría
   if (p.bloqueo > 0) { p.bloqueo--; p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
-  const d = Math.max(1, e.dano - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
+  const d = Math.max(1, e.dano * (arc('tiempo_quebrado') ? 1.2 : 1) - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
   p.vida -= d; p.inv = 0.5; cam.temblor = 0.15; sonar('hurt', { vol: 0.7 });
   texto(p.x, p.y - 44, '-' + Math.round(d), '#ff5a5a');
   if (((ENEMIGOS[e.tipo] || {}).roba || e.roba) && e.vidaMax) e.vida = Math.min(e.vidaMax, e.vida + d * 2);   // el vampiro se cura al morder
@@ -297,8 +302,10 @@ function usarHabilidades(dt) {
     H.t -= dt;
     if (H.t > 0) continue;
     H.t = valorHab(id, 'cd') * st.cd() * (J.balada > 0 ? 0.6 : 1);
+    if (arc('eco_arcano') && Math.random() < 0.25) H.t = 0.18;   // Eco arcano: se repite enseguida
     sonar({ cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock', tajo: 'op_slash', escudo: 'shot_fairy', flecha: 'shot_flying', invocar: 'shot_dark', torbellino: 'op_slash', meteoro: 'shot_beam', boomerang: 'shot_poison', enredadera: 'shot_water', cancion: 'op_thunder' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
-    const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0);
+    const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0) + (d.n ? st.cantidad() : 0);
+    if (ARMAS[d.tipo]) { ARMAS[d.tipo](id, H, d, n, dano, area, ex, p); continue; }   // armas nuevas (armas.js)
     if (d.tipo === 'proyectil') {
       const obj = enemigoCercano(p.x, p.y); if (!obj) { H.t = 0.2; continue; }
       const a0 = Math.atan2(obj.y - 18 - (p.y - 18), obj.x - p.x);
@@ -317,7 +324,7 @@ function usarHabilidades(dt) {
       const obj = enemigoCercano(p.x, p.y, 320); if (!obj) { H.t = 0.2; continue; }
       const a0 = Math.atan2(obj.y - p.y, obj.x - p.x);
       for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.35;
-        J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, vel: d.vel, v: 2.2, ida: 0.45, vuelve: true, dueno: p, dano, elem: d.elem, perfora: 99, tam: 5, tocados: new Set(), daga: true }); }
+        J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, vel: d.vel, v: 2.2, ida: 0.45, vuelve: true, dueno: p, dano, elem: d.elem, perfora: 99, tam: 5, tocados: new Set(), daga: !d.cruz, cruz: !!d.cruz }); }
     } else if (d.tipo === 'enredadera') {   // Druida: lianas a los más cercanos, los atrapan y te curan
       const vivos = J.enem.filter(e => !e.muerto && Math.hypot(e.x - p.x, e.y - p.y) < 230).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
       if (!vivos.length) { H.t = 0.2; continue; }
@@ -400,8 +407,8 @@ function usarHabilidades(dt) {
   sinergias(dt);
 }
 function orbitas(id, H, dt, dano, area, ex) {
-  const p = J.p, n = valorHab(id, 'n') + (ex.n || 0) + st.extra(), r = HABILIDADES[id].radio * area * (ex.radio || 1);
-  H.ang = (H.ang || 0) + dt * 3.2;
+  const p = J.p, n = valorHab(id, 'n') + (ex.n || 0) + st.extra() + st.cantidad(), r = HABILIDADES[id].radio * area * (ex.radio || 1);
+  H.ang = (H.ang || 0) + dt * (HABILIDADES[id].icono_orb ? 2.2 : 3.2);
   H.pos = [];
   const cdg = valorHab(id, 'cd');
   for (let i = 0; i < n; i++) {
@@ -456,6 +463,7 @@ function moverProyectiles(dt) {
       q.vx = dx / l * q.vel * 1.2; q.vy = dy / l * q.vel * 1.2;
       if (l < 14) q.v = 0;
     }
+    if (q.grav) q.vy += q.grav * dt;   // hacha: cae
     q.x += q.vx * dt; q.y += q.vy * dt;
     cerca(q.x, q.y + 18, q.tam + 4, e => {
       if (q.v <= 0 || q.tocados.has(e)) return;
@@ -481,7 +489,7 @@ function recoger(dt) {
     const d = Math.hypot(p.x - g.x, p.y - 12 - g.y);
     if (d < im) g.atraida = true;
     if (g.atraida) { g.x += (p.x - g.x) * Math.min(1, dt * 9); g.y += (p.y - 12 - g.y) * Math.min(1, dt * 9); }
-    if (d < 12) { g.ok = true; sonar('xp', { vol: 0.25, min: 35 }); J.xp += g.v * (J.rel.has('corona') ? 1.5 : 1) * (1 + J.bon.xp); }
+    if (d < 12) { g.ok = true; sonar('xp', { vol: 0.25, min: 35 }); J.xp += g.v * (J.rel.has('corona') ? 1.5 : 1) * (1 + J.bon.xp + nObj('anillo') * OBJETOS.anillo.val + nObj('calavera') * OBJETOS.calavera.val * 0.5 + (arc('atraccion') ? 0.15 : 0) + (arc('pacto_oscuro') ? 0.5 : 0)); }
   }
   J.gemas = J.gemas.filter(g => !g.ok);
   if (J.gemas.length > 400) { const r = J.gemas.splice(0, 100); J.gemas.push({ x: r[0].x, y: r[0].y, v: r.reduce((s, g) => s + g.v, 0) }); }   // se juntan en una grande
@@ -604,6 +612,7 @@ function paso(dt) {
   moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
+  armasPaso(dt); arcanasPaso(dt);
   if (J.coop) coopPaso(dt);
   aliados(dt);
   for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();

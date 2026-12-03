@@ -21,6 +21,7 @@ function dibujar() {
   aMundo();
   dibujarMapa();   // suelo, orilla, decoración y obstáculos generados (mundo.js)
   for (const k of J.marcas) if (k.tipo === 'zona') { ctx.fillStyle = k.color; ctx.globalAlpha = 0.25 + 0.25 * (1 - k.v / k.max); ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r, k.r * 0.7, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
+  dibujarZonas(true);
   dibujarGemas();
   dibujarSuelo();
   if (J.portal) portal(J.portal.x, J.portal.y, J.portal.anom && J.portal.anom !== 'estable' ? ANOMALIAS[J.portal.anom].color : MUNDOS[J.portal.mundo].detalle);
@@ -74,10 +75,12 @@ function dibujar() {
   vidaBajoPies();
   ambiente();   // tono oscuro y luces (ambiente.js); los ataques y efectos se dibujan encima, brillando
   for (const hs of J.coop && J.p2 && !J.p2.caido ? [J.hab, J.p2.hab] : [J.hab]) for (const id in hs) if (hs[id].pos) for (const [x, y, a] of hs[id].pos)
+    if (HABILIDADES[id].icono_orb) pintarIcono(HABILIDADES[id].icono_orb, x - 8, y - 8 + Math.sin(J.tb * 4 + a) * 2, 16); else
     if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
   for (const q of J.proy) if (q.flecha) dibujarFlecha(q.x, q.y, Math.atan2(q.vy, q.vx));
-  for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam);
-  for (const q of J.proy) { if (q.flecha || q.daga) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q);
+  dibujarZonas(false);
+  for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
@@ -130,6 +133,11 @@ function marca(k) {
   if (k.tipo === 'anillo') { ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r * (1.1 - f * 0.6), k.r * 0.75 * (1.1 - f * 0.6), 0, 0, 6.28); ctx.stroke(); }
   else if (k.tipo === 'linea') { ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo((k.x + k.x2) / 2 + azar(-6, 6), (k.y + k.y2) / 2 + azar(-6, 6)); ctx.lineTo(k.x2, k.y2); ctx.stroke(); }
   else if (k.tipo === 'lanza') { ctx.lineWidth = 6 * f + 2; ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(k.x2, k.y2); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+  else if (k.tipo === 'latigo') {   // latigazo: curva que ondula y se adelgaza
+    ctx.lineCap = 'round'; ctx.lineWidth = 5 * f + 1; ctx.beginPath(); ctx.moveTo(k.x, k.y);
+    for (let i = 1; i <= 8; i++) { const t = i / 8; ctx.lineTo(k.x + (k.x2 - k.x) * t, k.y + Math.sin(t * 9 + J.tb * 30) * 5 * (1 - t) + (k.y2 - k.y) * t); }
+    ctx.stroke(); ctx.strokeStyle = '#ff8a8a'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
   else if (k.tipo === 'ola') { ctx.globalAlpha = f * 0.45; ctx.beginPath(); ctx.moveTo(k.x, k.y); if (k.circulo) ctx.arc(k.x, k.y, k.r * (1.2 - f * 0.5), 0, 6.28); else ctx.arc(k.x, k.y, k.r * (1.2 - f * 0.5), k.a - 0.8, k.a + 0.8); ctx.fill(); }
   ctx.globalAlpha = 1;
 }
@@ -190,11 +198,12 @@ function hud() {
   const cH = hudCache('hab', fH, habs.length * 24 + 2, 24, g => { let ok = true, x = 1; for (const id of habs) { ok = icono(x, 1, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id), ICONO_HAB[id], g) && ok; x += 24; } return ok; });
   if (habs.length) ctx.drawImage(cH, 7, 60, cH.w, 24);
   hudPiezaFin('habilidades'); hudPieza('objetos');
-  const objs = Object.keys(J.obj), rels = [...J.rel], fO = objs.map(id => id + J.obj[id]).join() + '|' + rels.join();
-  const cO = hudCache('obj', fO, (objs.length + rels.length) * 24 + 2, 24, g => { let ok = true, x = 1;
+  const objs = Object.keys(J.obj), rels = [...J.rel], arcs = [...(J.arcanas || [])], fO = objs.map(id => id + J.obj[id]).join() + '|' + rels.join() + '|' + arcs.join();
+  const cO = hudCache('obj', fO, (objs.length + rels.length + arcs.length) * 24 + 2, 24, g => { let ok = true, x = 1;
+    for (const id of arcs) { ok = icono(x, 1, '#b06cff', '', false, ARCANAS[id].ico, g) && ok; x += 24; }
     for (const id of objs) { ok = icono(x, 1, '#8a8a96', J.obj[id], false, ICONO_OBJ[id], g) && ok; x += 24; }
     for (const id of rels) { ok = icono(x, 1, '#d8c8a8', '', false, ICONO_REL[id], g) && ok; x += 24; } return ok; });
-  if (objs.length + rels.length) ctx.drawImage(cO, 7, 86, cO.w, 24);
+  if (objs.length + rels.length + arcs.length) ctx.drawImage(cO, 7, 86, cO.w, 24);
   hudPiezaFin('objetos');
   if (ajustes.dps && J.dpsLog) {
     hudPieza('dps');   // daño por segundo de los últimos 5 s

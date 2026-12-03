@@ -57,6 +57,27 @@ const HABILIDADES = {
     dano: [13, 16, 20, 25, 31], cd: [1.5, 1.4, 1.3, 1.15, 1.0], n: [2, 2, 3, 3, 4] },
   cancion: { nombre: 'Canción de trueno', elem: 'rayo', tipo: 'cancion', propia: 'bardo', desc: 'Una onda que sale de ti, daña y ralentiza a todos alrededor.',
     dano: [14, 17, 21, 26, 32], cd: [1.2, 1.1, 1.0, 0.92, 0.82], radio: [84, 90, 98, 108, 120] },
+  // armas nuevas (v0.15, armas.js)
+  agua_bendita: { nombre: 'Agua bendita', elem: 'luz', tipo: 'charco', desc: 'Frascos que dejan un charco sagrado que quema a quien lo pisa.',
+    dano: [6, 8, 10, 12, 15], cd: [3.2, 3.0, 2.8, 2.6, 2.3], n: [1, 1, 2, 2, 3], radio: [34, 38, 42, 46, 52], dur: 2.5 },
+  latigo: { nombre: 'Látigo de sangre', elem: 'sombra', tipo: 'latigo', desc: 'Azota en horizontal a tu frente (y atrás desde el nivel 2).',
+    dano: [16, 20, 25, 31, 38], cd: [1.3, 1.2, 1.1, 1.0, 0.9], n: [1, 2, 2, 2, 2], largo: [105, 110, 118, 126, 136] },
+  hacha: { nombre: 'Hacha arrojadiza', elem: 'roca', tipo: 'hacha', desc: 'Sale disparada hacia arriba y cae atravesando todo.',
+    dano: [22, 28, 35, 43, 53], cd: [1.6, 1.5, 1.4, 1.3, 1.15], n: [1, 1, 2, 2, 3] },
+  cruz: { nombre: 'Cruz de plata', elem: 'luz', tipo: 'boomerang', cruz: true, desc: 'Va hacia el enemigo más cercano y vuelve, atravesando.',
+    dano: [14, 18, 22, 27, 33], cd: [1.4, 1.3, 1.2, 1.1, 1.0], n: [1, 1, 2, 2, 3], vel: 260 },
+  grimorio: { nombre: 'Grimorio errante', elem: 'sombra', tipo: 'orbita', icono_orb: 'research', desc: 'Páginas que giran lejos de ti.',
+    dano: [10, 13, 16, 20, 25], cd: [0.5, 0.48, 0.45, 0.42, 0.4], n: [1, 2, 2, 3, 4], radio: 72 },
+  relampago: { nombre: 'Anillo del relámpago', elem: 'rayo', tipo: 'rayo_azar', desc: 'Rayos caen sobre enemigos al azar de la pantalla.',
+    dano: [18, 23, 29, 36, 45], cd: [1.8, 1.7, 1.55, 1.4, 1.25], n: [2, 2, 3, 3, 4], radio: 30 },
+  drenar: { nombre: 'Colmillos del vacío', elem: 'sombra', tipo: 'drenar', desc: 'Muerde a los enemigos cercanos y te devuelve parte del daño como vida.',
+    dano: [16, 20, 25, 31, 38], cd: [1.2, 1.1, 1.0, 0.95, 0.85], n: [1, 2, 2, 3, 3] },
+  granada: { nombre: 'Frasco de fuego', elem: 'fuego', tipo: 'granada', desc: 'Lanza un frasco que estalla en llamas donde cae.',
+    dano: [24, 30, 38, 47, 58], cd: [2.0, 1.85, 1.7, 1.55, 1.4], n: [1, 1, 2, 2, 3], radio: [48, 52, 56, 62, 70] },
+  espinas: { nombre: 'Trampa de espinas', elem: 'roca', tipo: 'trampa', desc: 'Deja púas a tu paso que dañan y frenan.',
+    dano: [7, 9, 11, 14, 17], cd: [1.6, 1.5, 1.4, 1.3, 1.2], radio: [26, 28, 30, 33, 36], dur: 5 },
+  haz: { nombre: 'Rayo lunar', elem: 'luz', tipo: 'haz', desc: 'Un haz de luz gira a tu alrededor un momento.',
+    dano: [8, 10, 13, 16, 20], cd: [4.5, 4.2, 3.9, 3.6, 3.2], largo: [120, 130, 140, 152, 166], dur: 2.2 },
 };
 
 // Objetos normales (al subir de nivel). Valor por nivel 1..5.
@@ -69,6 +90,13 @@ const OBJETOS = {
   iman:     { nombre: 'Imán', desc: '+alcance para recoger', val: 0.3, txt: v => `+${Math.round(v * 100)}% recoger` },
   suerte:   { nombre: 'Trébol', desc: '+crítico', val: 0.05, txt: v => `+${Math.round(v * 100)}% crítico` },
   armadura: { nombre: 'Escudo', desc: '-daño recibido', val: 1, txt: v => `-${v} daño recibido` },
+  // pasivos nuevos (v0.15)
+  vela:      { nombre: 'Vela eterna', desc: '+duración', val: 0.15, txt: v => `+${Math.round(v * 100)}% duración de charcos, púas y haces` },
+  pergamino: { nombre: 'Pergamino', desc: '+cantidad', val: 0.5, txt: v => `+${Math.floor(v)} proyectil/golpe extra` },
+  anillo:    { nombre: 'Anillo de ámbar', desc: '+experiencia', val: 0.08, txt: v => `+${Math.round(v * 100)}% experiencia` },
+  calavera:  { nombre: 'Calavera maldita', desc: '+enemigos, +oro y experiencia', val: 0.1, txt: v => `+${Math.round(v * 100)}% enemigos, oro y experiencia` },
+  capa:      { nombre: 'Capa sombría', desc: '+esquiva', val: 0.06, txt: v => `${Math.round(v * 100)}% de esquivar golpes` },
+  colmillo:  { nombre: 'Colmillo', desc: 'cura al matar', val: 0.02, txt: v => `${Math.round(v * 100)}% de curarte 2 al matar` },
 };
 const MAX_NIVEL = 5, MAX_HAB = 6, MAX_OBJ = 6;
 
@@ -92,6 +120,16 @@ const EVOLUCIONES = {
   dagas: { obj: 'prisa', nombre: 'Danza de cuchillas', desc: 'Dos dagas más, y envenenan el doble.', mult: 1.7, extra: { n: 2 } },
   enredadera: { obj: 'corazon', nombre: 'Bosque ancestral', desc: 'Más lianas, aturden más y curan más.', mult: 1.7, extra: { n: 2 } },
   cancion: { obj: 'alcance', nombre: 'Sinfonía de tormenta', desc: 'La onda es enorme y suena dos veces.', mult: 1.8, extra: { radio: 1.4 } },
+  agua_bendita: { obj: 'vela', nombre: 'Fuente sagrada', desc: 'Los charcos duran el doble y te siguen.', mult: 1.6, extra: { dur: 2, sigue: true } },
+  latigo: { obj: 'colmillo', nombre: 'Látigo sangriento', desc: 'Cada latigazo te cura y llega más lejos.', mult: 1.7, extra: { largo: 1.3, cura: true } },
+  hacha: { obj: 'pergamino', nombre: 'Hacha del verdugo', desc: 'Hachas enormes que giran.', mult: 1.8, extra: { n: 1, grande: true } },
+  cruz: { obj: 'suerte', nombre: 'Cruz celestial', desc: 'Más cruces y más rápidas.', mult: 1.7, extra: { n: 2 } },
+  grimorio: { obj: 'anillo', nombre: 'Tomo prohibido', desc: 'Más páginas, más lejos y nunca se cierran.', mult: 1.7, extra: { n: 2, radio: 1.3 } },
+  relampago: { obj: 'prisa', nombre: 'Tormenta perpetua', desc: 'El doble de rayos y más grandes.', mult: 1.6, extra: { n: 3, radio: 1.4 } },
+  drenar: { obj: 'corazon', nombre: 'Sed eterna', desc: 'Muerde a más enemigos y cura el doble.', mult: 1.7, extra: { n: 2, cura: 2 } },
+  granada: { obj: 'alcance', nombre: 'Artillería del infierno', desc: 'Cada frasco estalla tres veces.', mult: 1.6, extra: { repite: 3 } },
+  espinas: { obj: 'capa', nombre: 'Campo de púas', desc: 'Púas más grandes y que duran el doble.', mult: 1.7, extra: { radio: 1.5, dur: 2 } },
+  haz: { obj: 'calavera', nombre: 'Ojo del abismo', desc: 'Dos haces opuestos, más largos.', mult: 1.7, extra: { doble: true, largo: 1.3 } },
 };
 
 // Sinergias: dos habilidades se funden (se ganan en las brechas). Cada golpe de una aplica el elemento de la otra,
