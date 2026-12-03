@@ -1,4 +1,5 @@
 'use strict';
+let J = null;   // partida en curso (aquí, en el primer script, para que exista desde el arranque)
 // ─── Datos del juego: elementos, habilidades, objetos, reliquias, sinergias, evoluciones, enemigos, jefes y mundos ───
 // Todo lo que se balancea está aquí; la lógica (juego.js) no tiene números sueltos de contenido.
 
@@ -39,9 +40,9 @@ const HABILIDADES = {
     dano: [12, 15, 19, 24, 30], cd: [1.8, 1.7, 1.55, 1.4, 1.2], radio: [90, 100, 112, 124, 140] },
   // habilidades propias: cada personaje nace con la suya y solo él puede subirla
   tajo: { nombre: 'Tajo errante', elem: 'viento', tipo: 'tajo', propia: 'caminante', desc: 'Un tajo en arco hacia el enemigo más cercano.',
-    dano: [16, 20, 26, 32, 40], cd: [0.9, 0.85, 0.75, 0.7, 0.6], radio: [62, 68, 74, 82, 92] },
+    dano: [20, 24, 29, 35, 43], cd: [0.75, 0.7, 0.65, 0.6, 0.52], radio: [70, 75, 80, 87, 96] },
   meteoro: { nombre: 'Meteorito arcano', elem: 'fuego', tipo: 'meteoro', propia: 'maga', desc: 'Estrellas caen sobre los enemigos y explotan.',
-    dano: [22, 28, 35, 44, 55], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 1, 2, 2, 3], radio: 44 },
+    dano: [24, 30, 37, 46, 57], cd: [1.2, 1.1, 1.0, 0.9, 0.8], n: [1, 2, 2, 3, 3], radio: 46 },
   escudo: { nombre: 'Escudo sagrado', elem: 'luz', tipo: 'escudo', propia: 'caballera', desc: 'Estallido de luz que empuja y te da un bloqueo contra el siguiente golpe.',
     dano: [14, 18, 23, 29, 36], cd: [2.4, 2.2, 2.0, 1.8, 1.6], radio: [62, 68, 74, 82, 90], n: [1, 1, 1, 2, 2] },
   flecha: { nombre: 'Flechas', elem: 'viento', tipo: 'flecha', propia: 'cazadora', desc: 'Flechas rápidas al más cercano que atraviesan.',
@@ -50,6 +51,12 @@ const HABILIDADES = {
     dano: [8, 10, 13, 16, 20], cd: [3.2, 3.0, 2.8, 2.6, 2.4], n: [1, 2, 2, 3, 4] },
   torbellino: { nombre: 'Torbellino', elem: 'roca', tipo: 'torbellino', propia: 'barbaro', desc: 'Giras con el hacha y golpeas todo alrededor.',
     dano: [20, 25, 31, 38, 47], cd: [1.4, 1.3, 1.2, 1.1, 1.0], radio: [56, 62, 68, 76, 86] },
+  dagas: { nombre: 'Dagas envenenadas', elem: 'veneno', tipo: 'boomerang', propia: 'picaro', desc: 'Dagas que van al más cercano y vuelven a tu mano.',
+    dano: [14, 17, 21, 25, 30], cd: [0.8, 0.75, 0.7, 0.65, 0.58], n: [1, 2, 2, 3, 3], vel: 300 },
+  enredadera: { nombre: 'Enredadera', elem: 'agua', tipo: 'enredadera', propia: 'druida', desc: 'Lianas atrapan a los enemigos cercanos y te curan un poco.',
+    dano: [13, 16, 20, 25, 31], cd: [1.5, 1.4, 1.3, 1.15, 1.0], n: [2, 2, 3, 3, 4] },
+  cancion: { nombre: 'Canción de trueno', elem: 'rayo', tipo: 'cancion', propia: 'bardo', desc: 'Una onda que sale de ti, daña y ralentiza a todos alrededor.',
+    dano: [14, 17, 21, 26, 32], cd: [1.2, 1.1, 1.0, 0.92, 0.82], radio: [84, 90, 98, 108, 120] },
 };
 
 // Objetos normales (al subir de nivel). Valor por nivel 1..5.
@@ -82,6 +89,9 @@ const EVOLUCIONES = {
   flecha: { obj: 'suerte', nombre: 'Lluvia de flechas', desc: 'Abanico de flechas que lo atraviesan todo.', mult: 1.6, extra: { n: 3, perfora: 8 } },
   esqueletos: { obj: 'corazon', nombre: 'Legión', desc: 'Un ejército de esqueletos que te curan.', mult: 1.7, extra: { n: 3 } },
   torbellino: { obj: 'fuerza', nombre: 'Tormenta de acero', desc: 'Torbellino enorme y continuo.', mult: 1.8, extra: { radio: 1.4 } },
+  dagas: { obj: 'prisa', nombre: 'Danza de cuchillas', desc: 'Dos dagas más, y envenenan el doble.', mult: 1.7, extra: { n: 2 } },
+  enredadera: { obj: 'corazon', nombre: 'Bosque ancestral', desc: 'Más lianas, aturden más y curan más.', mult: 1.7, extra: { n: 2 } },
+  cancion: { obj: 'alcance', nombre: 'Sinfonía de tormenta', desc: 'La onda es enorme y suena dos veces.', mult: 1.8, extra: { radio: 1.4 } },
 };
 
 // Sinergias: dos habilidades se funden (se ganan en las brechas). Cada golpe de una aplica el elemento de la otra,
@@ -123,6 +133,12 @@ const PERSONAJES = {
     req: { txt: 'Cierra 4 brechas en total', stat: 'brechas', n: 4 }, precio: 300 },
   barbaro: { nombre: 'Bárbaro', habilidad: 'torbellino', desc: '+25% daño y 120 de vida, pero -10% área.', vida: 120, bon: { dano: 0.25, area: -0.1 },
     req: { txt: 'Sobrevive 8 minutos', stat: 'mejorTiempo', n: 480 }, precio: 300 },
+  picaro: { nombre: 'Pícaro', habilidad: 'dagas', desc: '+15% crítico y +50% daño de los críticos, pero 85 de vida.', vida: 85, bon: { crit: 0.15 }, critX: 0.5,
+    req: { txt: 'Abre 25 cofres en total', stat: 'cofres', n: 25 }, precio: 350 },
+  druida: { nombre: 'Druida', habilidad: 'enredadera', desc: 'Regeneras 0.6 de vida por segundo y +10% área.', vida: 100, bon: { area: 0.1 }, regen: 0.6,
+    req: { txt: 'Usa 15 santuarios en total', stat: 'santuarios', n: 15 }, precio: 350 },
+  bardo: { nombre: 'Bardo', habilidad: 'cancion', desc: '+15% recarga y +10% experiencia.', vida: 95, bon: { cd: 0.15, xp: 0.1 },
+    req: { txt: 'Crea 6 sinergias en total', stat: 'sinergias', n: 6 }, precio: 400 },
   // (las definitivas van abajo, en DEFINITIVAS)
 };
 
@@ -208,4 +224,7 @@ const DEFINITIVAS = {
   cazadora:   { nombre: 'Andanada', desc: 'Treinta y seis flechas en todas direcciones.' },
   nigromante: { nombre: 'Ejército de muertos', desc: 'Durante 6 s, cada enemigo que cae se levanta como esqueleto.' },
   barbaro:    { nombre: 'Furia', desc: 'Durante 6 s: doble daño, +30% velocidad y regeneras vida.' },
+  picaro:     { nombre: 'Sombra letal', desc: 'Invulnerable 2 s mientras apuñalas a los 12 enemigos más cercanos.' },
+  druida:     { nombre: 'Bosque viviente', desc: 'Raíces atrapan 3 s a todo lo que ves y recuperas un 30% de vida.' },
+  bardo:      { nombre: 'Balada heroica', desc: 'Durante 8 s tus habilidades recargan un 40% más rápido y te curas.' },
 };

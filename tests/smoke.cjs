@@ -25,12 +25,12 @@ async function main() {
   await page.route('**/*', r => (r.request().url().startsWith(base) ? r.continue() : (fail.push('internet: ' + r.request().url()), r.abort())));
   const shot = async n => SHOTS && (fs.mkdirSync(SHOTS, { recursive: true }), await page.screenshot({ path: path.join(SHOTS, n + '.png') }));
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
-  await page.goto(base); await sleep(1200); await shot('1-menu');
+  await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; }); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(300); await shot('2-elegir');
   await elegirCarta(); await sleep(300);
   if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
-  for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro']) {
+  for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro', 'picaro', 'druida', 'bardo']) {
     const r = await page.evaluate(async pj => {
       nuevaPartida(pj); const h = PERSONAJES[pj].habilidad; J.hab[h].nivel = 5; J.hab[h].evo = true; mostrarSubida = () => {};
       for (let i = 0; i < 30; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 40, 140); crearEnemigo('zombi', x, y); }
@@ -41,7 +41,7 @@ async function main() {
     if (!r[2]) fail.push(pj + ': tiene la habilidad propia de otro');
   }
   // definitiva de cada personaje: cargada, se lanza y no truena
-  for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro']) {
+  for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro', 'picaro', 'druida', 'bardo']) {
     const r = await page.evaluate(async pj => {
       nuevaPartida(pj); J.ult = 1;
       for (let i = 0; i < 25; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 40, 140); crearEnemigo('zombi', x, y); }
@@ -166,7 +166,7 @@ async function main() {
   // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
   await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
   await shot('9c-graficos');
-  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 9 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 11 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
   await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
   if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
   // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
@@ -184,6 +184,70 @@ async function main() {
     await new Promise(r => setTimeout(r, 300)); return J.mapa.obst.length < n;
   });
   if (!roto) fail.push('la embestida no rompió el obstáculo');
+  // v0.9 — música: suena la pista del mundo
+  const mus = await page.evaluate(async () => { arrancarMusica(); nuevaPartida('caminante'); pantalla(null); await new Promise(r => setTimeout(r, 400)); return pistaActual; });
+  if (mus !== 'pradera') fail.push('la música no cambió a la pradera: ' + mus);
+  // guardar y continuar
+  const gc = await page.evaluate(async () => {
+    J.t = 200; J.nivel = 7; J.kills = 123; J.hab.bola_fuego = { nivel: 3, t: 0, evo: false }; J.rel.add('prisma'); J.oro = 55;
+    alPausar(); document.getElementById('btn-salir').click();
+    const boton = document.getElementById('btn-continuar').style.display !== 'none';
+    document.getElementById('btn-continuar').click(); await new Promise(r => setTimeout(r, 300));
+    return boton && J.modo === 'juego' && J.nivel === 7 && J.kills === 123 && J.hab.bola_fuego.nivel === 3 && J.rel.has('prisma') && J.oro === 55 && J.t >= 200;
+  });
+  if (!gc) fail.push('guardar y continuar la partida no funcionó');
+  await shot('10-continuar');
+  // tutorial: el primer consejo pausa y se cierra con Entendido
+  const tut = await page.evaluate(async () => {
+    perfil.consejos = {}; ajustes.consejos = true; await new Promise(r => setTimeout(r, 300));
+    const ok = J.modo === 'consejo' && document.getElementById('consejo').style.display === 'flex';
+    document.getElementById('btn-consejo').click(); ajustes.consejos = false; return ok && J.modo === 'juego';
+  });
+  if (!tut) fail.push('el tutorial no apareció');
+  // mando simulado: el stick mueve y A lanza la definitiva; en menús, A elige
+  const pad = await page.evaluate(async () => {
+    const b = n => Array.from({ length: 17 }, (_, i) => ({ pressed: i === n, value: i === n ? 1 : 0 }));
+    let estado = { axes: [1, 0, 0, 0], buttons: b(-1) };
+    navigator.getGamepads = () => [{ index: 0, connected: true, axes: estado.axes, buttons: estado.buttons }];
+    const x0 = J.p.x; await new Promise(r => setTimeout(r, 400)); const mueve = J.p.x > x0 + 10;
+    J.ult = 1; estado = { axes: [0, 0, 0, 0], buttons: b(0) }; await new Promise(r => setTimeout(r, 100)); const ult = J.ult < 1;
+    estado = { axes: [0, 0, 0, 0], buttons: b(-1) }; await new Promise(r => setTimeout(r, 60));
+    estado = { axes: [0, 0, 0, 0], buttons: b(9) }; await new Promise(r => setTimeout(r, 60)); const pausa = J.modo === 'pausa';
+    estado = { axes: [0, 0, 0, 0], buttons: b(-1) }; await new Promise(r => setTimeout(r, 60));
+    estado = { axes: [0, 0, 0, 0], buttons: b(0) }; await new Promise(r => setTimeout(r, 60));   // A sobre el primer botón (Seguir)
+    estado = { axes: [0, 0, 0, 0], buttons: b(-1) }; await new Promise(r => setTimeout(r, 60));
+    estado = { axes: [0, 0, 0, 0], buttons: b(0) }; await new Promise(r => setTimeout(r, 60));
+    delete navigator.getGamepads;
+    return [mueve, ult, pausa, J.modo === 'juego'];
+  });
+  if (pad.some(x => !x)) fail.push('mando: ' + pad);
+  // minimapa en el HUD
+  if (!(await page.evaluate(async () => { ajustes.minimapa = true; await new Promise(r => setTimeout(r, 200)); return !!J.mapa.mini; }))) fail.push('no se dibujó el minimapa');
+  // trajes y maldición
+  const tr = await page.evaluate(() => {
+    perfil.oro += 500; pantallaTrajes(); document.querySelector('.traje[data-h="maga_t1"]').click();
+    perfil.stats.victorias = Math.max(1, perfil.stats.victorias); perfil.maldicion = 3; nuevaPartida('maga');
+    const e = crearEnemigo('zombi', J.p.x + 100, J.p.y);
+    return [trajeDe('maga') === 'maga_t1' && J.hoja === 'maga_t1', J.maldicion === 3 && e.vida > ENEMIGOS.zombi.vida * 1.5];
+  });
+  if (tr.some(x => !x)) fail.push('trajes/maldición: ' + tr);
+  await page.evaluate(() => { pantalla(null); }); await sleep(300); await shot('11-traje');
+  await page.evaluate(() => { perfil.maldicion = 0; pantallaTrajes(); }); await shot('11b-trajes');
+  // cooperativo local: el jugador 2 se mueve con flechas, ataca con su habilidad, recibe daño y revive
+  const co = await page.evaluate(async () => {
+    modoCoop = true; empezar(); document.querySelector('.carta').click(); const p2sel = /Jugador 2/.test(document.getElementById('cartas-titulo').textContent);
+    [...document.querySelectorAll('.carta')][1].click(); modoCoop = false;
+    J.p.vida = J.p.vidaMax = 99999; const ms = mostrarSubida; mostrarSubida = () => {};
+    const x0 = J.p2.x; teclas.add('arrowright'); await new Promise(r => setTimeout(r, 400)); teclas.delete('arrowright');
+    const mueve = J.p2.x > x0 + 10;
+    for (let i = 0; i < 20; i++) { const [x, y] = puntoLibre(J.p2.x, J.p2.y, 30, 120); crearEnemigo('zombi', x, y); }
+    const k0 = J.kills; await new Promise(r => setTimeout(r, 2500));
+    J.p2.vida = 1; J.p2.inv = 0; J.p2.bloqueo = 0; tocarP2({ dano: 50 }); const cae = J.p2.caido; J.p2.reviveT = 0.1; await new Promise(r => setTimeout(r, 300));
+    J.p2.ult = 1; definitivaP2(); mostrarSubida = ms;
+    return [p2sel, J.coop && J.p2.pj === 'maga', mueve, J.kills > k0, cae && !J.p2.caido, J.p2.ult < 1];
+  });
+  if (co.some(x => !x)) fail.push('cooperativo: ' + co + ' ' + await page.evaluate(() => JSON.stringify([J.modo, J.p2.caido, J.p2.reviveT, J.p.vida])));
+  await shot('12-coop');
   await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false }); guardarAjustes(); alMenu(); });
   const back = await page.evaluate(() => window.psBack());
   if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);

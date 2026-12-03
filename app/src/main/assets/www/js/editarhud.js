@@ -27,10 +27,11 @@
     { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 68, Math.max(1, Object.keys(J.obj).length + J.rel.size) * 22 + 4, 22] },
     { id: 'dps', name: 'Daño por segundo', r: () => [6, 95, 96, 18] },
     { id: 'fps', name: 'Contador de FPS', r: () => [W() - 112, 12, 58, 16] },
+    { id: 'mapa', name: 'Minimapa', r: () => { const r = miniRect(); return [r[0] - 4, r[1] - 4, r[2] + 8, r[3] + 8]; } },
     { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(420, W() * 0.6); return [(W() - w) / 2 - 4, 36, w + 8, 32]; } },
     { id: 'avisos', name: 'Avisos', r: () => { const w = J.aviso ? ancho(J.aviso.t, 'bold 16px monospace') : W() * 0.5; return [W() / 2 - w / 2 - 8, H() * 0.3 - 18, w + 16, 24]; } },
   ];
-  const BOTONES = [{ id: 'btn-ult', name: 'Botón ★ definitiva' }, { id: 'btn-pausa', name: 'Pausa', noHide: true }];
+  const BOTONES = [{ id: 'btn-ult', name: 'Botón ★ definitiva' }, { id: 'btn-ult2', name: 'Botón ★ del jugador 2' }, { id: 'btn-pausa', name: 'Pausa', noHide: true }];
   const rectOf = p => { try { return p.r(); } catch (e) { return null; } };
   const byIdP = id => PIEZAS.find(p => p.id === id);
 
@@ -131,6 +132,7 @@
       if (id === 'avisos') return !!J.aviso;
       if (id === 'dps') return !!ajustes.dps;
       if (id === 'fps') return !!ajustes.verFps;
+      if (id === 'mapa') return !!ajustes.minimapa;
       if (id === 'objetos') return Object.keys(J.obj).length + J.rel.size > 0;
     } catch (e) { /* nada */ }
     return true;

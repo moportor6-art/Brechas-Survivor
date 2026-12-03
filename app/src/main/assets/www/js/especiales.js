@@ -72,18 +72,18 @@ function invasion(m) {
 // ── El Eco del caído ──
 function guardarEco() {
   if (J.t < 120 || J.ecoActual) return;   // solo partidas de 2 minutos o más, y no el eco de un eco
-  perfil.eco = { pj: J.pj, nivel: J.nivel, t: Math.floor(J.t), habs: Object.keys(J.hab).map(id => [id, J.hab[id].nivel, J.hab[id].evo]) };
+  perfil.eco = { pj: J.pj, hoja: J.hoja || J.pj, nivel: J.nivel, t: Math.floor(J.t), habs: Object.keys(J.hab).map(id => [id, J.hab[id].nivel, J.hab[id].evo]) };
 }
 function patronesEco(E) {
   const P = { proyectil: 'anillo', flecha: 'anillo', rayo: 'cadena', meteoro: 'cadena', tajo: 'cargar', torbellino: 'embestida', orbita: 'cargar',
-    invocar: 'invocar', escudo: 'cristal', aura: 'aullido' };
+    invocar: 'invocar', escudo: 'cristal', aura: 'aullido', boomerang: 'anillo', enredadera: 'cadena', cancion: 'aullido' };
   const s = new Set(E.habs.map(([id]) => P[(HABILIDADES[id] || {}).tipo] || 'saltar'));
   if (s.size < 2) s.add('saltar');
   return [...s];
 }
 function prepararEco(e) {
   const E = perfil.eco, propia = PERSONAJES[E.pj].habilidad;
-  e.hoja = E.pj; e.eco = true; e.nombre = 'Eco de ' + PERSONAJES[E.pj].nombre;
+  e.hoja = E.hoja || E.pj; e.eco = true; e.nombre = 'Eco de ' + PERSONAJES[E.pj].nombre;
   e.vida *= 1 + E.nivel / 20; e.vidaMax = e.vida;
   e.def = Object.assign({}, JEFES.eco, { elem: HABILIDADES[propia].elem, patrones: patronesEco(E) });
   J.ecoActual = true;
@@ -123,6 +123,14 @@ function definitiva() {
     J.levantar = 6; vfx('dark_aura_01', 0, 0, 1.4, { sigue: p, dy: 6, pasadas: 5 });
   } else if (J.pj === 'barbaro') {
     J.furia = 6; vfx('fire_impact_03', 0, 0, 1.2, { sigue: p, dy: -20 });
+  } else if (J.pj === 'picaro') {   // salta de sombra en sombra apuñalando
+    p.inv = 2; const vivos = J.enem.filter(e => !e.muerto).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 12);
+    vivos.forEach((e, i) => J.retrasos.push({ t: i * 0.12, fn: () => { if (e.muerto) return; vfx('dark_impact_01', e.x, e.y - 20, 0.8); sonar('op_slash', { vol: 0.4, min: 50 }); golpear(e, base * 3, 'veneno', 'ult'); } }));
+  } else if (J.pj === 'druida') {
+    for (const e of enPantallaVivos()) { if (!e.jefe) e.aturdido = 3; else e.lento = 3; vfx('water_impact_03', e.x, e.y - 10, 0.6); golpear(e, base, 'agua', 'ult'); }
+    curar(J.p.vidaMax * 0.3); vfx('light_aura_01', 0, 0, 1.4, { sigue: p, dy: 6, pasadas: 4 });
+  } else if (J.pj === 'bardo') {
+    J.balada = 8; vfx('thunder_aura_01', 0, 0, 1.4, { sigue: p, dy: 4, pasadas: 6 });
   }
 }
 let ultVisto = -1;
@@ -132,6 +140,8 @@ function definitivaPaso(dt) {
   if (c !== ultVisto) { ultVisto = c; const b = document.getElementById('btn-ult'); b.style.setProperty('--c', c); b.classList.toggle('lista', c >= 100); }   // también se carga poco a poco con el tiempo
   if (J.furia > 0) { J.furia -= dt; curar(3 * dt); if (Math.random() < dt * 10) particulas(J.p.x, J.p.y - 20, '#ff5a2e', 1, 50); }
   if (J.levantar > 0) J.levantar -= dt;
+  if (J.balada > 0) { J.balada -= dt; curar(2 * dt); if (Math.random() < dt * 8) particulas(J.p.x, J.p.y - 30, '#c79bff', 1, 40); }
+  const regen = (PERSONAJES[J.pj] || {}).regen; if (regen) curar(regen * dt);   // pasiva del Druida
 }
 function levantarMuerto(e) {   // Ejército de muertos del Nigromante
   if (!(J.levantar > 0) || e.jefe || J.aliados.length >= 30) return;

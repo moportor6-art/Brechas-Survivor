@@ -9,8 +9,9 @@ function redimensionar() {
   DPR = Math.min(window.devicePixelRatio || 1, { alta: 2, media: 1.5, baja: 1 }[typeof resolucion === 'function' ? resolucion() : 'alta']);
   lienzo.width = Math.round(innerWidth * DPR);
   lienzo.height = Math.round(innerHeight * DPR);
-  ESC = lienzo.height / VISTA_ALTO;
-  VW = lienzo.width / ESC; VH = VISTA_ALTO;
+  const alto = VISTA_ALTO / (typeof ajustes !== 'undefined' && ajustes.zoom || 1);   // zoom de cámara (Gráficos)
+  ESC = lienzo.height / alto;
+  VW = lienzo.width / ESC; VH = alto;
 }
 addEventListener('resize', redimensionar);
 redimensionar();
@@ -20,35 +21,51 @@ const teclas = new Set();
 addEventListener('keydown', e => { teclas.add(e.key.toLowerCase()); if (e.key === 'Escape' || e.key === 'p') window.alPausar && alPausar(); });
 addEventListener('keyup', e => teclas.delete(e.key.toLowerCase()));
 addEventListener('blur', () => teclas.clear());
-// Joystick flotante: aparece donde tocas (mitad izquierda o cualquier lado si no hay botones)
-const joy = { activo: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0, R: 56 };
-const joyEl = document.getElementById('joy'), joyPomo = document.getElementById('joy-pomo');
+// Joystick flotante: aparece donde tocas. En cooperativo la pantalla se parte: la mitad izquierda es del jugador 1
+// y la derecha del jugador 2 (cada uno con su joystick).
+function crearJoy(el) { return { activo: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0, R: 56, el, pomo: el.firstElementChild }; }
+const joy = crearJoy(document.getElementById('joy')), joy2 = crearJoy(document.getElementById('joy2'));
+const joyDe = e => (typeof J !== 'undefined' && J && J.coop && e.clientX > innerWidth / 2 ? joy2 : joy);
 lienzo.addEventListener('pointerdown', e => {
-  if (joy.activo) return;
-  Object.assign(joy, { activo: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 });
-  joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
-  joyPomo.style.transform = 'translate(-50%,-50%)';
+  const k = joyDe(e);
+  if (k.activo) return;
+  Object.assign(k, { activo: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 });
+  k.el.style.display = 'block'; k.el.style.left = e.clientX + 'px'; k.el.style.top = e.clientY + 'px';
+  k.pomo.style.transform = 'translate(-50%,-50%)';
   lienzo.setPointerCapture(e.pointerId);
 });
 lienzo.addEventListener('pointermove', e => {
-  if (!joy.activo || e.pointerId !== joy.id) return;
-  let dx = e.clientX - joy.x0, dy = e.clientY - joy.y0;
-  const l = Math.hypot(dx, dy);
-  if (l > joy.R) { dx *= joy.R / l; dy *= joy.R / l; }
-  joy.dx = dx / joy.R; joy.dy = dy / joy.R;
-  joyPomo.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  for (const k of [joy, joy2]) {
+    if (!k.activo || e.pointerId !== k.id) continue;
+    let dx = e.clientX - k.x0, dy = e.clientY - k.y0;
+    const l = Math.hypot(dx, dy);
+    if (l > k.R) { dx *= k.R / l; dy *= k.R / l; }
+    k.dx = dx / k.R; k.dy = dy / k.R;
+    k.pomo.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  }
 });
-const soltar = e => { if (e.pointerId !== joy.id) return; joy.activo = false; joy.dx = joy.dy = 0; joyEl.style.display = 'none'; };
+const soltar = e => { for (const k of [joy, joy2]) if (e.pointerId === k.id) { k.activo = false; k.dx = k.dy = 0; k.el.style.display = 'none'; } };
 lienzo.addEventListener('pointerup', soltar);
 lienzo.addEventListener('pointercancel', soltar);
+// jugador 2: flechas, su mando o el joystick derecho
+function direccion2() {
+  let x = 0, y = 0;
+  if (teclas.has('arrowleft')) x--; if (teclas.has('arrowright')) x++; if (teclas.has('arrowup')) y--; if (teclas.has('arrowdown')) y++;
+  if (x || y) { const l = Math.hypot(x, y); return [x / l, y / l]; }
+  if (typeof dirMando === 'function') { const m = dirMando(1); if (m[0] || m[1]) return m; }
+  const l = Math.hypot(joy2.dx, joy2.dy);
+  return l < 0.15 ? [0, 0] : [joy2.dx, joy2.dy];
+}
 
 function direccion() {
   let x = 0, y = 0;
-  if (teclas.has('a') || teclas.has('arrowleft')) x--;
-  if (teclas.has('d') || teclas.has('arrowright')) x++;
-  if (teclas.has('w') || teclas.has('arrowup')) y--;
-  if (teclas.has('s') || teclas.has('arrowdown')) y++;
+  const coop = typeof J !== 'undefined' && J && J.coop;   // en cooperativo las flechas son del jugador 2
+  if (teclas.has('a') || (!coop && teclas.has('arrowleft'))) x--;
+  if (teclas.has('d') || (!coop && teclas.has('arrowright'))) x++;
+  if (teclas.has('w') || (!coop && teclas.has('arrowup'))) y--;
+  if (teclas.has('s') || (!coop && teclas.has('arrowdown'))) y++;
   if (x || y) { const l = Math.hypot(x, y); return [x / l, y / l]; }
+  if (typeof dirMando === 'function') { const m = dirMando(0); if (m[0] || m[1]) return m; }
   const l = Math.hypot(joy.dx, joy.dy);
   return l < 0.15 ? [0, 0] : [joy.dx, joy.dy];   // zona muerta del 15%
 }

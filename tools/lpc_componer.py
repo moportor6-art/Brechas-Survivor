@@ -56,6 +56,20 @@ PJ = {
     'jabali_ancestral': ('muscular', [('body/body.json', 'fur_black'), ('head/heads/beast/heads_boarman.json', 'fur_black'), ('legs/pants/legs_pants.json', 'forest'),
                                       ('torso/armour/torso_armour_leather.json', {'color_1': 'forest', 'color_2': 'gold'}), ('torso/cape/cape_tattered.json', 'green')]),
 
+    # personajes jugables de la v0.9
+    'picaro': ('male', [('body/body.json', 'olive'), ('head/heads/human/heads_human_male.json', {'color_1': 'olive', 'color_2': 'gray'}),
+                        ('head/faces/face_neutral.json', {'color_1': 'olive', 'color_2': 'gray'}), ('legs/pants/legs_pants.json', 'charcoal'),
+                        ('feet/boots/feet_boots_basic.json', 'black'), ('torso/armour/torso_armour_leather.json', {'color_1': 'black', 'color_2': 'iron'}),
+                        ('hair/spiky/hair_halfmessy.json', 'raven'), ('torso/cape/cape_tattered.json', 'charcoal'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'charcoal')]),
+    'druida': ('female', [('body/body.json', 'bronze'), ('head/heads/human/heads_human_female.json', {'color_1': 'bronze', 'color_2': 'green'}),
+                          ('head/faces/face_neutral.json', {'color_1': 'bronze', 'color_2': 'green'}), ('feet/shoes/feet_shoes_basic.json', 'brown'),
+                          ('torso/shirts/torso_clothes_robe.json', 'brown'), ('hair/long/hair_long_straight.json', 'ginger'), ('torso/cape/cape_solid.json', 'forest')]),
+    'bardo': ('male', [('body/body.json', 'amber'), ('head/heads/human/heads_human_male.json', {'color_1': 'amber', 'color_2': 'blue'}),
+                       ('head/faces/face_neutral.json', {'color_1': 'amber', 'color_2': 'blue'}), ('legs/pants/legs_pants.json', 'navy'),
+                       ('feet/boots/feet_boots_basic.json', 'brown'), ('torso/shirts/longsleeve/torso_clothes_longsleeve_laced.json', 'maroon'),
+                       ('torso/vest/torso_clothes_vest.json', 'yellow'), ('hair/spiky/hair_halfmessy.json', 'blonde'),
+                       ('headwear/hats/caps/hat_cap_cavalier.json', 'red'), ('headwear/hats/caps/hat_cap_cavalier_feather.json', 'white')]),
+
     'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
     'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
     'caballero': ('male', [('body/body.json', 'black'), ('head/heads/human/heads_human_male.json', {'color_1': 'black', 'color_2': 'red'}),
@@ -65,6 +79,27 @@ PJ = {
     'liche': ('male', [('body/special/body_skeleton.json', 'white'), ('head/heads/undead/heads_skeleton.json', None),
                        ('torso/cape/cape_solid.json', 'purple'), ('headwear/hats/magic/hat_magic_wizard.json', 'purple')]),
 }
+# Trajes: el mismo personaje con otros colores (se compran con oro). Cada traje cambia colores por nombre.
+TRAJES = {
+    'caminante': [{'navy': 'black', 'red': 'black', 'chestnut': 'platinum'}, {'navy': 'forest', 'red': 'forest', 'chestnut': 'carrot', 'steel': 'gold'}],
+    'maga': [{'purple': 'red', 'platinum': 'raven'}, {'purple': 'teal', 'platinum': 'pink'}],
+    'caballera': [{'steel': 'gold', 'blue': 'red', 'blonde': 'raven'}, {'steel': 'iron', 'blue': 'black', 'blonde': 'white'}],
+    'cazadora': [{'forest': 'black', 'redhead': 'platinum'}, {'forest': 'sky', 'redhead': 'blue', 'walnut': 'white'}],
+    'nigromante': [{'purple': 'red', 'raven': 'white'}, {'purple': 'green', 'raven': 'platinum'}],
+    'barbaro': [{'carrot': 'black', 'brown': 'charcoal'}, {'carrot': 'white', 'brown': 'maroon'}],
+    'picaro': [{'charcoal': 'maroon', 'raven': 'red'}, {'charcoal': 'forest', 'raven': 'blonde'}],
+    'druida': [{'forest': 'maroon', 'ginger': 'white'}, {'forest': 'sky', 'ginger': 'green'}],
+    'bardo': [{'maroon': 'purple', 'red': 'blue', 'yellow': 'white', 'blonde': 'chestnut'}, {'maroon': 'forest', 'red': 'brown', 'yellow': 'tan', 'blonde': 'raven'}],
+}
+def con_traje(items, cambios):
+    def c(v):
+        if isinstance(v, dict): return {k: cambios.get(x, x) for k, x in v.items()}
+        return cambios.get(v, v) if isinstance(v, str) else v
+    # el color de la piel no cambia (la primera pieza es el cuerpo)
+    return [items[0]] + [(d, v if d.startswith('head/') else c(v)) for d, v in items[1:]]   # ni la cabeza ni los ojos
+for _pj, _ts in TRAJES.items():
+    for _i, _c in enumerate(_ts, 1): PJ[f'{_pj}_t{_i}'] = (PJ[_pj][0], con_traje(PJ[_pj][1], _c))
+
 ANIMS = [('walk', 4, 9), ('hurt', 1, 6)]
 W = 64
 

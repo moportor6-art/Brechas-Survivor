@@ -34,6 +34,7 @@ function dibujar() {
   // personajes y obstáculos ordenados por y (los de abajo tapan a los de arriba: puedes pasar detrás de un árbol)
   const lista = J.enem.filter(e => enPantalla(e.x, e.y, 60));
   lista.push(J.p);
+  if (J.coop && J.p2) lista.push({ p2: J.p2, y: J.p2.y });
   for (const o of J.mapa.obst) for (const pz of piezas(o)) if (enPantalla(pz.x, pz.y, 140)) lista.push(pz);
   for (const a of J.aliados) lista.push({ aliado: a, y: a.y });
   if (J.mundo === 'pradera') for (const o of J.cosas) if (enPantalla(o.x, o.y, 90)) lista.push({ cosa: o, y: o.y });
@@ -41,12 +42,13 @@ function dibujar() {
   for (const e of lista) {
     if (e.obst) { dibujarPieza(e); continue; }
     if (e.cosa) { dibujarCosa(e.cosa); continue; }
+    if (e.p2) { dibujarP2(e.p2); continue; }
     if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); ctx.filter = 'drop-shadow(0 0 3px #9a5cff)'; dibujarPJ('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85); ctx.filter = 'none'; ctx.globalAlpha = 1; continue; }
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1), 0, 0, 6.28); ctx.fill();
     if (e === J.p) {
       if (J.p.inv > 0 && Math.floor(J.tb * 20) % 2) continue;
       const anda = direccion()[0] || direccion()[1];
-      dibujarPJ(J.pj, e.x, e.y, e.dir, anda ? 1 + Math.floor(e.paso) % 8 : 0);
+      dibujarPJ(J.hoja || J.pj, e.x, e.y, e.dir, anda ? 1 + Math.floor(e.paso) % 8 : 0);
     } else {
       if (e.flash > 0) ctx.filter = 'brightness(2.5)';
       else if (e.inmune > 0) ctx.filter = 'hue-rotate(170deg) brightness(1.5) drop-shadow(0 0 4px #9fd8ff)';
@@ -58,10 +60,11 @@ function dibujar() {
     }
   }
   // ataques
-  for (const id in J.hab) if (J.hab[id].pos) for (const [x, y, a] of J.hab[id].pos)
-    if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (J.hab[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
+  for (const hs of J.coop && J.p2 && !J.p2.caido ? [J.hab, J.p2.hab] : [J.hab]) for (const id in hs) if (hs[id].pos) for (const [x, y, a] of hs[id].pos)
+    if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
   for (const q of J.proy) if (q.flecha) flecha(q.x, q.y, Math.atan2(q.vy, q.vx));
-  for (const q of J.proy) { if (q.flecha) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam);
+  for (const q of J.proy) { if (q.flecha || q.daga) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
@@ -143,6 +146,7 @@ function hud() {
     hudPiezaFin('dps');
   }
   if (ajustes.verFps) { hudPieza('fps'); ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(fpsVisto + ' FPS', W - 58, 24); ctx.fillStyle = '#9f9'; ctx.fillText(fpsVisto + ' FPS', W - 58, 24); hudPiezaFin('fps'); }
+  if (ajustes.minimapa) { hudPieza('mapa'); minimapa(); hudPiezaFin('mapa'); }
   // jefe
   const jf = J.jefe;
   if (jf && !jf.muerto) {
@@ -179,3 +183,35 @@ function flecha(o, txt, c) {
   ctx.fillText(txt, Math.max(40, Math.min(innerWidth - 40, x)), Math.max(14, Math.min(innerHeight - 24, y)) + 22);
 }
 const reloj = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+// ── Minimapa: la isla se pinta una vez por mapa; encima, cosas, brecha, cofre, jefe y tú ──
+const MINI = 112;
+const miniRect = () => [innerWidth - MINI - 12, 58, MINI, MINI];
+function minimapa() {
+  const m = J.mapa, b = m.bounds, [x0, y0, w, h] = miniRect(), e = Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0));
+  const ox = x0 + (w - (b.x1 - b.x0) * e) / 2, oy = y0 + (h - (b.y1 - b.y0) * e) / 2, P = (x, y) => [ox + (x - b.x0) * e, oy + (y - b.y0) * e];
+  if (!m.mini || m.mini.e !== e) {   // fondo cacheado (isla y obstáculos)
+    const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = MUNDOS[J.mundo].detalle || '#6c9a4c'; g.globalAlpha = 0.55; g.beginPath();
+    m.walk.forEach(([x, y], i) => { const [px, py] = [(x - b.x0) * e + ox - x0, (y - b.y0) * e + oy - y0]; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.fill();
+    g.globalAlpha = 0.5; g.fillStyle = '#123'; for (const o of m.obst) g.fillRect((o.ax - b.x0) * e + ox - x0 - 1, (o.ay - b.y0) * e + oy - y0 - 1, 2, 2);
+    m.mini = { c, e };
+  }
+  ctx.fillStyle = '#0009'; ctx.fillRect(x0 - 3, y0 - 3, w + 6, h + 6); ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 1; ctx.strokeRect(x0 - 3, y0 - 3, w + 6, h + 6);
+  ctx.drawImage(m.mini.c, x0, y0, w, h);
+  const punto = (x, y, c, r = 2) => { const [px, py] = P(x, y); ctx.fillStyle = c; ctx.fillRect(px - r, py - r, r * 2, r * 2); };
+  if (J.mundo === 'pradera') for (const o of J.cosas) if (!o.usado) punto(o.x, o.y, o.tipo === 'altar_jefe' ? '#ff5a5a' : o.tipo === 'cofre' ? '#ffd84a' : o.tipo === 'santuario' ? '#7fe0ff' : '#c7c3d6', 1.5);
+  for (const e2 of J.enem) if (e2.jefe && !e2.muerto) punto(e2.x, e2.y, '#ff2e6a', 3);
+  if (J.portal) punto(J.portal.x, J.portal.y, ANOMALIAS[J.portal.anom || 'estable'].color, 3 + (Math.floor(J.tb * 4) % 2));
+  if (J.cofre) punto(J.cofre.x, J.cofre.y, '#ffd84a', 3);
+  if (J.p2) punto(J.p2.x, J.p2.y, '#7fd8ff', 2.5);
+  punto(J.p.x, J.p.y, '#fff', 2.5);
+}
+
+// daga del Pícaro: gira en el aire (dibujada en código, como las flechas)
+function daga(x, y, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(0, -2.2); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-5, -1.5, 5, 3); ctx.fillStyle = '#8be04e'; ctx.fillRect(-1, -3, 2, 6);
+  ctx.restore();
+}

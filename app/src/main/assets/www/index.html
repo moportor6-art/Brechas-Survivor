@@ -9,34 +9,42 @@
 <body>
   <canvas id="juego"></canvas>
   <div id="joy"><div id="joy-pomo"></div></div>
+  <div id="joy2" class="joy2"><div class="joy-pomo2"></div></div>
   <button id="btn-pausa" aria-label="Pausa">II</button>
   <button id="btn-ult" aria-label="Definitiva">★</button>
+  <button id="btn-ult2" aria-label="Definitiva del jugador 2">★</button>
 
   <div class="pantalla" id="menu">
     <h1>BRECHAS</h1>
     <p class="sub">Sobrevive en Valdren. Entra a las brechas, vence a sus jefes y vuelve más fuerte.</p>
     <button class="btn" id="btn-jugar">Jugar</button>
+    <button class="btn" id="btn-continuar" style="display:none">Continuar</button>
     <button class="btn" id="btn-mejoras">Mejoras</button>
     <button class="btn gris" id="btn-logros">Logros y misiones</button>
+    <button class="btn gris" id="btn-trajes">Trajes</button>
     <button class="btn gris" id="btn-compendio">Compendio</button>
     <button class="btn gris" id="btn-opciones">Opciones</button>
     <p class="sub oro" id="menu-oro"></p>
     <p class="sub" id="menu-records"></p>
-    <p class="creditos">Personajes: LPC (CC-BY-SA / GPL, ver CREDITOS-LPC.md) · Mundos: PokéBonk (Charcher) · Efectos: KanaWorks_AI</p>
+    <p class="creditos">Personajes: LPC (CC-BY-SA / GPL, ver CREDITOS-LPC.md) · Mundos: PokéBonk (Charcher) · Efectos: KanaWorks_AI · Música: autores de PokéDive y JayElDragon (ver CREDITOS-MUSICA.md)</p>
   </div>
-  <div class="pantalla" id="cartas"><h2 id="cartas-titulo"></h2><div id="cartas-lista"></div></div>
+  <div class="pantalla" id="cartas"><h2 id="cartas-titulo"></h2><div id="cartas-extra"></div><div id="cartas-lista"></div></div>
   <div class="pantalla" id="pausa">
     <h2>Pausa</h2><ul id="pausa-lista"></ul>
-    <button class="btn" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Salir al menú</button>
+    <button class="btn" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Guardar y salir</button><button class="btn gris" id="btn-rendirse">Rendirse (cobra el oro)</button>
   </div>
+  <div class="pantalla" id="consejo"><div class="consejo-caja"><h2 id="consejo-titulo"></h2><p id="consejo-txt"></p><button class="btn" id="btn-consejo">Entendido</button></div></div>
   <div class="pantalla" id="fin"><h2 id="fin-titulo"></h2><p class="sub" id="fin-datos"></p><button class="btn" id="btn-fin">Volver al menú</button></div>
   <div class="pantalla" id="mejoras"><h2>Mejoras permanentes</h2><p class="sub oro" id="mejoras-oro"></p><div id="mejoras-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="logros"><h2>Logros y misiones</h2><ul id="logros-lista"></ul><button class="btn gris btn-volver">Volver</button></div>
+  <div class="pantalla" id="trajes"><h2>Trajes</h2><p class="sub oro" id="trajes-oro"></p><div id="trajes-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="compendio"><h2>Compendio</h2><div id="compendio-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="graficos"><h2>Gráficos</h2><div id="gfx-lista"></div><button class="btn gris" id="btn-gfx-volver">Volver</button></div>
   <div class="pantalla" id="opciones">
     <h2>Opciones</h2><p class="sub" id="op-version"></p>
     <button class="btn" id="btn-op-gfx">⚙️ Gráficos</button>
+    <label class="ajuste">Consejos del tutorial <select id="op-consejos"><option value="1">Sí</option><option value="0">No</option></select> <button class="btn gris chico" id="btn-op-consejos">Volver a verlos</button></label>
+    <label class="ajuste">Música <input type="range" id="op-mus" min="0" max="100" step="5"> <span id="op-mus-v"></span></label>
     <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
     <div id="op-upd"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
     <button class="btn gris" id="btn-op-volver">Volver</button>
@@ -46,6 +54,8 @@
   <script src="js/motor.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/graficos.js"></script>
+  <script src="js/mando.js"></script>
+  <script src="js/musica.js"></script>
   <script src="js/worldgen.js"></script>
   <script src="js/mundo-indice.js"></script>
   <script src="js/mundo.js"></script>
@@ -53,10 +63,13 @@
   <script src="js/vfx.js"></script>
   <script src="js/juego.js"></script>
   <script src="js/especiales.js"></script>
+  <script src="js/coop.js"></script>
   <script src="js/dibujo.js"></script>
   <script src="js/interactivos.js"></script>
   <script src="js/editarhud.js"></script>
+  <script src="js/guardar.js"></script>
   <script src="js/progreso.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>

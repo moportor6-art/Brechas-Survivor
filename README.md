@@ -84,6 +84,23 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   y modo batería (apagado, encendido o automático al 20% leyendo la batería del teléfono).
 - La triple embestida del Jabalí ancestral rompe árboles y rocas.
 
+## v0.9
+
+- **Música** de los autores de PokéDive y del port de JayElDragon (con su permiso): una pista por mundo, jefe, Rey
+  de las brechas, victoria y menú; cruce suave, baja en la pausa y se calla con la app en segundo plano. Volumen en Opciones.
+- **Guardar partida:** se guarda sola (cada 15 s, al pausar y al salir de la app). *Guardar y salir* en la pausa y
+  *Continuar* en el menú; *Rendirse* termina y cobra el oro.
+- **Minimapa** (isla, tú, brechas, cofres, altares, jefes; se mueve con Editar HUD) y **zoom de cámara** en Gráficos.
+- **Tutorial:** consejos cortos la primera vez que pasa cada cosa. Se apagan o se vuelven a ver en Opciones.
+- **Mando:** stick/cruceta para moverte, A/Y definitiva, Start pausa, B atrás; en los menús, foco con stick y A para elegir.
+- **3 personajes nuevos:** Pícaro (dagas envenenadas que vuelven), Druida (enredaderas que atrapan y curan) y Bardo
+  (onda de trueno), con su evolución, definitiva y logro para desbloquearlos.
+- **Maldiciones** (después de vencer al Rey): 5 niveles de enemigos más duros con +20% de oro por nivel.
+- **Trajes:** dos colores más por personaje, comprados con oro.
+- **Cooperativo local:** dos jugadores en la misma pantalla (teclado WASD/flechas, dos mandos, o la pantalla partida
+  en el teléfono con un joystick por mitad). Comparten nivel y objetos; cada uno tiene su vida, su habilidad y su ★.
+- **Balance:** Caminante, Maga, Pícaro y Bardo empezaban débiles; maldiciones algo más suaves.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

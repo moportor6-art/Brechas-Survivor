@@ -30,6 +30,7 @@ const LOGROS = [
   { id: 'nivel30', txt: 'Llega al nivel 30 en una partida', ok: s => s.nivelMax >= 30, oro: 150 },
   { id: 'evo', txt: 'Evoluciona una habilidad', ok: s => s.evos >= 1, oro: 100 },
   { id: 'sin', txt: 'Crea una sinergia', ok: s => s.sinergias >= 1, oro: 100 },
+  { id: 'maldito', txt: 'Vence al Rey con Maldición 3 o más', ok: s => s.victoriaMaldita >= 3, oro: 400 },
   { id: 'eco', txt: 'Vence a tu propio eco', ok: s => s.ecos >= 1, oro: 150 },
   { id: 'colosal', txt: 'Cierra una brecha de riesgo ☠☠☠', ok: s => s.anomalias >= 1, oro: 120 },
   { id: 'invasor', txt: 'Derrota a 3 jefes invasores (total)', ok: s => s.invasores >= 3, oro: 100 },
@@ -49,7 +50,8 @@ const MISIONES = [
 let perfil = { oro: 0, mejoras: {}, logros: {}, comprados: [], stats: {}, misiones: { dia: '', lista: [] }, comp: {}, eco: null };
 try { Object.assign(perfil, JSON.parse(localStorage.getItem(PERFIL_KEY)) || {}); } catch (e) { /* perfil nuevo */ }
 perfil.stats = Object.assign({ kills: 0, brechas: 0, partidas: 0, victorias: 0, mejorTiempo: (() => { try { return JSON.parse(localStorage.getItem('brechas.records')).mejorTiempo || 0; } catch (e) { return 0; } })(), cofres: 0, santuarios: 0,
-  desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0 }, perfil.stats);
+  desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0, victoriaMaldita: 0 }, perfil.stats);
+perfil.trajes = perfil.trajes || {}; perfil.trajesComprados = perfil.trajesComprados || []; perfil.maldicion = perfil.maldicion || 0;
 perfil.comp = Object.assign({ enem: {}, hab: {}, evo: {}, sin: {} }, perfil.comp);
 const guardarPerfil = () => { try { localStorage.setItem(PERFIL_KEY, JSON.stringify(perfil)); } catch (e) { /* sin guardado */ } };
 
@@ -85,7 +87,7 @@ function cerrarPartida(gano) {
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
   guardarEco();
   s.mejorTiempo = Math.max(s.mejorTiempo, Math.floor(J.t)); s.nivelMax = Math.max(s.nivelMax, J.nivel);
-  if (gano) s.victorias++;
+  if (gano) { s.victorias++; s.victoriaMaldita = Math.max(s.victoriaMaldita, J.maldicion || 0); }
   perfil.oro += Math.round(J.oroGanado || 0);
   const nuevos = [];
   for (const l of LOGROS) if (!perfil.logros[l.id] && l.ok(s)) { perfil.logros[l.id] = true; perfil.oro += l.oro; nuevos.push(`Logro: ${l.txt} (+${l.oro} oro)`); }
@@ -140,3 +142,30 @@ function pantallaCompendio() {
     sec('Sinergias', sin);
   pantalla('compendio');
 }
+
+// ── Trajes: el mismo personaje con otros colores (assets/pj/<pj>_t1/_t2.png, tools/lpc_componer.py) ──
+const TRAJES = [{ suf: '', nombre: 'Clásico', precio: 0 }, { suf: '_t1', nombre: 'Traje oscuro', precio: 150 }, { suf: '_t2', nombre: 'Traje real', precio: 250 }];
+const trajeDe = pj => perfil.trajes[pj] || pj;
+function pantallaTrajes() {
+  let h = '';
+  for (const pj in PERSONAJES) {
+    h += `<div class="traje-fila"><b>${esc(PERSONAJES[pj].nombre)}</b>` + TRAJES.map(t => {
+      const hoja = pj + t.suf, tiene = !t.precio || perfil.trajesComprados.includes(hoja), puesto = trajeDe(pj) === hoja;
+      return `<button class="carta traje${puesto ? ' puesto' : ''}" data-h="${hoja}" data-p="${t.precio}"${!tiene && perfil.oro < t.precio ? ' disabled' : ''}>
+        <div class="retrato" style="background-image:url(assets/pj/${hoja}.png)"></div><small>${t.nombre}</small><em>${puesto ? 'Puesto' : tiene ? 'Ponerse' : t.precio + ' oro'}</em></button>`;
+    }).join('') + '</div>';
+  }
+  $('trajes-lista').innerHTML = h; $('trajes-oro').textContent = `Oro: ${perfil.oro}`;
+  for (const b of $('trajes-lista').querySelectorAll('.traje')) b.onclick = () => {
+    const hoja = b.dataset.h, pj = hoja.replace(/_t\d$/, ''), precio = +b.dataset.p;
+    if (precio && !perfil.trajesComprados.includes(hoja)) { if (perfil.oro < precio) return sonar('error'); perfil.oro -= precio; perfil.trajesComprados.push(hoja); sonar('op_reward'); }
+    else sonar('confirm');
+    perfil.trajes[pj] = hoja; guardarPerfil(); pantallaTrajes();
+  };
+  pantalla('trajes');
+}
+
+// ── Maldiciones: después de vencer al Rey; cada nivel, enemigos más duros y más oro ──
+const MALDICION_MAX = 5;
+const maldicionLibre = () => perfil.stats.victorias >= 1;
+const MALD = n => ({ vida: 1 + 0.2 * n, dano: 1 + 0.1 * n, vel: 1 + 0.03 * n, aparicion: 1 + 0.08 * n, oro: 1 + 0.2 * n });
