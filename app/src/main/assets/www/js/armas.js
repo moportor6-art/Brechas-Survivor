@@ -42,7 +42,8 @@ const ARMAS = {
     }
     const una = () => { for (const c of centros) {
       const x = c.x, y = c.y;
-      vfx(d.vfxG, x, y + (d.blanco === 'yo' ? 0 : 4), r / (d.blanco === 'yo' ? 60 : 40)); if (d.blanco === 'yo') anillo(x, y, r, ELEMENTOS[d.elem].color, 0.35);
+      if (d.vfxG) vfx(d.vfxG, x, y + (d.blanco === 'yo' ? 0 : 4), r / (d.blanco === 'yo' ? 70 : 40));
+      if (d.blanco === 'yo') { J.marcas.push({ tipo: 'onda', x, y: y - 6, r, color: d.colorOnda || ELEMENTOS[d.elem].color, v: 0.4, max: 0.4 }); particulas(x, y - 6, ELEMENTOS[d.elem].color, 10, r * 1.4); }
       cerca(x, y - 10, r, e => { golpear(e, dano, d.elem, id); if (e.jefe) return;
         if (d.aturde) e.aturdido = Math.max(e.aturdido || 0, d.aturde * (ex.aturde || 1));
         if (d.lento) e.lento = Math.max(e.lento || 0, d.lento * (ex.lento || 1));
@@ -135,15 +136,31 @@ function dibujarZonas(suelo) {
 }
 // hacha y cruz (dibujadas en código, como las flechas y dagas)
 function dibujarHacha(q) {
-  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * q.giro); const s = q.tam / 6;
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * q.giro); const s = q.tam / 6 * ESC_ARMA;
+  ctx.fillStyle = '#1a1424'; ctx.fillRect(-1.6 * s, -7.6 * s, 3.2 * s, 15.2 * s);
   ctx.fillStyle = '#5a3a22'; ctx.fillRect(-1 * s, -7 * s, 2 * s, 14 * s);
   ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.moveTo(1 * s, -7 * s); ctx.quadraticCurveTo(9 * s, -5 * s, 7 * s, 2 * s); ctx.lineTo(1 * s, -1 * s); ctx.fill();
   ctx.fillStyle = '#e8ecf0'; ctx.fillRect(6 * s, -3 * s, 1.2 * s, 4 * s);
   ctx.restore();
 }
 function dibujarCruz(q) {
-  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 12);
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 12); ctx.scale(ESC_ARMA, ESC_ARMA);
+  ctx.fillStyle = '#1a1424'; ctx.fillRect(-2.5, -8, 5, 16); ctx.fillRect(-6, -3.5, 12, 5);
   ctx.fillStyle = '#e8ecf4'; ctx.fillRect(-1.5, -7, 3, 14); ctx.fillRect(-5, -2.5, 10, 3);
   ctx.fillStyle = '#ffe27a'; ctx.fillRect(-0.5, -1.5, 1, 1);
+  ctx.restore();
+}
+
+// murciélagos (hoja del monstruo, chiquita) y avispas (a mano): antes eran bolitas de color
+function dibujarBuscador(q) {
+  const a = Math.atan2(q.vy, q.vx);
+  if (q.id === 'murcielagos') { dibujarPJ('m_murcielago', q.x, q.y + 12, Math.abs(q.vx) > Math.abs(q.vy) ? (q.vx > 0 ? 'der' : 'izq') : q.vy > 0 ? 'abajo' : 'arriba', 1 + Math.floor(J.tb * 12 + q.tam) % 4, 0.85); return; }
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a); ctx.scale(1.7, 1.7);
+  const ala = Math.sin(J.tb * 60) * 2;
+  ctx.fillStyle = 'rgba(230,240,255,.8)'; ctx.beginPath(); ctx.ellipse(-1, -3 - ala * 0.5, 3, 2 + ala * 0.3, 0, 0, 6.28); ctx.fill();
+  ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 3.6, 0, 0, 6.28); ctx.fill();
+  ctx.fillStyle = '#e8b828'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 2.8, 0, 0, 6.28); ctx.fill();
+  ctx.fillStyle = '#1a1424'; ctx.fillRect(-2.5, -2.8, 1.4, 5.6); ctx.fillRect(0.5, -2.8, 1.4, 5.6);
+  ctx.fillStyle = '#58b030'; ctx.fillRect(-7, -0.5, 2, 1);
   ctx.restore();
 }

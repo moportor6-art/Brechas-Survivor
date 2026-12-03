@@ -322,7 +322,7 @@ function usarHabilidades(dt) {
     } else if (d.tipo === 'cadena') {
       let e = enemigoCercano(p.x, p.y, 300); const hechos = new Set(); let prev = { x: p.x, y: p.y - 30 };
       for (let i = 0; i < n && e; i++) {
-        hechos.add(e); rayoVisual(prev, e, ELEMENTOS.rayo.color); vfx('thunder_strike_01', e.x, e.y + 2, 0.55 * Math.sqrt(area)); golpear(e, dano, d.elem, id); prev = e;
+        hechos.add(e); rayoVisual(prev, e, ELEMENTOS.rayo.color); vfx('thunder_strike_01', e.x, e.y + 2, 0.85 * Math.sqrt(area)); golpear(e, dano, d.elem, id); prev = e;
         let sig = null; cerca(e.x, e.y, 110 * area, o => { if (!hechos.has(o) && !sig) sig = o; }); e = sig;
       }
     } else if (d.tipo === 'boomerang') {   // Pícaro: van al más cercano y vuelven
@@ -382,7 +382,8 @@ function usarHabilidades(dt) {
     } else if (d.tipo === 'tajo') {   // Caminante
       const r = valorHab(id, 'radio') * area * (ex.radio || 1), o = apuntar(p, r * 1.6), a0 = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx);   // apunta al más cercano (táctil)
       for (const a of ex.doble ? [a0, a0 + Math.PI] : [a0]) {
-        vfx('wind_slash_01', p.x + Math.cos(a) * r * 0.45, p.y - 14 + Math.sin(a) * r * 0.45, r / 52, { rot: a });
+        J.marcas.push({ tipo: 'tajo', x: p.x, y: p.y - 14, r: r * 0.9, a, color: H.evo ? '#9fe0ff' : '#cfe8f0', v: 0.28, max: 0.28 });   // la hoja
+        vfx('wind_slash_01', p.x + Math.cos(a) * r * 0.55, p.y - 14 + Math.sin(a) * r * 0.55, r / 70, { rot: a });
         cerca(p.x, p.y - 10, r, e => { const da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a + 9.42) % 6.28) - 3.14); if (da < 1.5) { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 8); } });
       }
     } else if (d.tipo === 'meteoro') {   // Maga: la estrella marca el sitio y explota un instante después

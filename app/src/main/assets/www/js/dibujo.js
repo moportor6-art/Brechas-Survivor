@@ -27,7 +27,8 @@ function dibujar() {
   if (J.portal) portal(J.portal.x, J.portal.y, J.portal.anom && J.portal.anom !== 'estable' ? ANOMALIAS[J.portal.anom].color : MUNDOS[J.portal.mundo].detalle);
   if (J.cofre) cofre(J.cofre.x, J.cofre.y);
   for (const id in J.hab) if (J.hab[id].r) {   // aura (nube tóxica): suelo teñido + aura KanaWorks
-    ctx.fillStyle = ELEMENTOS[HABILIDADES[id].elem].color; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.ellipse(J.p.x, J.p.y - 8, J.hab[id].r, J.hab[id].r * 0.75, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = ELEMENTOS[HABILIDADES[id].elem].color; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.ellipse(J.p.x, J.p.y - 8, J.hab[id].r, J.hab[id].r * 0.75, 0, 0, 6.28); ctx.fill();
+    ctx.globalAlpha = 0.45 + Math.sin(J.tb * 4) * 0.1; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;   // borde: se ve hasta dónde llega
     spriteVfx('poison_aura_01', cuadroVfx('poison_aura_01', J.tb), J.p.x, J.p.y + 6, J.hab[id].r / 55, 0, 0.75);
   }
   dibujarVfx(true);
@@ -78,12 +79,13 @@ function dibujar() {
   vidaBajoPies();
   ambiente();   // tono oscuro y luces (ambiente.js); los ataques y efectos se dibujan encima, brillando
   for (const hs of J.coop && J.p2 && !J.p2.caido ? [J.hab, J.p2.hab] : [J.hab]) for (const id in hs) if (hs[id].pos) for (const [x, y, a] of hs[id].pos)
-    if (HABILIDADES[id].icono_orb) pintarIcono(HABILIDADES[id].icono_orb, x - 8, y - 8 + Math.sin(J.tb * 4 + a) * 2, 16); else
-    if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
+    if (HABILIDADES[id].icono_orb) pintarIcono(HABILIDADES[id].icono_orb, x - 13, y - 13 + Math.sin(J.tb * 4 + a) * 2, 26); else
+    if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.62 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
   for (const q of J.proy) if (q.flecha) dibujarFlecha(q.x, q.y, Math.atan2(q.vy, q.vx));
   for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q);
   dibujarZonas(false);
-  for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const q of J.proy) if (q.busca && (q.id === 'murcielagos' || q.id === 'enjambre')) dibujarBuscador(q);
+  for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha || (q.busca && (q.id === 'murcielagos' || q.id === 'enjambre'))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
@@ -128,9 +130,9 @@ function cofre(x, y) {
   ctx.strokeStyle = '#ffd84a'; ctx.globalAlpha = 0.5 + Math.sin(J.tb * 5) * 0.4; ctx.strokeRect(x - 12, y - 16, 24, 18); ctx.globalAlpha = 1;
 }
 function dibujarFlecha(x, y, a) {   // (antes se llamaba igual que el indicador de la brecha y quedaba tapada: las flechas no se veían)
- ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#7a5230'; ctx.fillRect(-12, -1, 18, 2); ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2); ctx.restore(); }
+ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(ESC_ARMA * 0.85, ESC_ARMA * 0.85); ctx.fillStyle = '#1a1424'; ctx.fillRect(-13, -1.6, 19, 3.2); ctx.fillStyle = '#7a5230'; ctx.fillRect(-12, -1, 18, 2); ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2); ctx.restore(); }
 function bola(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.4, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
-function cuchilla(x, y, a, c) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.57); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 0); ctx.lineTo(0, 9); ctx.lineTo(-2, 0); ctx.fill(); ctx.restore(); }
+function cuchilla(x, y, a, c) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.57); ctx.scale(1.5, 1.5); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 0); ctx.lineTo(0, 9); ctx.lineTo(-2, 0); ctx.fill(); ctx.restore(); }
 function marca(k) {
   const f = k.v / k.max;
   ctx.globalAlpha = Math.min(1, f * 1.5); ctx.strokeStyle = k.color; ctx.fillStyle = k.color;
@@ -141,6 +143,17 @@ function marca(k) {
     ctx.lineCap = 'round'; ctx.lineWidth = 5 * f + 1; ctx.beginPath(); ctx.moveTo(k.x, k.y);
     for (let i = 1; i <= 8; i++) { const t = i / 8; ctx.lineTo(k.x + (k.x2 - k.x) * t, k.y + Math.sin(t * 9 + J.tb * 30) * 5 * (1 - t) + (k.y2 - k.y) * t); }
     ctx.stroke(); ctx.strokeStyle = '#ff8a8a'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  else if (k.tipo === 'tajo') {   // tajo de espada: media luna que barre de un lado al otro y se desvanece
+    const barrido = Math.min(1, (1 - f) * 3), a1 = k.a - 1.25, a2 = a1 + 2.5 * barrido;
+    ctx.globalAlpha = Math.min(1, f * 2) * 0.42; ctx.fillStyle = k.color; ctx.beginPath();
+    ctx.arc(k.x, k.y, k.r, a1, a2); ctx.arc(k.x, k.y, k.r * 0.62, a2, a1, true); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = Math.min(1, f * 2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, a1, a2); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(k.x + Math.cos(a2) * k.r * 0.85, k.y + Math.sin(a2) * k.r * 0.85, 3, 0, 6.28); ctx.fill();   // punta de la hoja
+  }
+  else if (k.tipo === 'onda') {   // onda de choque: anillo que se expande hasta el alcance real del golpe
+    const rr = k.r * (0.35 + (1 - f) * 0.7); ctx.globalAlpha = f * 0.3; ctx.beginPath(); ctx.ellipse(k.x, k.y, rr, rr * 0.75, 0, 0, 6.28); ctx.fill();
+    ctx.globalAlpha = Math.min(1, f * 1.6); ctx.lineWidth = 4 * f + 1.5; ctx.beginPath(); ctx.ellipse(k.x, k.y, rr, rr * 0.75, 0, 0, 6.28); ctx.stroke();
   }
   else if (k.tipo === 'ola') { ctx.globalAlpha = f * 0.45; ctx.beginPath(); ctx.moveTo(k.x, k.y); if (k.circulo) ctx.arc(k.x, k.y, k.r * (1.2 - f * 0.5), 0, 6.28); else ctx.arc(k.x, k.y, k.r * (1.2 - f * 0.5), k.a - 0.8, k.a + 0.8); ctx.fill(); }
   ctx.globalAlpha = 1;
@@ -325,10 +338,11 @@ function minimapa() {
 }
 
 // daga del Pícaro: gira en el aire (dibujada en código, como las flechas)
+const ESC_ARMA = 1.8;   // tamaño de las armas que se lanzan (antes se veían enanas junto a un personaje de ~50 px)
 function daga(x, y, a) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(0, -2.2); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-5, -1.5, 5, 3); ctx.fillStyle = '#8be04e'; ctx.fillRect(-1, -3, 2, 6);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(ESC_ARMA, ESC_ARMA);
+  ctx.strokeStyle = '#1a1424'; ctx.lineWidth = 1; ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(0, -2.2); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-5, -1.5, 5, 3); ctx.strokeRect(-5, -1.5, 5, 3); ctx.fillStyle = '#8be04e'; ctx.fillRect(-1, -3, 2, 6);
   ctx.restore();
 }
 

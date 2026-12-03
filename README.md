@@ -187,6 +187,11 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.26.1
+- Auditoría visual de las armas: las arrojadizas (dagas, flechas, hachas, cruces) ahora miden 1.8× y llevan contorno oscuro; órbitas (cuchillas y páginas del grimorio) más grandes; los Murciélagos de sombra son murciélagos de verdad y el Enjambre son avispas (antes eran bolitas); proyectiles elementales y la Cadena de rayos un poco más grandes.
+- El Tajo errante del Caminante es ahora una media luna de espada que barre hacia el enemigo (antes era una mancha de viento).
+- Los golpes alrededor tuyo (Grito, Acorde, Bomba de humo, Nova helada) muestran una onda del tamaño real de su alcance; la Nube tóxica marca su borde.
+
 ## v0.26
 - Identidad de clase: cada personaje solo aprende las armas que le cuadran (lista en `CLASES`, js/datos.js). La maga, magia; la cazadora, armas de cazador; el nigromante, sombra y huesos; etc. Se ve en Preparar («Puede aprender») y en el compendio («la aprenden: …»).
 - 8 armas de clase nuevas con evolución, ícono PixelHand y sonido: Martillo sagrado, Grito de guerra, Lluvia de flechas, Calavera aullante, Enjambre venenoso, Acorde atronador, Bomba de humo y Nova helada.

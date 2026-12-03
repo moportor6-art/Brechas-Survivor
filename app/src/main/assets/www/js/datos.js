@@ -81,7 +81,7 @@ const HABILIDADES = {
   // v0.26: armas de clase (cada personaje solo aprende las que le cuadran; ver CLASES). tipo 'golpe' = armas.js
   martillo_sagrado: { nombre: 'Martillo sagrado', elem: 'luz', tipo: 'golpe', blanco: 'cercano', vfxG: 'light_column_01', aturde: 0.6, desc: 'Un martillo de luz cae sobre el enemigo más cercano y aturde a los de alrededor.',
     dano: [20, 26, 32, 40, 49], cd: [2.2, 2.05, 1.9, 1.75, 1.6], n: [1, 1, 2, 2, 3], radio: [40, 44, 48, 52, 58] },
-  grito_guerra: { nombre: 'Grito de guerra', elem: 'roca', tipo: 'golpe', blanco: 'yo', vfxG: 'rock_impact_03', empuja: 26, desc: 'Ruges y la onda golpea y aparta a todo lo que te rodea.',
+  grito_guerra: { nombre: 'Grito de guerra', elem: 'roca', tipo: 'golpe', blanco: 'yo', vfxG: null, colorOnda: '#ffe0a0', empuja: 26, desc: 'Ruges y la onda golpea y aparta a todo lo que te rodea.',
     dano: [16, 20, 25, 31, 38], cd: [3, 2.8, 2.6, 2.4, 2.2], radio: [80, 88, 96, 106, 118] },
   lluvia_flechas: { nombre: 'Lluvia de flechas', elem: 'viento', tipo: 'golpe', blanco: 'azar', vfxG: 'wind_impact_03', desc: 'Andanadas de flechas caen sobre enemigos al azar.',
     dano: [14, 18, 22, 27, 33], cd: [1.9, 1.8, 1.65, 1.5, 1.35], n: [2, 3, 3, 4, 5], radio: [30, 32, 34, 36, 40] },
