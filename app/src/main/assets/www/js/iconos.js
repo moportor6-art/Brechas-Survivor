@@ -19,6 +19,6 @@ const ICONO_LOGRO = { primera: 'exp-flag', k500: 'map-boss', k3000: 'map-boss', 
 const IMG_ICONO = {};
 const imgIcono = n => IMG_ICONO[n] || (IMG_ICONO[n] = Object.assign(new Image(), { src: 'assets/iconos/' + n + '.png' }));
 const urlIcono = n => 'assets/iconos/' + n + '.png';
-const iconoDe = o => (o.tipo === 'arcana' ? ARCANAS[o.id].ico : o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
+const iconoDe = o => (o.tipo === 'tienda' ? o.ico : o.tipo === 'arcana' ? ARCANAS[o.id].ico : o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
 // dibuja un icono en el lienzo (si todavía no cargó, no dibuja nada)
 function pintarIcono(n, x, y, s, g = ctx) { const im = imgIcono(n); if (im.complete && im.naturalWidth) g.drawImage(im, x, y, s, s); return im.complete && im.naturalWidth; }

@@ -97,6 +97,7 @@ function legadoEco() {   // al vencerlo: te deja su habilidad propia (si no es l
 // ── Definitivas ──
 function cargarDefinitiva(v) { if (J.ult < 1 && (J.ult = Math.min(1, J.ult + v)) >= 1) { sonar('op_achievement', { vol: 0.5 }); texto(J.p.x, J.p.y - 64, '★ Definitiva lista', '#ffd84a', true); } }
 function definitiva() {
+  if (J && J.ult >= 1) vibrar(120, 0.8);
   if (!J || J.modo !== 'juego' || J.ult < 1) return;
   J.ult = 0;
   const p = J.p, base = 30 * (1 + J.bon.dano) * (1 + J.nivel * 0.08), D = DEFINITIVAS[J.pj];

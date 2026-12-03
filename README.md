@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.16
+- La Segadora: en Clásico, si al minuto 31 el Rey sigue vivo, llega ella (no se la puede herir y mata de un toque); cada minuto, otra más rápida.
+- Mercader errante en la Pradera: pociones, cargas de rerrolar/saltar/desterrar, imán y mejoras con el oro de la partida.
+- Apuntado automático, semi o manual (Opciones) y botón de velocidad ×1.5 en el HUD (editable).
+- Vibración del teléfono y del mando al recibir daño, matar jefes y lanzar la definitiva (se apaga en Opciones).
+- Arreglo: matar enemigos vuelve a cargar la definitiva.
+
 ## v0.15
 - 10 armas nuevas con evolución: Agua bendita, Látigo, Hacha, Cruz, Grimorio, Relámpago, Drenar, Granada, Espinas y Haz.
 - 6 pasivos nuevos: Vela (duración), Pergamino (+cantidad), Anillo (+XP), Calavera (más enemigos y botín), Capa (esquiva), Colmillo (cura al matar).

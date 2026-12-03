@@ -123,3 +123,5 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
   .stat img { width: 14px; height: 14px; } .pausa-cuerpo #pausa-lista { max-height: 52vh; font-size: 13px; }
   .pausa-botones .btn { min-width: 120px; font-size: 13px; padding: 8px 10px; } .pausa-botones .btn.grande { min-width: 150px; font-size: 16px; }
 }
+#btn-vel { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 60px; width: 46px; height: 40px; border-radius: 10px; border: 2px solid #fff5; background: #0007; color: #fff; font: 800 13px monospace; display: none; }
+#btn-vel.on { border-color: #ffd84a; color: #ffd84a; }

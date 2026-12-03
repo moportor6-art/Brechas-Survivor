@@ -301,6 +301,20 @@ async function main() {
     ajustes.arcanas = false; mostrarSubida = window.__ms; return o;
   });
   for (const [k, v] of Object.entries(v15)) if (!v) fail.push('v0.15: ' + k);
+  // v0.16: Segadora, mercader, apuntado, velocidad, vibración
+  const v16 = await page.evaluate(async () => {
+    const o = {}; nuevaPartida('caminante'); pantalla(null); J.modoJuego = 'clasico'; J.final = true; J.t = 1800 + 61; J.p.vida = J.p.vidaMax = 1e9;
+    await new Promise(r => setTimeout(r, 150)); const s = J.enem.find(e => e.segadora);
+    o.segadora = !!s; if (s) { golpear(s, 1e9, 'fuego'); o.inmortal = !s.muerto; }
+    nuevaPartida('caminante'); pantalla(null); J.oro = 500; abrirTienda(); o.tiendaAbre = J.modo === 'elegir' && document.querySelectorAll('#cartas-lista .carta').length === 5;
+    J.p.vida = 10; document.querySelector('#cartas-lista .carta').click(); o.compra = J.oro < 500 && J.p.vida > 10 && J.modo === 'elegir';
+    [...document.querySelectorAll('#cartas-lista .carta')].pop().click(); o.salir = J.modo === 'juego';
+    o.mercaderEnMapa = J.cosas.some(c => c.tipo === 'mercader');
+    ajustes.apuntado = 'manual'; J.p.fx = 1; J.p.fy = 0; const f = apuntar(J.p, 300); o.manual = f.x > J.p.x && Math.abs(f.y - J.p.y) < 1;
+    ajustes.apuntado = 'auto'; vibrar(10); ajustes.rapido = true; o.rapido = velocidadJuego() === 1.5; ajustes.rapido = false;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v16)) if (!v) fail.push('v0.16: ' + k);
   // sangre y ambiente oscuro: matar deja manchas en el suelo
   const sg = await page.evaluate(async () => {
     ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));

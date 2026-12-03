@@ -58,6 +58,7 @@ function dibujar() {
       if (e.brasero) { dibujarBrasero(e); continue; }
       const cu = 1 + Math.floor(e.paso) % 8;
       if (e.flash > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#ffffff', 0.5);   // golpe: destello blanco
+      else if (e.segadora) { dibujarPJTinte(e.hoja, e.x, e.y - 4 + Math.sin(J.tb * 2) * 3, e.dir, cu, e.escala, '#1a0006', 0.7); if (Math.random() < 0.3) particulas(e.x, e.y - 30, '#5a0014', 1, 30); }
       else if (e.inmune > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#9fd8ff', 0.55);
       else if (e.eco) { ctx.globalAlpha = 0.82; dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#c8d6ff', 0.55); ctx.globalAlpha = 1; }
       else if (e.mov === 'flota') { ctx.globalAlpha = 0.85; dibujarPJ(e.hoja, e.x, e.y - 3 + Math.sin(J.tb * 3 + e.fase) * 2, e.dir, cu, e.escala); ctx.globalAlpha = 1; }

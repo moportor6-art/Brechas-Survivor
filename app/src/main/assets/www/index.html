@@ -11,6 +11,7 @@
   <div id="joy"><div id="joy-pomo"></div></div>
   <div id="joy2" class="joy2"><div class="joy-pomo2"></div></div>
   <button id="btn-pausa" aria-label="Pausa">II</button>
+  <button id="btn-vel" aria-label="Velocidad">×1</button>
   <button id="btn-ult" aria-label="Definitiva">★</button>
   <button id="btn-ult2" aria-label="Definitiva del jugador 2">★</button>
 
@@ -75,6 +76,8 @@
     <h2>Opciones</h2><p class="sub" id="op-version"></p>
     <button class="btn" id="btn-op-gfx">⚙️ Gráficos</button>
     <label class="ajuste">Consejos del tutorial <select id="op-consejos"><option value="1">Sí</option><option value="0">No</option></select> <button class="btn gris chico" id="btn-op-consejos">Volver a verlos</button></label>
+    <label class="ajuste">Apuntado <select id="op-apuntado"><option value="auto">Automático (al más cercano)</option><option value="semi">Semi (al más cercano delante)</option><option value="manual">Manual (hacia donde miras)</option></select></label>
+    <label class="ajuste">Vibración <select id="op-vibrar"><option value="1">Sí</option><option value="0">No</option></select></label>
     <label class="ajuste">Arcanas al empezar y al minuto 10 <select id="op-arcanas"><option value="1">Sí</option><option value="0">No</option></select></label>
     <label class="ajuste">Música <input type="range" id="op-mus" min="0" max="100" step="5"> <span id="op-mus-v"></span></label>
     <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
@@ -97,6 +100,7 @@
   <script src="js/juego.js"></script>
   <script src="js/armas.js"></script>
   <script src="js/arcanas.js"></script>
+<script src="js/extras.js"></script>
   <script src="js/especiales.js"></script>
   <script src="js/coop.js"></script>
   <script src="js/eventos.js"></script>

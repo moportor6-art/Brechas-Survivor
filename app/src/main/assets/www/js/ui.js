@@ -6,7 +6,7 @@ const REC_KEY = 'brechas.records';
 let records = {};
 try { records = JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch (e) { records = {}; }
 
-function pantalla(id) { for (const el of document.querySelectorAll('.pantalla')) el.style.display = el.id === id ? 'flex' : 'none'; $('btn-pausa').style.display = $('btn-ult').style.display = id || !J ? 'none' : 'block'; }
+function pantalla(id) { for (const el of document.querySelectorAll('.pantalla')) el.style.display = el.id === id ? 'flex' : 'none'; $('btn-pausa').style.display = $('btn-ult').style.display = $('btn-vel').style.display = id || !J ? 'none' : 'block'; }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function carta(o) {
@@ -25,6 +25,7 @@ function carta(o) {
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
+  if (o.tipo === 'tienda') return cartaTienda(o);
   if (o.tipo === 'arcana') return { color: '#b06cff', titulo: ARCANAS[o.id].nombre, sub: 'Arcana', txt: ARCANAS[o.id].desc };
   if (o.tipo === 'rel') return { color: '#d8c8a8', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
@@ -183,6 +184,8 @@ $('btn-op-volver').onclick = menu;
 $('btn-op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
 $('btn-op-reset').onclick = () => NATIVO && NATIVO.updReset();
 $('btn-pausa').onclick = alPausar;
+$('btn-vel').onclick = () => { ajustes.rapido = !ajustes.rapido; guardarAjustes(); pintarBotonVel(); };
+pintarBotonVel();
 $('btn-ult').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); definitiva(); };
 $('btn-ult2').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); definitivaP2(); };
 $('btn-compendio').onclick = pantallaCompendio;
@@ -200,6 +203,10 @@ $('btn-rendirse').onclick = () => { if (J) finPartida(false); };
 $('btn-consejo').onclick = cerrarConsejo;
 $('op-consejos').value = ajustes.consejos ? '1' : '0';
 $('op-arcanas').value = ajustes.arcanas === false ? '0' : '1';
+$('op-apuntado').value = ajustes.apuntado || 'auto';
+$('op-apuntado').onchange = e => { ajustes.apuntado = e.target.value; guardarAjustes(); };
+$('op-vibrar').value = ajustes.vibrar === false ? '0' : '1';
+$('op-vibrar').onchange = e => { ajustes.vibrar = e.target.value === '1'; guardarAjustes(); vibrar(80); };
 $('op-arcanas').onchange = e => { ajustes.arcanas = e.target.value === '1'; guardarAjustes(); };
 $('op-consejos').onchange = e => { ajustes.consejos = e.target.value === '1'; guardarAjustes(); };
 $('btn-op-consejos').onclick = () => { perfil.consejos = {}; guardarPerfil(); ajustes.consejos = true; guardarAjustes(); $('op-consejos').value = '1'; sonar('confirm'); };
@@ -223,7 +230,7 @@ function bucle(ahora) {
   const dt = Math.min(0.05, (ahora - ultimo) / 1000);
   ultimo = ahora;
   cuadros++; if (ahora - segFps >= 500) { fpsVisto = Math.round(cuadros * 1000 / (ahora - segFps)); cuadros = 0; segFps = ahora; }
-  try { paso(dt); dibujar(); } catch (e) { console.error(e); }
+  try { if (velocidadJuego() > 1) { paso(dt * 0.75); paso(dt * 0.75); } else paso(dt); dibujar(); } catch (e) { console.error(e); }
   requestAnimationFrame(bucle);
 }
 redimensionar();
