@@ -110,7 +110,7 @@ function cerrarPartida(gano) {
   s.evos += J.stats.evos || 0; s.sinergias += J.stats.sinergias || 0;
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
   s.uniones = (s.uniones || 0) + (J.stats.uniones || 0); s.eventosMapa = (s.eventosMapa || 0) + (J.stats.eventosMapa || 0);
-  s.destrozos = (s.destrozos || 0) + (J.stats.destrozos || 0);
+  s.destrozos = (s.destrozos || 0) + (J.stats.destrozos || 0); s.curado = Math.round((s.curado || 0) + (J.stats.curado || 0));
   s.ataudes += J.stats.ataudes || 0; s.diarios += J.diario ? 1 : 0; s.segadoras += J.segadoras || 0; s.compras += J.compras || 0;
   if (gano && J.reto) s['reto_' + J.reto] = (s['reto_' + J.reto] || 0) + 1;
   if (gano && J.mapa.id === 'torre') s.victoriaTorre++; if (gano && J.mapa.id === 'camposanto') s.victoriaCamposanto++;
@@ -160,7 +160,7 @@ function pantallaLogros() {
 const NOMBRES_ENEM = { zombi: 'Zombi', esqueleto: 'Esqueleto', goblin: 'Goblin', lobo: 'Lobo', orco: 'Orco', rata: 'Rata gigante', lagarto: 'Hombre lagarto',
   calabaza: 'Calabaza maldita', vampiro: 'Vampiro', jabali: 'Jabalí', frankenstein: 'Frankenstein', baba: 'Baba del prado', murcielago: 'Murciélago',
   cristalino: 'Murciélago de cristal', fantasma: 'Fantasma', fatuo: 'Fuego fatuo', escarcha: 'Fatuo de escarcha', magma: 'Baba de magma', lodo: 'Lodo podrido', ojo: 'Ojo errante', seta: 'Seta andante',
-  arana: 'Araña de cripta', cuervo: 'Cuervo carroñero', larva: 'Larva', abominacion: 'Abominación', cabeza: 'Cabeza flotante', mano: 'Mano cortada' };
+  arana: 'Araña de cripta', cuervo: 'Cuervo carroñero', larva: 'Larva', abominacion: 'Abominación', cabeza: 'Cabeza flotante', mano: 'Mano cortada', curandero: 'Curandera de la brecha' };
 function pantallaCompendio() {
   const C = perfil.comp, sec = (titulo, items) => `<h3>${titulo} · ${items.filter(i => i.ok).length}/${items.length}</h3><div class="comp">` +
     items.map(i => `<div class="${i.ok ? '' : 'no'}">${i.ico ? `<img class="comp-ico" src="${urlIcono(i.ico)}" alt=""${i.ok ? '' : ' style="filter:brightness(0)"'}>` : ''}${i.hoja ? `<div class="mini" style="background-image:url(assets/pj/${i.hoja}.png)${i.ok ? '' : ';filter:brightness(0)'}"></div>` : ''}${i.ok ? esc(i.t) : '???'}${i.ok && i.n ? `<br><small>${i.n}</small>` : ''}</div>`).join('') + '</div>';

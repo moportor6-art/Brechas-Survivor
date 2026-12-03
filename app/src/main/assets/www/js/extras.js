@@ -277,7 +277,7 @@ const LORE = {
   escarcha: 'Un fatuo que se apagó en el glaciar y siguió andando.', magma: 'Una baba que durmió demasiado cerca del volcán.', lodo: 'Pantano con hambre.',
   ojo: 'Mira sin párpado. Nunca deja de mirar.', seta: 'Esporas que caminan en busca de cadáveres.', arana: 'Teje entre lápidas, caza entre ataúdes.',
   cuervo: 'Llega antes que la muerte y se queda después.', larva: 'Lo que la abominación deja crecer.', abominacion: 'Varias bocas, ningún nombre.',
-  cabeza: 'Su cuerpo sigue buscándola en algún lugar.', mano: 'Cortada por ladrona; sigue robando.',
+  cabeza: 'Su cuerpo sigue buscándola en algún lugar.', curandero: 'Remienda a los monstruos con hilo de brecha. Mátala primero.', mano: 'Cortada por ladrona; sigue robando.',
   minotauro: 'Guardián de la Fragua, nunca encontró la salida.', troll: 'El pantano lo cura más rápido de lo que lo hieres.', liche: 'Cambió su alma por un libro.',
   lobo_escarcha: 'El primer lobo que aulló al glaciar… y el glaciar respondió.', rey_lagarto: 'Su corona creció de la roca de la cueva.',
   jabali_ancestral: 'El santuario lo adoró hasta volverlo dios.', caballero: 'Juró proteger Valdren; la brecha le quitó el nombre y el juramento.',

@@ -137,6 +137,9 @@ function definitiva() {
     for (let i = 0; i < 12; i++) J.retrasos.push({ t: i * 0.06, fn: () => { const a = i / 12 * 6.28 + J.tb;
       J.proy.push({ id: 'ult', x: p.x, y: p.y - 18, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200 - 140, grav: 360, v: 1.8, dano: base * 2, elem: 'fuego', perfora: 99, tam: 6, tocados: new Set(), hacha: true }); } });
     curar(J.p.vidaMax * 0.2); vfx('fire_impact_03', 0, 0, 1.2, { sigue: p, dy: -20 });
+  } else if (J.pj === 'sanadora') {   // Milagro: cura total, invulnerable, Guardián furioso y luz en toda la pantalla
+    J.p.vida = J.p.vidaMax; p.inv = 4; if (J.guardian) J.guardian.bendito = 8; vfx('light_column_01', p.x, p.y, 1.6); vfx('light_shield_01', 0, 0, 1.4, { sigue: p, dy: -20, pasadas: 5 });
+    for (const e of enPantallaVivos()) { golpear(e, base * 1.5, 'luz', 'ult'); vfx('light_impact_01', e.x, e.y - 16, 0.6); }
   } else if (J.pj === 'monje') {   // Palma del dragón: línea enorme hacia delante
     const o = apuntar(p, 400), a = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx), L = 340, x2 = p.x + Math.cos(a) * L, y2 = p.y - 18 + Math.sin(a) * L;
     J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2, y2, color: '#ffd84a', v: 0.6, max: 0.6 }); vfx('wind_impact_03', p.x + Math.cos(a) * 40, p.y - 18 + Math.sin(a) * 40, 1.6);

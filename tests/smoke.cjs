@@ -27,7 +27,7 @@ async function main() {
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; ajustes.arcanas = false; }); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(400); await shot('2-elegir');
-  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 16))) fail.push('no abrió Preparar');
+  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 17))) fail.push('no abrió Preparar');
   await page.evaluate(() => { prepPj = 'caminante'; }); await page.click('#prep-jugar'); await sleep(300);
   if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
@@ -263,7 +263,7 @@ async function main() {
     for (const t of ['carne', 'iman', 'reloj', 'bomba']) { soltarObjeto(J.p.x + 4, J.p.y, t); }
     for (let i = 0; i < 5; i++) crearEnemigo('zombi', J.p.x + 60 + i * 10, J.p.y);
     await new Promise(r => setTimeout(r, 200)); o.suelo = J.suelo.length === 0 && J.congelado > 0;
-    const el = hacerElite(crearEnemigo('orco', J.p.x + 40, J.p.y, { escala: 1.4 })); el.vida = 1; golpear(el, 99, 'fuego', 'tajo');
+    const el = hacerElite(crearEnemigo('orco', J.p.x + 40, J.p.y, { escala: 1.4 })); el.vida = 1; el.escudo = 0; el.intangible = 0; golpear(el, 1e6, 'fuego', 'tajo');
     o.elite = !!el.afijo && J.suelo.some(s => s.tipo === 'cofrecito');
     o.tabla = /Tajo/.test(tablaDano());
     J.suelo = []; for (const t of ['oro', 'cristal', 'escudo', 'rabia', 'prisa']) soltarObjeto(J.p.x + 3, J.p.y, t);
@@ -534,6 +534,37 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v32)) if (v !== true) fail.push('v0.32: ' + k + ' ' + v);
+  // v0.33: modos, conductas de monstruos, curandera y élites nuevos
+  const v33 = await page.evaluate(async () => {
+    const o = {}; o.modos = MODOS.normal.dur === 900 && MODOS.normal.aparicion > 1 && MODOS.clasico.dur === 1800 && MODOS.dificil.dur === 1800;
+    perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab = {};
+    const c = crearEnemigo('curandero', J.p.x + 150, J.p.y), z = crearEnemigo('zombi', J.p.x + 170, J.p.y + 10); z.vida = 1; z.vidaMax = 100;
+    await new Promise(r => setTimeout(r, 1800)); o.curandera = z.vida > 1;
+    const orco = crearEnemigo('orco', J.p.x + 300, J.p.y); golpear(orco, orco.escudo * 0.5, 'fuego', 'tajo'); o.escudoOrco = orco.escudo > 0 && orco.vida === orco.vidaMax;
+    const f = crearEnemigo('fantasma', J.p.x + 300, J.p.y); f.intangible = 1; const v0 = f.vida; golpear(f, 50, 'fuego', 'tajo'); o.intangible = f.vida === v0;
+    const b = crearEnemigo('baba', J.p.x + 300, J.p.y), n0 = J.enem.length; b.vida = 1; golpear(b, 99, 'fuego', 'tajo'); o.divide = J.enem.filter(e => e.hija).length >= 2;
+    const s2 = crearEnemigo('seta', J.p.x + 40, J.p.y); s2.vida = 1; golpear(s2, 99, 'fuego', 'tajo'); o.esporas = (J.peligros || []).some(z => z.tipo === 'esporas');
+    const m = crearEnemigo('mano', J.p.x, J.p.y); await new Promise(r => setTimeout(r, 300)); o.agarre = J.p.agarrado > 0 || (J.agarreT || 0) > 0;
+    o.afijos = ['escudero', 'invocador', 'gelido', 'espejo'].every(k => AFIJOS[k]);
+    for (const t of Object.keys(CONDUCTA)) crearEnemigo(t === 'curandero' ? 'curandero' : t, J.p.x + azar(-120, 120), J.p.y + azar(-90, 90));
+    await new Promise(r => setTimeout(r, 2500)); o.todas = true;   // que ninguna conducta rompa el juego
+    return o;
+  });
+  for (const [k, v] of Object.entries(v33)) if (!v) fail.push('v0.33: ' + k);
+  // v0.34: Sanadora y su Guardián
+  const v34 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera'; nuevaPartida('sanadora'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    await new Promise(r => setTimeout(r, 400)); o.guardian = !!J.guardian;
+    const e = crearEnemigo('zombi', J.p.x + 120, J.p.y); e.vida = e.vidaMax = 1e6;
+    await new Promise(r => setTimeout(r, 2500)); o.dispara = e.vida < 1e6;
+    J.nivel = 12; await new Promise(r => setTimeout(r, 300)); o.aprende = J.guardian.sabe >= 3;
+    o.pausa = lineasGuardian().includes('Flecha de fuego');
+    J.p.vida = 100; J.p.vidaMax = 1000; curar(100); o.curaX = J.p.vida === 250 && J.stats.curado >= 150;
+    J.hab.bendicion.t = 0; await new Promise(r => setTimeout(r, 300)); o.bendice = J.guardian.bendito > 0;
+    o.datos = PERSONAJES.sanadora && CLASES.sanadora && OBJETOS.vinculo && EVOLUCIONES.bendicion && DEFINITIVAS.sanadora;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v34)) if (!v) fail.push('v0.34: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

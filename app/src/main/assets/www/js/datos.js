@@ -95,6 +95,9 @@ const HABILIDADES = {
     dano: [10, 13, 16, 20, 25], cd: [4, 3.7, 3.4, 3.1, 2.8], radio: [70, 76, 82, 90, 100] },
   nova_helada: { nombre: 'Nova helada', elem: 'hielo', tipo: 'golpe', blanco: 'yo', vfxG: 'ice_aura_01', entorno: 0.2, lento: 2, desc: 'Una explosión de hielo a tu alrededor que congela el paso.',
     dano: [18, 23, 29, 36, 44], cd: [3.2, 3, 2.8, 2.6, 2.4], radio: [85, 92, 100, 110, 122] },
+  // v0.34: Sanadora (apoyo divino; su Guardián está en sanadora.js)
+  bendicion: { nombre: 'Bendición', elem: 'luz', tipo: 'golpe', blanco: 'yo', propia: 'sanadora', vfxG: null, colorOnda: '#fff2a8', curaPct: 0.05, buffMinion: true, desc: 'Un pulso de luz que te cura, daña a los cercanos y bendice a tu Guardián (dispara más rápido y fuerte).',
+    dano: [8, 10, 13, 16, 20], cd: [4.5, 4.2, 3.9, 3.6, 3.3], radio: [90, 98, 106, 116, 128] },
   // v0.31: habilidades propias de las clases nuevas
   rafaga_punos: { nombre: 'Ráfaga de puños', elem: 'viento', tipo: 'cono', propia: 'monje', marcaCono: 'punos', desc: 'Una lluvia de puñetazos hacia delante que aparta a todos.',
     dano: [14, 18, 22, 27, 33], cd: [0.7, 0.66, 0.62, 0.58, 0.52], radio: [52, 56, 60, 66, 72] },
@@ -146,6 +149,7 @@ const CLASES = {
   esqueleto: ['calavera_aullante', 'hacha', 'grito_guerra', 'murcielagos', 'filo_cruzado', 'embestida'],   // guerrero no muerto
   liche: ['calavera_aullante', 'murcielagos', 'drenar', 'esquirla', 'nova_helada', 'nube', 'cadena'],   // hechicero no muerto
   carnicero: ['grito_guerra', 'latigo', 'embestida', 'golpe_sismico', 'filo_cruzado'],   // bruto sanguinario
+  sanadora: ['agua_bendita', 'aura_sagrada', 'haz', 'balada', 'lanza', 'cruz'],   // luz, curación y apoyo
   monje: ['corte_viento', 'golpe_sismico', 'embestida', 'grito_guerra', 'aura_sagrada', 'cuchillas'],   // artes marciales y chi
   alquimista: ['granada', 'nube', 'bomba_humo', 'nova_helada', 'agua_bendita', 'espinas'],   // frascos, gases y trampas
   chaman: ['relampago', 'cadena', 'enjambre', 'halcon', 'ola', 'tambor'],   // espíritus, bestias y tormenta
@@ -186,12 +190,14 @@ const OBJETOS = {
   sello_condena: { exclusivo: 'inquisidora', nombre: 'Sello de condena', val: 0.06, txt: v => `Los que arden reciben +${Math.round(v * 100)}% daño (jefes el doble)` },
   huesos_rotos: { exclusivo: 'esqueleto', nombre: 'Huesos rotos', val: 1, txt: v => `Al recibir daño sueltas ${3 + v} astillas de hueso` },
   pacto_almas: { exclusivo: 'liche', nombre: 'Pacto de almas', val: 0.005, txt: v => `Cada 50 bajas, +${(v * 100).toFixed(1)}% daño para el resto de la partida` },
+  vinculo: { exclusivo: 'sanadora', nombre: 'Vínculo sagrado', val: 0.2, txt: v => `Guardián +${Math.round(v * 100)}% daño; sus flechas a veces te curan` },
   gancho: { exclusivo: 'carnicero', nombre: 'Gancho', val: 1, txt: v => `Cada ${Math.max(3, 8 - v)} s atrapas y aturdes al enemigo grande más cercano` },
 };
 const MAX_NIVEL = 5, MAX_HAB = 6, MAX_OBJ = 6;
 
 // Evoluciones (VS): habilidad al nivel 5 + su objeto → se ofrece al vencer a un jefe de brecha
 const EVOLUCIONES = {
+  bendicion: { obj: 'vinculo', nombre: 'Gracia divina', desc: 'Cura el doble, llega más lejos y la bendición dura más.', mult: 1.5, extra: { cura: 2, radio: 1.3, buff: 1.5 } },
   bola_fuego: { obj: 'fuerza', nombre: 'Meteoro', desc: 'Bolas enormes que dejan el suelo ardiendo.', mult: 1.8, extra: { radio: 2, n: 1 } },
   esquirla: { obj: 'prisa', nombre: 'Tormenta de cristal', desc: 'Lluvia de esquirlas que congela.', mult: 1.6, extra: { n: 3, perfora: 6 } },
   cadena: { obj: 'suerte', nombre: 'Juicio del trueno', desc: 'Rayos que saltan sin fin entre enemigos.', mult: 1.7, extra: { n: 4 } },
@@ -292,6 +298,9 @@ const PERSONAJES = {
     req: { txt: 'Usa 15 santuarios en total', stat: 'santuarios', n: 15 }, precio: 350 },
   bardo: { nombre: 'Bardo', habilidad: 'cancion', desc: '+15% recarga y +10% experiencia.', vida: 95, bon: { cd: 0.15, xp: 0.1 },
     req: { txt: 'Crea 6 sinergias en total', stat: 'sinergias', n: 6 }, precio: 400 },
+  // v0.34: apoyo divino con un Guardián esqueleto arquero que sube de nivel con ella
+  sanadora: { nombre: 'Sanadora', habilidad: 'bendicion', desc: 'Cura un 50% más y la acompaña siempre un Guardián arquero que aprende solo.', vida: 95, bon: { area: 0.1 }, curaX: 0.5,
+    req: { txt: 'Cura 1500 de vida en total', stat: 'curado', n: 1500 }, precio: 500 },
   // v0.31: clases nuevas, se ganan con misiones (o se compran)
   monje: { nombre: 'Monje', habilidad: 'rafaga_punos', desc: '+12% velocidad y 8% de esquivar golpes.', vida: 100, bon: { vel: 0.12 }, esquiva: 0.08,
     req: { txt: 'Llega al nivel 30 en una partida', stat: 'nivelMax', n: 30 }, precio: 450 },
@@ -314,6 +323,7 @@ const PERSONAJES = {
 // Enemigos (hoja LPC en assets/pj). vida/daño/vel base; el tiempo los hace más fuertes
 const ENEMIGOS = {
   zombi:     { hoja: 'zombi', vida: 18, dano: 6, vel: 38, xp: 1, radio: 13 },
+  curandero: { hoja: 'curandero', vida: 34, dano: 4, vel: 50, xp: 5, radio: 13 },   // v0.33: cura a los demás monstruos (conductas.js)
   esqueleto: { hoja: 'esqueleto', vida: 24, dano: 8, vel: 52, xp: 2, radio: 13 },
   goblin:    { hoja: 'goblin', vida: 16, dano: 7, vel: 74, xp: 2, radio: 12 },
   lobo:      { hoja: 'lobo', vida: 40, dano: 10, vel: 66, xp: 3, radio: 14 },
@@ -348,17 +358,17 @@ const OLEADAS = [
   [['zombi', 1], ['baba', 1]],
   [['zombi', 3], ['esqueleto', 1], ['baba', 2]],
   [['zombi', 2], ['esqueleto', 2], ['goblin', 1], ['murcielago', 2]],
-  [['esqueleto', 2], ['goblin', 2], ['lobo', 1], ['murcielago', 2]],
+  [['esqueleto', 2], ['goblin', 2], ['lobo', 1], ['murcielago', 2], ['curandero', 1]],
   [['goblin', 2], ['lobo', 2], ['orco', 1]],
-  [['esqueleto', 2], ['lobo', 2], ['orco', 1]],
+  [['esqueleto', 2], ['lobo', 2], ['orco', 1], ['curandero', 1]],
   [['lobo', 2], ['orco', 2], ['goblin', 1], ['cuervo', 2], ['arana', 1]],
-  [['rata', 3], ['lagarto', 2], ['orco', 1], ['arana', 2], ['larva', 2]],
+  [['rata', 3], ['lagarto', 2], ['orco', 1], ['arana', 2], ['larva', 2], ['curandero', 1]],
   [['lagarto', 2], ['calabaza', 2], ['lobo', 1]],
-  [['calabaza', 2], ['vampiro', 2], ['jabali', 1], ['cuervo', 2], ['mano', 2]],
+  [['calabaza', 2], ['vampiro', 2], ['jabali', 1], ['cuervo', 2], ['mano', 2], ['curandero', 1]],
   [['vampiro', 2], ['jabali', 2], ['rata', 2]],
-  [['jabali', 2], ['frankenstein', 1], ['vampiro', 2], ['abominacion', 1]],
+  [['jabali', 2], ['frankenstein', 1], ['vampiro', 2], ['abominacion', 1], ['curandero', 1]],
   [['frankenstein', 2], ['jabali', 2], ['lagarto', 2]],
-  [['frankenstein', 2], ['vampiro', 2], ['orco', 2], ['jabali', 1], ['abominacion', 1], ['cabeza', 2]],
+  [['frankenstein', 2], ['vampiro', 2], ['orco', 2], ['jabali', 1], ['abominacion', 1], ['cabeza', 2], ['curandero', 1]],
 ];
 
 // Jefes de brecha: patrones = cargar (embiste), anillo (disparos en círculo), invocar (llama esbirros), saltar (cae sobre ti)
@@ -420,10 +430,10 @@ const ORDEN_BRECHAS = ['volcan', 'pantano', 'glaciar', 'cripta', 'cueva', 'santu
 
 // Modos de juego: duración, dureza y oro. Infinito: sin Rey final; cada 10 min (desde el 15) vuelve un jefe y todo sigue creciendo.
 const MODOS = {
-  normal:   { nombre: 'Normal', desc: '15 minutos', dur: 15 * 60, vida: 1, dano: 1, aparicion: 1, oro: 1 },
+  normal:   { nombre: 'Normal', desc: '15 minutos, más monstruos', dur: 15 * 60, vida: 1, dano: 1, aparicion: 1.4, oro: 1 },
   clasico:  { nombre: 'Clásico', desc: '30 minutos, como Vampire Survivors', dur: 30 * 60, vida: 1, dano: 1, aparicion: 1, oro: 1.25 },
   infinito: { nombre: 'Infinito', desc: 'Sin final: aguanta lo que puedas', dur: Infinity, vida: 1, dano: 1, aparicion: 1, oro: 1.15 },
-  dificil:  { nombre: 'Difícil', desc: '15 min; enemigos +60% vida, +35% daño, más rápidos y más', dur: 15 * 60, vida: 1.6, dano: 1.35, aparicion: 1.3, oro: 1.6, vel: 1.1 },
+  dificil:  { nombre: 'Difícil', desc: '30 min; enemigos +60% vida, +35% daño, más rápidos y más', dur: 30 * 60, vida: 1.6, dano: 1.35, aparicion: 1.3, oro: 1.6, vel: 1.1 },
 };
 // Mapas principales: la Pradera y el Camposanto (tumbas, niebla, más oscuro)
 const MAPAS = { pradera: { nombre: 'Pradera de Valdren' }, camposanto: { nombre: 'Camposanto de Valdren' },
@@ -437,15 +447,15 @@ const nombreFinal = () => JEFES[jefeFinalDe()].nombreFinal || 'Rey de las brecha
 const vencerFinal = () => JEFES[jefeFinalDe()].vencer || 'al Rey de las brechas';   // «¡Venciste …!»
 const OLEADAS_TORRE = [
   [['murcielago', 2], ['rata', 2]], [['esqueleto', 2], ['murcielago', 2], ['ojo', 1]], [['esqueleto', 2], ['fatuo', 2], ['cuervo', 2]],
-  [['fantasma', 2], ['ojo', 2], ['esqueleto', 2]], [['vampiro', 2], ['fatuo', 2], ['murcielago', 3]], [['cabeza', 2], ['fantasma', 2], ['vampiro', 1]],
-  [['vampiro', 2], ['ojo', 2], ['mano', 2]], [['frankenstein', 1], ['cabeza', 2], ['fatuo', 3]], [['abominacion', 1], ['vampiro', 2], ['ojo', 3]],
-  [['frankenstein', 2], ['vampiro', 2], ['cabeza', 2], ['fantasma', 2]], [['abominacion', 2], ['frankenstein', 1], ['mano', 3], ['vampiro', 2]],
+  [['fantasma', 2], ['ojo', 2], ['esqueleto', 2], ['curandero', 1]], [['vampiro', 2], ['fatuo', 2], ['murcielago', 3]], [['cabeza', 2], ['fantasma', 2], ['vampiro', 1], ['curandero', 1]],
+  [['vampiro', 2], ['ojo', 2], ['mano', 2]], [['frankenstein', 1], ['cabeza', 2], ['fatuo', 3], ['curandero', 1]], [['abominacion', 1], ['vampiro', 2], ['ojo', 3]],
+  [['frankenstein', 2], ['vampiro', 2], ['cabeza', 2], ['fantasma', 2], ['curandero', 1]], [['abominacion', 2], ['frankenstein', 1], ['mano', 3], ['vampiro', 2]],
 ];
 const OLEADAS_CAMPOSANTO = [
   [['zombi', 2], ['cuervo', 1]], [['zombi', 2], ['esqueleto', 2], ['larva', 2]], [['esqueleto', 2], ['fantasma', 1], ['cuervo', 2]],
-  [['fantasma', 2], ['arana', 2], ['zombi', 1]], [['arana', 2], ['mano', 2], ['esqueleto', 2]], [['fantasma', 2], ['cabeza', 2], ['vampiro', 1]],
-  [['vampiro', 2], ['arana', 2], ['mano', 2]], [['cabeza', 2], ['abominacion', 1], ['vampiro', 2]], [['frankenstein', 1], ['fantasma', 2], ['cuervo', 3]],
-  [['abominacion', 1], ['vampiro', 2], ['cabeza', 2], ['arana', 2]], [['frankenstein', 2], ['abominacion', 1], ['mano', 3]],
+  [['fantasma', 2], ['arana', 2], ['zombi', 1], ['curandero', 1]], [['arana', 2], ['mano', 2], ['esqueleto', 2]], [['fantasma', 2], ['cabeza', 2], ['vampiro', 1], ['curandero', 1]],
+  [['vampiro', 2], ['arana', 2], ['mano', 2]], [['cabeza', 2], ['abominacion', 1], ['vampiro', 2], ['curandero', 1]], [['frankenstein', 1], ['fantasma', 2], ['cuervo', 3]],
+  [['abominacion', 1], ['vampiro', 2], ['cabeza', 2], ['arana', 2], ['curandero', 1]], [['frankenstein', 2], ['abominacion', 1], ['mano', 3]],
 ];
 const AJUSTES_PARTIDA = { duracion: 15 * 60, cadaBrecha: 150, brechaAbierta: 45, jefeFinal: 'caballero' };
 
@@ -461,6 +471,7 @@ const DEFINITIVAS = {
   druida:     { nombre: 'Bosque viviente', desc: 'Raíces atrapan 3 s a todo lo que ves y recuperas un 30% de vida.' },
   bardo:      { nombre: 'Balada heroica', desc: 'Durante 8 s tus habilidades recargan un 40% más rápido y te curas.' },
   esqueleto:  { nombre: 'Danza macabra', desc: 'Veinticuatro cruces giran a tu alrededor y vuelven a ti.' },
+  sanadora:   { nombre: 'Milagro', desc: 'Vida al máximo, 4 s invulnerable, el Guardián se enfurece y la luz daña a todo lo que ves.' },
   monje:      { nombre: 'Palma del dragón', desc: 'Una palma de energía que arrasa en línea recta todo lo que tienes delante.' },
   alquimista: { nombre: 'Gran transmutación', desc: 'Todo lo que ves recibe ácido; lo que muere se vuelve oro.' },
   chaman:     { nombre: 'Espíritus ancestrales', desc: 'Diez espíritus persiguen a tus enemigos y te curas un 15%.' },

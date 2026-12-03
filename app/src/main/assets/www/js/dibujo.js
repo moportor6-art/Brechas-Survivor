@@ -33,6 +33,7 @@ function dibujar() {
     spriteVfx(an, cuadroVfx(an, J.tb), J.p.x, J.p.y + 6, J.hab[id].r / 55, 0, 0.75);
   }
   dibujarVfx(true);
+  dibujarPeligros();
   dibujarMonedas();
   // personajes y obstáculos ordenados por y (los de abajo tapan a los de arriba: puedes pasar detrás de un árbol)
   const lista = J.enem.filter(e => enPantalla(e.x, e.y, 60));
@@ -65,7 +66,7 @@ function dibujar() {
       else if (e.segadora) { dibujarPJTinte(e.hoja, e.x, e.y - 4 + Math.sin(J.tb * 2) * 3, e.dir, cu, e.escala, '#1a0006', 0.7); if (Math.random() < 0.3) particulas(e.x, e.y - 30, '#5a0014', 1, 30); }
       else if (e.inmune > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#9fd8ff', 0.55);
       else if (e.eco) { ctx.globalAlpha = 0.82; dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#c8d6ff', 0.55); ctx.globalAlpha = 1; }
-      else if (e.mov === 'flota') { ctx.globalAlpha = 0.85; dibujarPJ(e.hoja, e.x, e.y - 3 + Math.sin(J.tb * 3 + e.fase) * 2, e.dir, cu, e.escala); ctx.globalAlpha = 1; }
+      else if (e.mov === 'flota') { ctx.globalAlpha = e.intangible > 0 ? 0.25 : 0.85; dibujarPJ(e.hoja, e.x, e.y - 3 + Math.sin(J.tb * 3 + e.fase) * 2, e.dir, cu, e.escala); ctx.globalAlpha = 1; }
       else if (e.mov === 'vuelo') dibujarPJ(e.hoja, e.x, e.y - 6 + Math.sin(J.tb * 8 + e.fase) * 2, e.dir, cu, e.escala);
       else dibujarPJ(e.hoja, e.x, e.y, e.dir, cu, e.escala);
       // estados sobre la cabeza: quemado, envenenado, ralentizado, atrapado
@@ -73,6 +74,7 @@ function dibujar() {
       if (e.quema && e.quema.t > 0) est.push('st-burn'); if (e.veneno && e.veneno.t > 0) est.push('st-poison');
       if (e.lento > 0 || (J.congelado > 0 && !e.jefe)) est.push('st-chill'); if (e.aturdido > 0) est.push('st-root');
       if (e.afijo) { const im = imagenTexto(AFIJOS[e.afijo].nombre, AFIJOS[e.afijo].color, false); ctx.drawImage(im, e.x - im.w / 2, e.y - 64 * e.escala - im.h, im.w, im.h); }
+      dibujarMarcaConducta(e);
       est.forEach((n, i) => pintarIcono(n, e.x - est.length * 4 + i * 8, e.y - 50 * e.escala - 8, 8));
     }
   }
@@ -84,7 +86,7 @@ function dibujar() {
     if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.62 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
   for (const q of J.proy) if (q.flecha) dibujarFlecha(q.x, q.y, Math.atan2(q.vy, q.vx));
   for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q); else if (q.escudo) dibujarEscudoArma(q);
-  dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos();
+  dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos(); dibujarGuardian();
   for (const q of J.proy) if (q.busca && BUSCA_VIS.has(q.id)) dibujarBuscador(q);
   for (const q of J.proy) { if (PROY_DIBUJO[q.id]) { PROY_DIBUJO[q.id](q); continue; } if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }

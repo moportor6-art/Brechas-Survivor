@@ -100,6 +100,19 @@ PJ = {
                                ('head/faces/face_neutral.json', {'color_1': 'light', 'color_2': 'gray'}), ('legs/leggings/legs_leggings.json', 'black'),
                                ('feet/boots/feet_boots_basic.json', 'black'), ('torso/armour/torso_armour_plate.json', 'iron'),
                                ('torso/cape/cape_solid.json', 'red'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'red')]),
+    # v0.33: curandero de la brecha (enemigo que cura a los demás): sectaria pálida con túnica y capucha verdes
+    'curandero': ('female', [('body/body.json', 'zombie'), ('head/heads/human/heads_human_female.json', {'color_1': 'zombie', 'color_2': 'green'}),
+                             ('head/faces/face_neutral.json', {'color_1': 'zombie', 'color_2': 'green'}), ('feet/shoes/feet_shoes_basic.json', 'black'),
+                             ('torso/shirts/torso_clothes_robe.json', 'forest_green'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'forest'),
+                             ('torso/waist/belt_mage.json', 'gold')]),
+    # v0.34: Sanadora (apoyo divino) y su Guardián (esqueleto arquero que la acompaña siempre)
+    'sanadora': ('female', [('body/body.json', 'light'), ('head/heads/human/heads_human_female.json', {'color_1': 'light', 'color_2': 'blue'}),
+                            ('head/faces/face_neutral.json', {'color_1': 'light', 'color_2': 'blue'}), ('feet/shoes/feet_shoes_basic.json', 'brown'),
+                            ('torso/shirts/torso_clothes_robe.json', 'white'), ('torso/waist/belt_mage.json', 'gold'), ('torso/cape/cape_solid.json', 'white'),
+                            ('hair/long/hair_long_straight.json', 'blonde'), ('weapons/magic/weapon_magic_crystal.json', 'yellow')]),
+    'guardian': ('male', [('body/special/body_skeleton.json', 'white'), ('head/heads/undead/heads_skeleton.json', None),
+                          ('torso/cape/cape_tattered.json', 'white'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'white'),
+                          ('weapons/ranged/bow/weapon_ranged_bow_recurve.json', 'light')]),
     'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
     'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
     'caballero': ('male', [('body/body.json', 'black'), ('head/heads/human/heads_human_male.json', {'color_1': 'black', 'color_2': 'red'}),
@@ -132,6 +145,7 @@ TRAJES['monje'] = [{'orange': 'white', 'black': 'red'}, {'orange': 'navy', 'blac
 TRAJES['alquimista'] = [{'brown': 'purple', 'ginger': 'platinum'}, {'brown': 'black', 'ginger': 'raven'}]
 TRAJES['chaman'] = [{'charcoal': 'maroon', 'raven': 'white'}, {'charcoal': 'forest', 'raven': 'ginger'}]
 TRAJES['inquisidora'] = [{'red': 'black', 'iron': 'gold'}, {'red': 'white', 'iron': 'steel'}]
+TRAJES['sanadora'] = [{'white': 'blue', 'blonde': 'raven'}, {'white': 'purple', 'blonde': 'white'}]
 TRAJES['liche'] = [{'purple': 'red'}, {'purple': 'green'}]
 TRAJES['carnicero'] = [{'white': 'maroon', 'walnut': 'black'}, {'white': 'black', 'walnut': 'charcoal', 'charcoal': 'navy'}]
 PJ['esqueleto_t1'] = ('male', PJ['esqueleto'][1] + [('torso/cape/cape_tattered.json', 'maroon'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'black')])

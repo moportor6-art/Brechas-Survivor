@@ -187,6 +187,19 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.34 — Sanadora y su Guardián
+- Nueva clase **Sanadora** (apoyo divino, hoja LPC propia + 2 trajes). Cura +50%. Se desbloquea curando 1500 de vida en total (o 500 de oro).
+- **Bendición** (propia): pulso de luz que cura, daña cerca y bendice al Guardián (+30% daño, dispara más rápido). Evoluciona con **Vínculo sagrado** en **Gracia divina**.
+- **Guardián**: esqueleto arquero permanente (hoja LPC propia) que la sigue, dispara solo y sube con su nivel. Aprende solo: Flecha triple (5), Flecha de fuego (10), Lluvia de huesos (15), Flecha perforante (20), Furia (25), Protector (30). Sus datos se ven en la pausa y su nivel sobre la cabeza.
+- Pasiva exclusiva **Vínculo sagrado**: +20% daño del Guardián por nivel; sus flechas a veces te curan.
+- Definitiva **Milagro**: vida al máximo, 4 s invulnerable, Guardián furioso y luz en toda la pantalla.
+- Aprende: agua bendita, aura sagrada, haz, balada, lanza de luz y cruz.
+
+## v0.33 — Monstruos con mecánicas
+- Normal: 15 min con más monstruos. Clásico y Difícil: 30 min.
+- Cada monstruo tiene conducta propia (arqueros esqueleto, goblin ladrón, aullido de lobos, escudo de orco, babas que se dividen, fantasmas intangibles, fatuos kamikaze, láser del ojo, telarañas, picado del cuervo, agarre de la mano, zombis que reviven, vampiro que se teletransporta, embestida del jabalí, escupitajo del lagarto, semillas de calabaza…).
+- Élites nuevos: Escudero, Invocador, Gélido, Espejo. Enemigo nuevo: Curandera de la brecha (cura a los demás).
+
 ## v0.32
 - Pasivos exclusivos (js/exclusivos.js): cada personaje tiene uno que solo le sale a él (carta dorada «✦ Exclusivo de…», ícono PixelHand propio). En las clases con habilidad propia, además es lo que la evoluciona.
   - Caminante: Rosa de los vientos (caminar carga el tajo) · Maga: Cristal de maná (hechizos dobles) · Caballera: Juramento (bloquear cura y da daño) · Cazadora: Ojo de halcón (daño a lo lejano y presa marcada) · Nigromante: Filacteria (más esqueletos que explotan) · Bárbaro: Sed de sangre (más daño y velocidad con poca vida) · Pícaro: Sombra furtiva (crítico seguro tras no recibir daño) · Druida: Raíces profundas (quieto regeneras y aguantas) · Bardo: Estribillo (recargas rápidas cada 5 s) · Monje: Chi interior (las esquivas cargan una ráfaga doble) · Alquimista: Piedra filosofal (oro o cristales extra, charcos más largos) · Chamán: Espíritu animal (un lobo espiritual) · Inquisidora: Sello de condena (los que arden reciben más daño) · Osario: Huesos rotos (astillas al recibir daño) · Liche: Pacto de almas (+daño cada 50 bajas) · Carnicero: Gancho (atrapa y aturde al enemigo grande).

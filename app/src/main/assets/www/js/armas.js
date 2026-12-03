@@ -53,7 +53,8 @@ const ARMAS = {
     } };
     una(); if (ex.repite) for (let k = 1; k < ex.repite; k++) J.retrasos.push({ t: k * 0.35, fn: una });
     if (d.esquiva) p.inv = Math.max(p.inv, d.esquiva * (ex.esquiva || 1));
-    if (d.curaPct) { curar(p.vidaMax * d.curaPct * (ex.cura || 1)); texto(p.x, p.y - 50, '♪', '#9fe0ff'); }
+    if (d.buffMinion && J.guardian) { J.guardian.bendito = 4 * (ex.buff || 1); texto(J.guardian.x, J.guardian.y - 50, '¡Bendito!', '#ffe27a'); }
+    if (d.curaPct) { curar(p.vidaMax * d.curaPct * (ex.cura || 1)); texto(p.x, p.y - 50, d.buffMinion ? '✚' : '♪', d.buffMinion ? '#ffe27a' : '#9fe0ff'); }
   },
   linea(id, H, d, n, dano, area, ex, p) {   // estocada / disparo perforante: atraviesa en línea al más cercano
     const obj = apuntar(p, 340); if (!obj) { H.t = 0.2; return; }
@@ -292,6 +293,10 @@ const MARCAS_EXTRA = {
       ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2);
       ctx.restore();
     }
+  },
+  aviso_linea(k, f) {   // aviso de ataque en línea: franja roja que parpadea
+    ctx.globalAlpha = (0.25 + 0.35 * Math.abs(Math.sin(J.tb * 18))) * Math.min(1, f * 4); ctx.strokeStyle = k.color; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(k.x2, k.y2); ctx.stroke();
   },
   punos(k, f) {   // ráfaga de puños: varios puños que salen hacia delante en abanico
     const t = 1 - f;

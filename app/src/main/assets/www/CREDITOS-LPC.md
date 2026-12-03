@@ -82,3 +82,5 @@ las hojas derivadas se comparten bajo CC-BY-SA 4.0 / GPL 3.0, como piden.
 - **torso/waist/belt_loose** — bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn). Licencias: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0. https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-pirates
 - **torso/waist/belt_mage** — Luke Mehl. Licencias: CC-BY-SA 3.0, GPL 3.0. https://opengameart.org/content/female-mage-clothing-set
 - **torso/waist/sash** — bluecarrot16, Nila122. Licencias: OGA-BY 3.0, GPL 2.0, GPL 3.0, CC-BY-SA 3.0. https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates
+- **weapon/magic/crystal** — bluecarrot16. Licencias: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0. https://opengameart.org/content/lpc-more-weapons
+- **weapon/ranged/bow/recurve** — Daniel Eddeland (daneeklu), gr3yh47, Johannes Sjölund (wulax), Pierre Vigier (pvigier). Licencias: CC-BY-SA 3.0. https://opengameart.org/content/lpc-weapons-two-bows-a-spear-and-a-trident https://opengameart.org/content/lpc-walk-animations-for-bows

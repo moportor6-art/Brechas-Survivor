@@ -101,6 +101,7 @@ function alPausar() {
   let h = '';
   for (const id in J.hab) h += linea(J.hab[id].union || (J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre), J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel, ICONO_HAB[id]);
   for (const id in J.obj) h += linea(OBJETOS[id].nombre, 'Nv ' + J.obj[id], ICONO_OBJ[id]);
+  h += lineasGuardian();
   for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre, 'e-twin');
   for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc, ICONO_REL[id]);
   for (const id of J.arcanas || []) h += linea('Arcana · ' + ARCANAS[id].nombre, ARCANAS[id].desc, ARCANAS[id].ico);

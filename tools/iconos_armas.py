@@ -298,6 +298,21 @@ def gancho_ic():
     sombrear(g, lambda x, y: elipse(16, 21, 8, 8)(x, y) and not elipse(16, 21, 5, 5)(x, y) and not (x > 16 and y < 21), 16, 21, 8, 8, 'bBC')
     sombrear(g, poligono([(8, 19), (8, 13), (11, 17)]), 9, 16, 2, 3, 'bBC'); contorno(g); pon(g, [(13, 27), (11, 25)], 'a'); return g
 
+def bendicion_ic():   # mano abierta bajo una estrella de luz
+    g = lienzo(); sombrear(g, elipse(16, 10, 6, 6), 16, 10, 6, 6, 'aAL')
+    for x0, y0, x1, y1 in [(16, 1, 16, 4), (16, 16, 16, 19), (7, 10, 10, 10), (22, 10, 25, 10), (10, 4, 12, 6), (22, 4, 20, 6)]: linea(g, x0, y0, x1, y1, 'L')
+    sombrear(g, poligono([(6, 22), (26, 22), (23, 29), (9, 29)]), 16, 25, 10, 4, 'bBC'); contorno(g); return g
+def vinculo_ic():    # dos anillos entrelazados de luz
+    g = lienzo()
+    for cx in (12, 20): sombrear(g, lambda x, y, cx=cx: elipse(cx, 16, 8, 8)(x, y) and not elipse(cx, 16, 5, 5)(x, y), cx, 16, 8, 8, 'bBC')
+    contorno(g); pon(g, [(16, 9), (16, 23), (9, 12)], 'L'); return g
+def guardian_ic():   # calavera con arco detrás
+    g = lienzo()
+    for t in range(-10, 11): pon(g, [(int(26 - 0.06 * t * t), 16 + t)], 'a')
+    linea(g, 24, 6, 24, 26, 'L')
+    sombrear(g, elipse(14, 14, 8, 8), 14, 14, 8, 8, 'WWw'); sombrear(g, poligono([(9, 19), (19, 19), (18, 25), (10, 25)]), 14, 22, 5, 3, 'WWw')
+    contorno(g); pon(g, [(11, 14), (12, 14), (16, 14), (17, 14), (14, 18), (12, 23), (14, 23), (16, 23)], 'o'); return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -351,6 +366,9 @@ ICONOS = {
     'x-hueso': (hueso, '#b8ae9a', '#ffffff', '#ffffff'),
     'x-alma': (alma, '#7a3ad8', '#c090ff', '#f0e0ff'),
     'x-gancho': (gancho_ic, '#8a8a98', '#a01818', '#ffffff'),
+    'w-bendicion': (bendicion_ic, '#e8c890', '#ffd84a', '#fff8d0'),
+    'x-vinculo': (vinculo_ic, '#d8a830', '#ffe27a', '#ffffff'),
+    'x-guardian': (guardian_ic, '#8a6a40', '#a0784a', '#e8e0cc'),
 }
 
 def main():

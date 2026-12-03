@@ -51,6 +51,7 @@ const sinergiaDe = id => J.sin.find(s => s.a === id || s.b === id);
 function golpear(e, dano, elem, id, opt = {}) {
   if (e.muerto || e.segadora) return;   // a la Segadora no se la puede herir
   if (e.inmune > 0) { if (Math.random() < 0.1) texto(e.x, e.y - 40 * e.escala, 'inmune', '#9fd8ff'); return; }
+  dano = golpeConducta(e, dano, id); if (dano <= 0) return;   // intangibles, escudos, escuderos, espejo
   if (J.furia > 0) dano *= 2;
   if (e.jefe && (PERSONAJES[J.pj] || {}).danoJefe) dano *= 1 + PERSONAJES[J.pj].danoJefe;   // Inquisidora
   const s = id && sinergiaDe(id);
@@ -61,7 +62,7 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (crit) { dano *= st.critX(); if (id) trasCritico(e); }
   if (e.jefe && elem === 'luz') dano *= 1.3;
   dano = Math.max(1, Math.round(dano));
-  contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e);
+  contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e); golpeGuardian(id);
   if (ajustes.numeros) texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
   if (crit && !opt.sinEfecto) arcanaCritico(e, dano, id);
   if (ajustes.dps) { J.dpsLog = J.dpsLog || []; J.dpsLog.push([J.tb, dano]); }
@@ -93,7 +94,12 @@ function efecto(e, elem, dano) {
   }
 }
 function empujar(e, f) { const dx = e.x - J.p.x, dy = e.y - J.p.y, l = Math.hypot(dx, dy) || 1; e.x += dx / l * f; e.y += dy / l * f; }
-function curar(v) { if (reto('sin_cura') || reto('cristal')) return; const antes = J.p.vida; J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); if (J.p.vida > antes) arcanaCura(J.p.vida - antes); }
+function curar(v) {
+  if (reto('sin_cura') || reto('cristal')) return;
+  v *= 1 + ((PERSONAJES[J.pj] || {}).curaX || 0);   // la Sanadora cura más
+  const antes = J.p.vida; J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v);
+  if (J.p.vida > antes) { arcanaCura(J.p.vida - antes); J.stats.curado = (J.stats.curado || 0) + J.p.vida - antes; }
+}
 function texto(x, y, t, color, grande) { if (J.textos.length < 120) J.textos.push({ x, y, t, color, grande, v: 0.8 }); }
 function particulas(x, y, color, n, vel = 80) {
   n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidadFx()]);
@@ -112,7 +118,7 @@ function matar(e) {
   if (e.jefe) particulas(e.x, e.y - 14, '#ffd84a', 40);   // la sangre de los normales sale de sangreMuerte()
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
   if (nObj('colmillo') && Math.random() < nObj('colmillo') * OBJETOS.colmillo.val) curar(2);
-  arcanaMuerte(); alMatar(e);
+  arcanaMuerte(); alMatar(e); alMorirMonstruo(e);
   if (!e.eco) perfil.comp.enem[e.tipo] = (perfil.comp.enem[e.tipo] || 0) + 1;   // compendio
   contarBaja(e); sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); eliteMuere(e);
   if (!e.jefe && !e.afijo && Math.random() < 0.006) soltarObjeto(e.x, e.y);   // a veces sueltan algo
@@ -144,6 +150,7 @@ function crearEnemigo(tipo, x, y, opt = {}) {
   const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano * MO.dano, vel: d.vel * azar(0.9, 1.1) * M.vel * (MO.vel || 1),
     xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: (opt.escala || 1) * (d.escala || 1), mov: d.mov, fase: Math.random() * 6.28, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
   e.vidaMax = e.vida;
+  iniciarConducta(e);
   J.enem.push(e);
   return e;
 }
@@ -155,7 +162,8 @@ function aparecer(dt) {
   J.spawnT = Math.max(J.t > 1200 ? 0.16 : 0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion / (MODOS[J.modoJuego] || MODOS.normal).aparicion / (1 + nObj('calavera') * OBJETOS.calavera.val) / (arc('pacto_oscuro') ? 1.5 : 1);
   const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia) * (reto('horda') ? 2 : 1)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : J.mapa.id === 'torre' ? OLEADAS_TORRE : OLEADAS;
   // en Clásico (30 min) las oleadas avanzan a la mitad de velocidad; en Infinito se quedan en la última y crece la vida
-  const iOla = J.modoJuego === 'clasico' ? Math.floor(m / 2) : m, ola = LISTA[Math.min(Math.floor(iOla * LISTA.length / 15), LISTA.length - 1)];
+  const iOla = MODOS[J.modoJuego].dur === 1800 ? Math.floor(m / 2) : m,   // los modos de 30 min reparten las oleadas en 30
+    ola = LISTA[Math.min(Math.floor(iOla * LISTA.length / 15), LISTA.length - 1)];
   for (let i = 0; i < tanda; i++) {
     const r = Math.hypot(VW, VH) / 2 + 30, [x, y] = puntoLibre(J.p.x, J.p.y, r, r + 60);
     crearEnemigo(elegirPeso(ola), x, y);
@@ -179,14 +187,21 @@ function moverEnemigos(dt) {
       continue;
     }
     const dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
-    let v = e.vel * (e.lento > 0 ? 0.5 : 1);
+    const cfn = CONDUCTA[e.tipo];   // conducta propia del monstruo (conductas.js)
+    if (cfn && cfn(e, p, dt, dx, dy, l)) {
+      e.paso += dt * 7; e.dir = dirDe(dx, dy); enSuelo(e, e.radio * 0.7);
+      if (!e.muerto && !(e.intangible > 0) && Math.hypot(p.x - e.x, p.y - e.y) < e.radio + 10) { if (p === J.p) tocarJugador(e); else tocarP2(e); }
+      if (l > 800) e.muerto = true;   // se fue lejísimos (el goblin escapó con el botín)
+      continue;
+    }
+    let v = e.vel * (e.lento > 0 ? 0.5 : 1) * (e.rapidoT > 0 ? 1.6 : 1);
     if (e.lento > 0) e.lento -= dt;
     if (e.mov === 'salto') v *= 0.25 + 1.6 * Math.max(0, Math.sin(J.tb * 4.5 + e.fase));   // a brincos
     e.x += dx / l * v * dt; e.y += dy / l * v * dt;
     if (e.mov === 'vuelo') { const z = Math.sin(J.tb * 6 + e.fase) * 55 * dt; e.x += -dy / l * z; e.y += dx / l * z; }   // zigzag
     e.paso += v * dt / 9 + (e.mov && e.mov !== 'salto' ? dt * 7 : 0); e.dir = dirDe(dx, dy);   // los que vuelan aletean siempre
     enSuelo(e, e.radio * 0.7);
-    if (l < e.radio + 10) { if (p === J.p) tocarJugador(e); else tocarP2(e); }
+    if (l < e.radio + 10 && !(e.intangible > 0)) { if (p === J.p) tocarJugador(e); else tocarP2(e); }
     // lejos de la pantalla: se reubica cerca (no se acumulan atrás)
     if (l > Math.hypot(VW, VH) * 0.9) { const r = Math.hypot(VW, VH) / 2 + 20; [e.x, e.y] = puntoLibre(J.p.x, J.p.y, r, r + 60); }
   }
@@ -199,6 +214,7 @@ function moverEnemigos(dt) {
 }
 function tocarJugador(e) {
   const p = J.p;
+  toqueConducta(e);
   if (J.rel.has('ancla') && !e.jefe && e.vida !== undefined) empujar(e, 24);
   if (p.inv > 0) return;
   if ((PERSONAJES[J.pj] || {}).esquiva && Math.random() < PERSONAJES[J.pj].esquiva) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#ffe8c0'); alEsquivar(); return; }   // Monje
@@ -485,7 +501,7 @@ function moverProyectiles(dt) {
   J.proy = J.proy.filter(q => q.v > 0);
   for (const b of J.balas) {
     b.v -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
-    if (Math.hypot(b.x - J.p.x, b.y - (J.p.y - 18)) < 12) { b.v = 0; tocarJugador({ dano: b.dano, jefe: true }); }
+    if (Math.hypot(b.x - J.p.x, b.y - (J.p.y - 18)) < 12) { b.v = 0; tocarJugador({ dano: b.dano, jefe: true }); if (b.lento) J.p.lento = Math.max(J.p.lento || 0, b.lento); if (b.telarana) peligro('telarana', J.p.x, J.p.y, 26, 2.5); }
   }
   J.balas = J.balas.filter(b => b.v > 0);
 }
@@ -598,7 +614,7 @@ function aviso(t) { J.aviso = { t, v: 3 }; }
 function paso(dt) {
   if (!J || J.modo !== 'juego') return;
   J.tb += dt;
-  const p = J.p, [dx, dy] = direccion();
+  const p = J.p, [dx, dy] = J.p.agarrado > 0 ? [0, 0] : direccion();   // la mano cortada te agarra un instante
   if (dx || dy) { p.x += dx * st.vel() * dt; p.y += dy * st.vel() * dt; p.paso += st.vel() * dt / 9; p.dir = dirDe(dx, dy); p.fx = dx; p.fy = dy; }
   enSuelo(p, 10);
   if (p.inv > 0) p.inv -= dt;
@@ -623,7 +639,7 @@ function paso(dt) {
   moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
-  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt); exclusivosPaso(dt);
+  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt); exclusivosPaso(dt); conductasPaso(dt); guardianPaso(dt);
   if (J.coop) coopPaso(dt);
   aliados(dt);
   for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();
