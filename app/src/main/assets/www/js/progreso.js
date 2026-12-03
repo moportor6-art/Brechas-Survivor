@@ -36,6 +36,7 @@ const LOGROS = [
   { id: 'infinito', txt: 'Aguanta 25 minutos en Infinito', ok: s => s.mejorInfinito >= 1500, oro: 400 },
   { id: 'eco', txt: 'Vence a tu propio eco', ok: s => s.ecos >= 1, oro: 150 },
   { id: 'colosal', txt: 'Cierra una brecha de riesgo ☠☠☠', ok: s => s.anomalias >= 1, oro: 120 },
+  { id: 'aberrante', txt: 'Cierra 3 brechas aberrantes (total)', ok: s => (s.aberrantes || 0) >= 3, oro: 150 },
   { id: 'invasor', txt: 'Derrota a 3 jefes invasores (total)', ok: s => s.invasores >= 3, oro: 100 },
   { id: 'arcanas5', txt: 'Prueba 5 arcanas distintas', ok: () => Object.keys(perfil.comp.arcanas || {}).length >= 5, oro: 120 },
   { id: 'arcanas10', txt: 'Prueba las 10 arcanas', ok: () => Object.keys(perfil.comp.arcanas || {}).length >= 10, oro: 300 },
@@ -108,7 +109,7 @@ function cerrarPartida(gano) {
   const s = perfil.stats, oroAntes = perfil.oro;
   s.partidas++; s.kills += J.kills; s.brechas += J.brechas; s.cofres += J.stats.cofres; s.santuarios += J.stats.santuarios; s.desafios += J.stats.desafios;
   s.evos += J.stats.evos || 0; s.sinergias += J.stats.sinergias || 0;
-  s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
+  s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.aberrantes = (s.aberrantes || 0) + (J.stats.aberrantes || 0); s.invasores += J.stats.invasores || 0;
   s.uniones = (s.uniones || 0) + (J.stats.uniones || 0); s.eventosMapa = (s.eventosMapa || 0) + (J.stats.eventosMapa || 0);
   s.destrozos = (s.destrozos || 0) + (J.stats.destrozos || 0); s.curado = Math.round((s.curado || 0) + (J.stats.curado || 0));
   s.ataudes += J.stats.ataudes || 0; s.diarios += J.diario ? 1 : 0; s.segadoras += J.segadoras || 0; s.compras += J.compras || 0;
@@ -157,7 +158,7 @@ function pantallaLogros() {
 }
 
 // ── Compendio: enemigos, jefes, habilidades, evoluciones y sinergias descubiertas ──
-const NOMBRES_ENEM = { zombi: 'Zombi', esqueleto: 'Esqueleto', goblin: 'Goblin', lobo: 'Lobo', orco: 'Orco', rata: 'Rata gigante', lagarto: 'Hombre lagarto',
+const NOMBRES_ENEM = { ab_tumor: 'Tumor andante', ab_lengua: 'Lengua saltarina', ab_ojos: 'Racimo de ojos', ab_parpadeo: 'Parpadeo', ab_estrella: 'Estrella hambrienta', ab_vacio: 'Boca del vacío', ab_zangano: 'Zángano carmesí', ab_obrera: 'Obrera de quitina', ab_larva: 'Larva de colmena', ab_nucleo: 'Núcleo de la brecha', zombi: 'Zombi', esqueleto: 'Esqueleto', goblin: 'Goblin', lobo: 'Lobo', orco: 'Orco', rata: 'Rata gigante', lagarto: 'Hombre lagarto',
   calabaza: 'Calabaza maldita', vampiro: 'Vampiro', jabali: 'Jabalí', frankenstein: 'Frankenstein', baba: 'Baba del prado', murcielago: 'Murciélago',
   cristalino: 'Murciélago de cristal', fantasma: 'Fantasma', fatuo: 'Fuego fatuo', escarcha: 'Fatuo de escarcha', magma: 'Baba de magma', lodo: 'Lodo podrido', ojo: 'Ojo errante', seta: 'Seta andante',
   arana: 'Araña de cripta', cuervo: 'Cuervo carroñero', larva: 'Larva', abominacion: 'Abominación', cabeza: 'Cabeza flotante', mano: 'Mano cortada', curandero: 'Curandera de la brecha' };

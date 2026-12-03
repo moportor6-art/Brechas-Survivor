@@ -65,7 +65,7 @@ function invasion(m) {
     const [x, y] = puntoLibre(J.p.x, J.p.y, 250, 320), e = crearJefe(M.jefe, x, y);
     e.vida *= 0.5; e.vidaMax = e.vida; e.invasor = true; e.nombre += ' (invasor)';
   }
-  aviso('¡La brecha se desbordó! ' + M.nombre.replace('Brecha: ', '') + ' invade la pradera'); sonar('op_warn');
+  aviso('¡La brecha se desbordó! ' + M.nombre.replace(/^Brecha[^:]*: /, '') + ' invade la pradera'); sonar('op_warn');
   J.brechaIdx++;
 }
 

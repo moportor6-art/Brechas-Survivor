@@ -150,7 +150,7 @@ function crearEnemigo(tipo, x, y, opt = {}) {
   const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano * MO.dano, vel: d.vel * azar(0.9, 1.1) * M.vel * (MO.vel || 1),
     xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: (opt.escala || 1) * (d.escala || 1), mov: d.mov, fase: Math.random() * 6.28, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
   e.vidaMax = e.vida;
-  iniciarConducta(e);
+  iniciarConducta(e); iniciarAberracion(e);
   J.enem.push(e);
   return e;
 }
@@ -539,6 +539,7 @@ function aplicarOpcion(o) {
   else if (o.tipo === 'evo') { J.stats.evos = (J.stats.evos || 0) + 1; sonar('op_evolve'); vfx('light_aura_01', 0, 0, 1, { sigue: J.p, dy: 6, pasadas: 4 }); J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
   else if (o.tipo === 'sin') { J.stats.sinergias = (J.stats.sinergias || 0) + 1; sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
   else if (o.tipo === 'rel') { sonar('op_reward'); J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }
+  else if (o.tipo === 'mut') aplicarMutacion(o.id);
   else if (o.tipo === 'cura') { J.p.vidaMax += 10; J.p.vida = J.p.vidaMax; }
   else if (o.tipo === 'limite') aplicarLimite(o.id);
   else if (o.tipo === 'union') aplicarUnion(o.id);
@@ -555,8 +556,9 @@ function brechas(dt) {
     const eco = perfil.eco && !J.ecoVisto && J.brechas >= 2 && Math.random() < 0.5;
     if (eco) J.ecoVisto = true;
     J.portal = { x, y, v: AJUSTES_PARTIDA.brechaAbierta, mundo: eco ? 'eco' : (MAPAS[J.mapa.id].brechas || ORDEN_BRECHAS)[J.brechaIdx % (MAPAS[J.mapa.id].brechas || ORDEN_BRECHAS).length], anom: eco ? 'estable' : elegirAnomalia() };
+    quizaAberrante(J.portal);
     const A = ANOMALIAS[J.portal.anom];
-    aviso(eco ? '¡Tu eco te espera en una brecha!' : A.riesgo || J.portal.anom !== 'estable' ? `¡Brecha con anomalía: ${A.nombre}! ${A.desc}` : '¡Se abrió una brecha! Entra antes de que se cierre'); sonar('rift');
+    if (MUNDOS[J.portal.mundo].aberrante) aviso('¡Brecha aberrante! Rompe sus núcleos: guarda mutaciones'); else aviso(eco ? '¡Tu eco te espera en una brecha!' : A.riesgo || J.portal.anom !== 'estable' ? `¡Brecha con anomalía: ${A.nombre}! ${A.desc}` : '¡Se abrió una brecha! Entra antes de que se cierre'); sonar('rift');
   }
   if (J.portal) {
     J.portal.v -= dt;
@@ -577,13 +579,16 @@ function entrarBrecha() {
   aviso(MUNDOS[m].nombre + (J.anom !== 'estable' ? ' · ' + ANOMALIAS[J.anom].nombre : ''));
 }
 function enBrecha(dt) {
-  if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) { const e = crearJefe(MUNDOS[J.mundo].jefe, J.mapa.jefe[0], J.mapa.jefe[1]); if (J.mundo === 'eco') prepararEco(e); anomaliaEnJefe(e); }
+  if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) {
+    if (aberrante()) empezarAberrante();   // aberrante: primero los núcleos (aberrantes.js)
+    else { const e = crearJefe(MUNDOS[J.mundo].jefe, J.mapa.jefe[0], J.mapa.jefe[1]); if (J.mundo === 'eco') prepararEco(e); anomaliaEnJefe(e); }
+  }
   if (J.jefe && (J.esbirrosT -= dt) <= 0) {   // unos pocos esbirros para ir sumando experiencia
     J.esbirrosT = anom('horda') ? 3 : 5;
     for (let i = 0; i < (anom('horda') ? 6 : 3); i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(MUNDOS[J.mundo].esbirros || ['esqueleto', 'goblin', 'zombi']), x, y); }
   }
-  anomaliaPaso(dt);
-  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(opcionesRecompensa()); }
+  anomaliaPaso(dt); aberrantePaso();
+  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(aberrante() ? (premioAberrante(), opcionesAberrantes()) : opcionesRecompensa()); }
 }
 function opcionesRecompensa() {
   const evo = Object.keys(J.hab).filter(id => J.hab[id].nivel >= MAX_NIVEL && !J.hab[id].evo && nObj(EVOLUCIONES[id].obj) > 0).map(id => ({ tipo: 'evo', id }));

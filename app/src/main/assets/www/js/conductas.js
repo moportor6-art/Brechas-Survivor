@@ -154,6 +154,7 @@ function golpeConducta(e, dano, id) {
 }
 // al morir: babas que se dividen, esporas, semillas, zombis que se levantan, botín del goblin
 function alMorirMonstruo(e) {
+  muerteAberrante(e);
   if (['baba', 'lodo', 'magma'].includes(e.tipo) && !e.hija && J.enem.length < 255) for (let i = 0; i < 2; i++) {
     const h = crearEnemigo(e.tipo, e.x + (i ? 10 : -10), e.y, { escala: 0.6, vidaX: 0.35, xpX: 0.3 }); h.hija = true;
   }

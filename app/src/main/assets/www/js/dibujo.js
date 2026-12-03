@@ -93,7 +93,7 @@ function dibujar() {
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
-  dibujarOscuridad(); dibujarEventoMapa();
+  dibujarVelo(); dibujarOscuridad(); dibujarEventoMapa();
   ctx.imageSmoothingEnabled = true;
   for (const q of J.parts) {   // chispas: brillo redondo que se achica y se apaga (antes, cuadritos de un color)
     const f = Math.min(1, q.v / q.v0), r = q.r * (0.5 + f * 0.9);

@@ -268,6 +268,9 @@ function pantallaHistorial() {
 
 // Bestiario: una línea de historia para cada enemigo y jefe (se lee en el compendio cuando ya lo derrotaste)
 const LORE = {
+  ab_tumor: 'Carne de la brecha que aprendió a andar; al reventar suelta lenguas.', ab_lengua: 'Salta antes de que la veas.', ab_ojos: 'Mira y escupe; nunca parpadea a la vez.',
+  ab_parpadeo: 'Existe a ratos, siempre cerca de ti.', ab_estrella: 'Una estrella caída que siguió con hambre.', ab_vacio: 'Su boca tira de todo lo que respira.',
+  ab_zangano: 'Nunca vuela solo.', ab_obrera: 'Su quitina aguanta golpes que partirían un escudo.', ab_larva: 'Mátala antes de que eclosione.', ab_nucleo: 'El corazón de una brecha aberrante: pare sin descanso.',
   zombi: 'Campesinos de Valdren que no supieron morirse del todo.', esqueleto: 'Huesos limpios por la brecha; recuerdan cómo empuñar.',
   goblin: 'Saqueadores que llegaron detrás de la primera grieta.', lobo: 'Manadas hambrientas desde que el bosque huele a sangre.',
   orco: 'Mercenarios que cobran en carne.', rata: 'Del tamaño de un perro y el doble de rencor.', lagarto: 'Cazadores del desierto que cruzó la brecha.',

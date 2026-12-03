@@ -21,10 +21,10 @@ const ICONO_REL = { corazon_brecha: 'rift', ojo_vacio: 'l-abyss', reloj_roto: 'l
 const ICONO_MEJ = { vigor: 'st-charm', poder: 'c-knuckle', celeridad: 'dash', sabiduria: 'research', fortuna: 'treasure', atraccion: 'c-lodestone', presteza: 'u-hourglass', segunda_vida: 'vela' };
 const ICONO_LOGRO = { primera: 'exp-flag', k500: 'map-boss', k3000: 'map-boss', k15000: 'map-boss', brecha1: 'map-portal', brecha10: 'map-portal', t5: 'u-hourglass', t10: 'u-hourglass',
   rey: 'crown', cofres25: 'treasure', santuarios15: 'map-shrine', desafio3: 'map-challenge', nivel30: 'level', evo: 'blessing', sin: 'e-twin', maldito: 'maldicion',
-  eco: 'l-abyss', colosal: 'maldicion', invasor: 'map-cursed', comp: 'research' };
+  eco: 'l-abyss', colosal: 'maldicion', invasor: 'map-cursed', aberrante: 'mutacion', comp: 'research' };
 const IMG_ICONO = {};
 const imgIcono = n => IMG_ICONO[n] || (IMG_ICONO[n] = Object.assign(new Image(), { src: 'assets/iconos/' + n + '.png' }));
 const urlIcono = n => 'assets/iconos/' + n + '.png';
-const iconoDe = o => (o.tipo === 'union' ? ICONO_HAB[UNIONES[o.id].a] : o.tipo === 'tienda' ? o.ico : o.tipo === 'limite' ? LIMITE.find(l => l.id === o.id).ico : o.tipo === 'arcana' ? ARCANAS[o.id].ico : o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
+const iconoDe = o => (o.tipo === 'union' ? ICONO_HAB[UNIONES[o.id].a] : o.tipo === 'tienda' ? o.ico : o.tipo === 'limite' ? LIMITE.find(l => l.id === o.id).ico : o.tipo === 'arcana' ? ARCANAS[o.id].ico : o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : o.tipo === 'mut' ? 'mutacion' : null);
 // dibuja un icono en el lienzo (si todavía no cargó, no dibuja nada)
 function pintarIcono(n, x, y, s, g = ctx) { const im = imgIcono(n); if (im.complete && im.naturalWidth) g.drawImage(im, x, y, s, s); return im.complete && im.naturalWidth; }

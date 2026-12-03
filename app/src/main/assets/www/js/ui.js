@@ -31,6 +31,7 @@ function carta(o) {
   if (o.tipo === 'union') { const u = UNIONES[o.id]; return { color: '#ffd84a', color2: '#ff6a2a', titulo: 'Unión: ' + u.nombre, sub: HABILIDADES[u.a].nombre + ' + ' + HABILIDADES[u.b].nombre, txt: u.desc }; }
   if (o.tipo === 'limite') return { color: '#ff9a3a', titulo: 'Límite superado', sub: LIMITE.find(l => l.id === o.id).t, txt: 'Todo está al máximo: esta mejora se puede repetir sin fin.' };
   if (o.tipo === 'arcana') return { color: '#b06cff', titulo: ARCANAS[o.id].nombre, sub: 'Arcana', txt: ARCANAS[o.id].desc };
+  if (o.tipo === 'mut') return { color: '#ff4a8a', color2: '#7a5cff', titulo: 'Mutación: ' + MUTACIONES[o.id].nombre, sub: 'Premio de brecha aberrante', txt: MUTACIONES[o.id].desc };
   if (o.tipo === 'rel') return { color: '#d8c8a8', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
 }
@@ -101,7 +102,7 @@ function alPausar() {
   let h = '';
   for (const id in J.hab) h += linea(J.hab[id].union || (J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre), J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel, ICONO_HAB[id]);
   for (const id in J.obj) h += linea(OBJETOS[id].nombre, 'Nv ' + J.obj[id], ICONO_OBJ[id]);
-  h += lineasGuardian();
+  h += lineasGuardian(); h += lineasMutaciones();
   for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre, 'e-twin');
   for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc, ICONO_REL[id]);
   for (const id of J.arcanas || []) h += linea('Arcana · ' + ARCANAS[id].nombre, ARCANAS[id].desc, ARCANAS[id].ico);

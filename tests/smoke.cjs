@@ -565,6 +565,29 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v34)) if (!v) fail.push('v0.34: ' + k);
+  // v0.35: brechas aberrantes (núcleos → aberración madre → mutaciones)
+  const v35 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab = {};
+    J.brechaIdx = 1; let n = 0; for (let i = 0; i < 400; i++) { const q = { mundo: 'volcan' }; quizaAberrante(q); if (MUNDOS[q.mundo].aberrante) n++; J.ultAberrante = -9; }
+    o.sale = n > 60 && n < 200;
+    J.portal = { x: J.p.x, y: J.p.y, v: 30, mundo: 'vacio', anom: 'estable' }; entrarBrecha();
+    await new Promise(r => setTimeout(r, 1700));
+    const nuc = J.enem.filter(e => e.tipo === 'ab_nucleo' && !e.muerto); o.nucleos = nuc.length === 3 && !J.jefe;
+    await new Promise(r => setTimeout(r, 2500)); o.paren = J.enem.some(e => MUNDOS.vacio.esbirros.includes(e.tipo));
+    for (const e of nuc) golpear(e, 1e8, 'fuego', 'tajo');
+    await new Promise(r => setTimeout(r, 300)); o.madre = !!J.jefe && J.jefe.tipo === 'ab_devorador';
+    const jf = J.jefe; jf.vida = 1; golpear(jf, 1e8, 'fuego', 'tajo'); await new Promise(r => setTimeout(r, 300));
+    o.cofre = !!J.cofre; if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } await new Promise(r => setTimeout(r, 300));
+    const cartas = [...document.querySelectorAll('#cartas-lista > *')].map(c => c.textContent);
+    o.cartaMut = J.modo === 'elegir' && cartas.some(t => t.includes('Mutación'));
+    const vm = J.p.vidaMax; aplicarOpcion({ tipo: 'mut', id: 'carne' }); o.mutacion = J.mut.includes('carne') && J.p.vidaMax === vm + 40 && J.stats.aberrantes === 1;
+    salirBrecha(); J.modo = 'juego'; o.vuelve = J.mundo === 'pradera';
+    for (const t of Object.keys(ENEMIGOS).filter(k => k.startsWith('ab_'))) crearEnemigo(t, J.p.x + azar(-120, 120), J.p.y + azar(-90, 90));
+    await new Promise(r => setTimeout(r, 2000)); o.conductas = true;
+    o.nombres = Object.keys(ENEMIGOS).filter(k => k.startsWith('ab_')).every(k => NOMBRES_ENEM[k] && LORE[k]);
+    return o;
+  });
+  for (const [k, v] of Object.entries(v35)) if (!v) fail.push('v0.35: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

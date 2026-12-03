@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.35 — Brechas aberrantes y mutaciones
+- Desde la 2.ª brecha, un 30% sale **aberrante** (nunca dos seguidas): **Entraña viva**, **Vacío estelar** o **Colmena carmesí**, cada una con su tinte.
+- Dentro no hay jefe al llegar: hay **3 núcleos** que paren aberraciones. Al romperlos sale la aberración madre: **Corazón de la brecha**, **Devorador del vacío** o **Reina de la colmena**.
+- 9 aberraciones con mecánica: tumor que revienta en lenguas, lengua que salta, racimo de ojos que escupe, parpadeo que se teletransporta, estrella con anillo de balas, boca del vacío que te arrastra, zángano rápido, obrera con escudo de quitina y larva que eclosiona.
+- Sprites procedurales propios (tools/aberraciones.py, con semilla, pasados por PixelHand).
+- Premio: +60 oro y **mutaciones** (8, fuertes pero con un precio) junto a 2 premios normales. Se ven en la pausa. Logro nuevo: cierra 3 brechas aberrantes.
+
 ## v0.34 — Sanadora y su Guardián
 - Nueva clase **Sanadora** (apoyo divino, hoja LPC propia + 2 trajes). Cura +50%. Se desbloquea curando 1500 de vida en total (o 500 de oro).
 - **Bendición** (propia): pulso de luz que cura, daña cerca y bendice al Guardián (+30% daño, dispara más rápido). Evoluciona con **Vínculo sagrado** en **Gracia divina**.
