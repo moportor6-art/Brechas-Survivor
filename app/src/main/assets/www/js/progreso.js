@@ -47,6 +47,11 @@ const LOGROS = [
   { id: 'mercader', txt: 'Compra 15 veces al mercader (total)', ok: s => s.compras >= 15, oro: 120 },
   { id: 'torre', txt: 'Vence a la Gárgola madre en la Torre', ok: s => s.victoriaTorre >= 1, oro: 400 },
   { id: 'armas10', txt: 'Usa las 10 armas nuevas', ok: () => ['agua_bendita', 'latigo', 'hacha', 'cruz', 'grimorio', 'relampago', 'drenar', 'granada', 'espinas', 'haz'].every(k => perfil.comp.hab[k]), oro: 200 },
+  { id: 'reto_solo_arma', txt: 'Gana el reto «Un solo arma»', ok: s => s.reto_solo_arma >= 1, oro: 300 },
+  { id: 'reto_sin_cura', txt: 'Gana el reto «Sin curación»', ok: s => s.reto_sin_cura >= 1, oro: 300 },
+  { id: 'reto_horda', txt: 'Gana el reto «Horda»', ok: s => s.reto_horda >= 1, oro: 300 },
+  { id: 'reto_cristal', txt: 'Gana el reto «Cuerpo de cristal»', ok: s => s.reto_cristal >= 1, oro: 500 },
+  { id: 'sepulturero', txt: 'Vence al Sepulturero en el Camposanto', ok: s => s.victoriaCamposanto >= 1, oro: 400 },
   { id: 'comp', txt: 'Descubre 12 sinergias en el compendio', ok: () => Object.keys(perfil.comp.sin).length >= 12, oro: 200 },
 ];
 // misiones diarias: 3 al día (las mismas todo el día); se cumplen en una sola partida
@@ -101,6 +106,7 @@ function cerrarPartida(gano) {
   s.evos += J.stats.evos || 0; s.sinergias += J.stats.sinergias || 0;
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
   s.ataudes += J.stats.ataudes || 0; s.diarios += J.diario ? 1 : 0; s.segadoras += J.segadoras || 0; s.compras += J.compras || 0;
+  if (gano && J.reto) s['reto_' + J.reto] = (s['reto_' + J.reto] || 0) + 1;
   if (gano && J.mapa.id === 'torre') s.victoriaTorre++; if (gano && J.mapa.id === 'camposanto') s.victoriaCamposanto++;
   guardarEco();
   s.mejorTiempo = Math.max(s.mejorTiempo, Math.floor(J.t)); s.nivelMax = Math.max(s.nivelMax, J.nivel);

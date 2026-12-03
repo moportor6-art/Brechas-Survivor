@@ -129,7 +129,7 @@ function finPartida(gano) {
   sonar(gano ? 'op_victory' : 'gameover');
   vibrar(gano ? 600 : 300, 1);
   $('fin-titulo').textContent = gano ? '¡Venciste ' + vencerFinal() + '!' : 'Caíste';
-  $('fin-sub').textContent = gano ? PERSONAJES[J.pj].nombre + ' sale de la última brecha con vida.' : `La brecha reclamó a ${PERSONAJES[J.pj].nombre} a los ${reloj(J.t)}.`;
+  $('fin-sub').textContent = gano ? (FINALES[J.mapa.id] || PERSONAJES[J.pj].nombre + ' sale de la última brecha con vida.') + (J.reto ? ' · Reto superado: ' + RETOS[J.reto].nombre : '') : `La brecha reclamó a ${PERSONAJES[J.pj].nombre} a los ${reloj(J.t)}.`;
   $('fin').classList.toggle('gano', !!gano); $('fin').classList.toggle('perdio', !gano);
   $('fin-retrato').style.backgroundImage = `url(assets/pj/${J.hoja || J.pj}.png)`;
   const res = typeof cerrarPartida === 'function' ? cerrarPartida(gano) : null;

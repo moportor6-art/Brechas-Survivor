@@ -24,6 +24,7 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
   J.oroGanado = 0; J.mulOro = 1; J.ult = 0; J.furia = 0; J.balada = 0; J.levantar = 0; J.anom = null; J.legado = null; J.ecoActual = false;
   if (typeof aplicarMejoras === 'function') aplicarMejoras();   // mejoras permanentes (progreso.js)
   J.maldicion = maldicionLibre() ? perfil.maldicion : 0; J.mulOro *= MALD(J.maldicion).oro * MODOS[J.modoJuego].oro;  J.hoja = trajeDe(pj);   // (el Pacto oscuro suma su +50% al elegirlo)
+  empezarReto();
 }
 
 // ── Estadísticas del jugador (objetos y reliquias) ──
@@ -89,7 +90,7 @@ function efecto(e, elem, dano) {
   }
 }
 function empujar(e, f) { const dx = e.x - J.p.x, dy = e.y - J.p.y, l = Math.hypot(dx, dy) || 1; e.x += dx / l * f; e.y += dy / l * f; }
-function curar(v) { const antes = J.p.vida; J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); if (J.p.vida > antes) arcanaCura(J.p.vida - antes); }
+function curar(v) { if (reto('sin_cura') || reto('cristal')) return; const antes = J.p.vida; J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); if (J.p.vida > antes) arcanaCura(J.p.vida - antes); }
 function texto(x, y, t, color, grande) { if (J.textos.length < 120) J.textos.push({ x, y, t, color, grande, v: 0.8 }); }
 function particulas(x, y, color, n, vel = 80) {
   n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidadFx()]);
@@ -148,7 +149,7 @@ function aparecer(dt) {
   if (J.spawnT > 0) return;
   const m = Math.floor(J.t / 60);
   J.spawnT = Math.max(J.t > 1200 ? 0.16 : 0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion / (MODOS[J.modoJuego] || MODOS.normal).aparicion / (1 + nObj('calavera') * OBJETOS.calavera.val) / (arc('pacto_oscuro') ? 1.5 : 1);
-  const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : J.mapa.id === 'torre' ? OLEADAS_TORRE : OLEADAS;
+  const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia) * (reto('horda') ? 2 : 1)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : J.mapa.id === 'torre' ? OLEADAS_TORRE : OLEADAS;
   // en Clásico (30 min) las oleadas avanzan a la mitad de velocidad; en Infinito se quedan en la última y crece la vida
   const iOla = J.modoJuego === 'clasico' ? Math.floor(m / 2) : m, ola = LISTA[Math.min(Math.floor(iOla * LISTA.length / 15), LISTA.length - 1)];
   for (let i = 0; i < tanda; i++) {
@@ -505,7 +506,7 @@ function recoger(dt) {
 function opcionesNivel() {
   const ops = [];
   const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
-  for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
+  for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && !(reto('solo_arma') && !J.hab[id]) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
   for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);

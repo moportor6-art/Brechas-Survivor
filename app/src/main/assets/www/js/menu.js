@@ -87,12 +87,13 @@ function pintarPreparar() {
     <div class="linea"><img src="${urlIcono('l-star')}" alt=""><span><b>★ ${esc(D.nombre)}</b> · ${esc(D.desc)}</span></div>
     ${ab ? '' : `<div class="linea bloq"><img src="${urlIcono('lock')}" alt=""><span>${esc(P.req.txt)}${P.secreto ? '' : ' — o cómpralo'}</span></div>`}`;
   $('prep-extra').innerHTML = `<button class="btn gris chico${modoCoop ? ' activo' : ''}" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>`
-    + botonFamiliar()
+    + botonFamiliar() + botonReto()
     + (modoCoop ? `<span class="lados"><button class="btn gris chico${prepLado === 1 ? ' activo' : ''}" id="x-j1">Elige J1</button><button class="btn gris chico${prepLado === 2 ? ' activo' : ''}" id="x-j2">Elige J2</button></span>` : '') + (maldicionLibre()
     ? `<span class="mald"><img class="menu-ico" src="${urlIcono('maldicion')}" alt="">Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
        <small>${m ? `enemigos +${Math.round((MALD(m).vida - 1) * 100)}% vida, +${Math.round((MALD(m).dano - 1) * 100)}% daño · +${Math.round((MALD(m).oro - 1) * 100)}% oro` : 'sin maldición'}</small></span>`
     : '<small class="mald">Maldiciones: vence al Rey de las brechas</small>');
   $('x-coop').onclick = () => { modoCoop = !modoCoop; prepLado = 1; sonar('select'); pintarPreparar(); };
+  $('x-reto').onclick = () => { const ks = [null, ...Object.keys(RETOS)], i = ks.indexOf(perfil.reto || null); perfil.reto = ks[(i + 1) % ks.length]; guardarPerfil(); sonar('select'); pintarPreparar(); };
   $('x-fam').onclick = () => {   // cambia de familiar (los que no tienes se ven con su precio)
     const ks = [null, ...Object.keys(FAMILIARES)], i = ks.indexOf(perfil.familiar || null); perfil.familiar = ks[(i + 1) % ks.length]; guardarPerfil(); sonar('select'); pintarPreparar(); };
   if ($('x-fam-comprar')) $('x-fam-comprar').onclick = () => {
@@ -126,4 +127,8 @@ function botonFamiliar() {
   return `<button class="btn gris chico" id="x-fam" title="${F ? esc(F.desc) : ''}">🐾 Familiar: ${F ? esc(F.nombre) + (tiene ? '' : ' 🔒') : 'Ninguno'}</button>`
     + (F && !tiene ? `<button class="btn chico" id="x-fam-comprar"${perfil.oro < F.precio ? ' disabled' : ''}>Comprar ${F.precio} oro</button>` : '')
     + (F ? `<small class="fam-desc">${esc(F.desc)}</small>` : '');
+}
+function botonReto() {
+  const R = RETOS[perfil.reto];
+  return `<button class="btn gris chico${R ? ' activo' : ''}" id="x-reto">⚔ Reto: ${R ? esc(R.nombre) : 'Ninguno'}</button>` + (R ? `<small class="fam-desc">${esc(R.desc)} · +50% oro</small>` : '');
 }

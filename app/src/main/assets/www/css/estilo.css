@@ -147,3 +147,5 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 .tarjeta.pj { position: relative; } .lado { position: absolute; top: 2px; left: 2px; font: 800 10px sans-serif; font-style: normal; background: #ffd84a; color: #1a0c0e; padding: 1px 4px; border-radius: 4px; }
 .lado.j2 { left: auto; right: 2px; background: #7fd8ff; } .lados { display: inline-flex; gap: 4px; }
 .fam-desc { opacity: .75; margin: 0 4px; }
+/* v0.21: tamaño de texto (Gráficos) */
+.pantalla > * { zoom: var(--zt, 1); }

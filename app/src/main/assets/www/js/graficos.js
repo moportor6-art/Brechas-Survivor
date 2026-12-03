@@ -30,6 +30,7 @@ function aplicarGraficos() {
     if (hz !== hzPuesto) { hzPuesto = hz; try { NAT.setRefreshRate(hz); } catch (e) { /* sin puente */ } }
   }
   if (typeof redimensionar === 'function') redimensionar();
+  document.documentElement.style.setProperty('--zt', ajustes.texto || 1);
 }
 
 // ── Ventana de Gráficos ──
@@ -44,6 +45,9 @@ const FILAS_GFX = [
   ['minimapa', '🗺️ Minimapa', 'Arriba a la derecha: la isla, tú, brechas, cofres, altares y jefes. Se mueve con Editar HUD.', SI_NO],
   ['oscuro', '🌑 Ambiente oscuro', 'Cada mundo con su luz sombría, viñeta, niebla roja que sube con la noche y luces propias (portal, altares, fatuos).', SI_NO],
   ['sangre', '🩸 Sangre', 'Gotas al golpear y matar, y manchas que quedan en el suelo. Reducida: mucho menos. Sin sangre: solo polvo.', [['normal', 'Normal'], ['reducida', 'Reducida'], ['no', 'Sin sangre']]],
+  ['texto', '🔠 Tamaño de texto', 'Menús, cartas, números de daño y avisos.', [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muy grande']]],
+  ['destellos', '⚡ Destellos', 'Parpadeos blancos al golpear y destellos de impacto. Apágalos si te molestan las luces intermitentes.', SI_NO],
+  ['daltonico', '🎨 Modo daltónico', 'Balas enemigas con borde blanco y élites marcados en blanco: se distinguen sin depender del rojo y el verde.', SI_NO],
   ['temblor', '📳 Temblor de cámara', 'Al recibir golpes, con los jefes y las explosiones.', SI_NO],
   ['numeros', '🔢 Números de daño', 'Los avisos se siguen viendo.', SI_NO],
   ['dps', '⚔️ Daño por segundo', 'Tu daño de los últimos 5 segundos, debajo de las habilidades.', SI_NO],

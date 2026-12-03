@@ -168,3 +168,25 @@ function dibujarFamiliar(F) {
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(F.x, F.y, 7, 3, 0, 0, 6.28); ctx.fill();
   dibujarPJ(FAMILIARES[F.tipo].hoja, F.x, F.y - 12 + Math.sin(J.tb * 4) * 2, F.dir, 1 + Math.floor(F.paso) % 8, 0.6);
 }
+
+// ─── v0.21: retos con reglas y finales por mapa ───
+// Un reto se elige en Preparar y cambia las reglas de la partida; da +50% oro y, al ganarlo, su logro.
+const RETOS = {
+  solo_arma: { nombre: 'Un solo arma', desc: 'Solo subes tu arma inicial: no salen armas nuevas (sí pasivos).' },
+  sin_cura: { nombre: 'Sin curación', desc: 'Nada te cura: ni bayas, ni pociones, ni pasivos.' },
+  horda: { nombre: 'Horda', desc: 'El doble de enemigos en cada oleada.' },
+  cristal: { nombre: 'Cuerpo de cristal', desc: '+50% de daño, pero tienes 1 de vida.' },
+};
+const reto = k => !!J && J.reto === k;
+function empezarReto() {   // se llama al final de nuevaPartida
+  J.reto = RETOS[perfil.reto] && !J.diario ? perfil.reto : null;
+  if (!J.reto) return;
+  J.mulOro *= 1.5;
+  if (J.reto === 'cristal') { J.p.vida = J.p.vidaMax = 1; J.bon.dano += 0.5; }
+}
+// textos del final de cada mapa (se ven en la pantalla de victoria)
+const FINALES = {
+  pradera: 'La corona del Rey rueda entre la hierba. Las brechas de Valdren se cierran una a una, y por primera vez en años amanece sin humo.',
+  camposanto: 'El Sepulturero cae en la fosa que cavó para ti. Las lápidas dejan de susurrar; los muertos vuelven a dormir… por ahora.',
+  torre: 'La Gárgola madre se parte en mil piedras y la campana de la Torre suena sola una última vez. Nadie volverá a oír sus lamentos.',
+};

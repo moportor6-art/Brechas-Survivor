@@ -49,7 +49,7 @@ function dibujar() {
     if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); dibujarPJTinte('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85, '#9a5cff', 0.35); ctx.globalAlpha = 1; continue; }
     sombra(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1));
     if (e.jefe || e.escala >= 1.4) {   // jefes y élites: aura del color de su elemento que late bajo los pies
-      const col = e.jefe ? (e.eco ? '#b8c7ff' : ELEMENTOS[e.def.elem].color) : '#ff5a5a', r = 22 * e.escala * (1 + Math.sin(J.tb * 4) * 0.08);
+      const col = e.jefe ? (e.eco ? '#b8c7ff' : ELEMENTOS[e.def.elem].color) : ajustes.daltonico ? '#ffffff' : '#ff5a5a', r = 22 * e.escala * (1 + Math.sin(J.tb * 4) * 0.08);
       ctx.imageSmoothingEnabled = true; ctx.globalAlpha = e.jefe ? 0.55 : 0.35; ctx.drawImage(brillo(col), e.x - r, e.y - r * 0.4, r * 2, r * 0.8); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
     }
     if (e === J.p) {
@@ -59,7 +59,7 @@ function dibujar() {
     } else {
       if (e.brasero) { dibujarBrasero(e); continue; }
       const cu = 1 + Math.floor(e.paso) % 8;
-      if (e.flash > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#ffffff', 0.5);   // golpe: destello blanco
+      if (e.flash > 0 && ajustes.destellos !== false) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#ffffff', 0.5);   // golpe: destello blanco
       else if (e.segadora) { dibujarPJTinte(e.hoja, e.x, e.y - 4 + Math.sin(J.tb * 2) * 3, e.dir, cu, e.escala, '#1a0006', 0.7); if (Math.random() < 0.3) particulas(e.x, e.y - 30, '#5a0014', 1, 30); }
       else if (e.inmune > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#9fd8ff', 0.55);
       else if (e.eco) { ctx.globalAlpha = 0.82; dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#c8d6ff', 0.55); ctx.globalAlpha = 1; }
@@ -84,6 +84,7 @@ function dibujar() {
   for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q);
   dibujarZonas(false);
   for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
@@ -290,15 +291,15 @@ const miniRect = () => [innerWidth - MINI - 12, 58, MINI, MINI];
 // texto con contorno cacheado (a la escala de la pantalla para que se vea nítido); se guardan los últimos 300
 const TEXTOS_IMG = new Map();
 function imagenTexto(t, color, grande) {
-  const k = t + '|' + color + '|' + (grande ? 1 : 0) + '|' + ESC.toFixed(2);
+  const T = ajustes.texto || 1, k = t + '|' + color + '|' + (grande ? 1 : 0) + '|' + ESC.toFixed(2) + '|' + T;
   let c = TEXTOS_IMG.get(k);
   if (c) return c;
   const f = (grande ? 'bold 13px' : 'bold 9px') + ' monospace', s = Math.max(1, ESC);
   c = document.createElement('canvas'); const g = c.getContext('2d'); g.font = f;
-  c.w = Math.ceil(g.measureText(t).width + 6); c.h = grande ? 18 : 13;
+  c.w = Math.ceil((g.measureText(t).width + 6) * T); c.h = (grande ? 18 : 13) * T;
   c.width = Math.ceil(c.w * s); c.height = Math.ceil(c.h * s);
-  g.scale(s, s); g.font = f; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.lineWidth = 3;
-  g.strokeText(t, c.w / 2, c.h - 4); g.fillStyle = color; g.fillText(t, c.w / 2, c.h - 4);
+  g.scale(s * T, s * T); g.font = f; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.lineWidth = 3;
+  g.strokeText(t, c.w / T / 2, c.h / T - 4); g.fillStyle = color; g.fillText(t, c.w / T / 2, c.h / T - 4);
   TEXTOS_IMG.set(k, c); if (TEXTOS_IMG.size > 300) TEXTOS_IMG.delete(TEXTOS_IMG.keys().next().value);
   return c;
 }

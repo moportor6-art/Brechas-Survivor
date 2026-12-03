@@ -167,7 +167,7 @@ async function main() {
   // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
   await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
   await shot('9c-graficos');
-  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 13 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 16 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
   await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
   if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
   // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
@@ -390,6 +390,20 @@ async function main() {
   for (const [k, v] of Object.entries(v20)) if (!v) fail.push('v0.20: ' + k);
   await page.evaluate(() => { perfil.familiar = 'ojo'; perfil.familiares.push('ojo'); perfil.mapa = 'torre'; nuevaPartida('caminante'); pantalla(null); J.p.vida = 1e9; J.mundo = 'pradera'; crearJefe('sepulturero', J.p.x + 100, J.p.y); });
   await sleep(900); await shot('16-familiar'); await page.evaluate(() => { perfil.familiar = null; perfil.mapa = 'pradera'; });
+  // v0.21: retos, finales y accesibilidad
+  const v21 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera';
+    perfil.reto = 'cristal'; nuevaPartida('caminante'); pantalla(null); o.cristal = J.p.vidaMax === 1 && J.bon.dano >= 0.5; curar(50); o.sinCura = J.p.vida === 1;
+    perfil.reto = 'solo_arma'; nuevaPartida('caminante'); o.soloArma = Array.from({ length: 20 }, opcionesNivel).flat().every(x => x.tipo !== 'hab' || J.hab[x.id]);
+    perfil.reto = 'horda'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.t = 899.9; await new Promise(r => setTimeout(r, 300));
+    const f = J.jefe; if (f) { f.vida = 1; golpear(f, 99, 'fuego'); } await new Promise(r => setTimeout(r, 700));
+    o.final = /corona del Rey/.test(document.getElementById('fin-sub').textContent) && /Horda/.test(document.getElementById('fin-sub').textContent) && perfil.stats.reto_horda >= 1;
+    perfil.reto = null; abrirPreparar(); document.getElementById('x-reto').click(); o.botonReto = perfil.reto === 'solo_arma'; perfil.reto = null;
+    ajustes.texto = 1.3; ajustes.daltonico = true; ajustes.destellos = false; aplicarGraficos(); nuevaPartida('caminante'); pantalla(null); texto(J.p.x, J.p.y, '123', '#fff');
+    await new Promise(r => setTimeout(r, 200)); o.texto = getComputedStyle(document.documentElement).getPropertyValue('--zt').trim() === '1.3';
+    ajustes.texto = 1; ajustes.daltonico = false; ajustes.destellos = true; aplicarGraficos(); return o;
+  });
+  for (const [k, v] of Object.entries(v21)) if (!v) fail.push('v0.21: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

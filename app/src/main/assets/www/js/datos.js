@@ -35,7 +35,7 @@ const HABILIDADES = {
   lanza: { nombre: 'Lanza de luz', elem: 'luz', tipo: 'lanza', desc: 'Atraviesa en línea hacia donde caminas.',
     dano: [18, 23, 29, 36, 45], cd: [1.5, 1.4, 1.25, 1.1, 0.95], largo: [160, 180, 200, 230, 260] },
   murcielagos: { nombre: 'Murciélagos de sombra', elem: 'sombra', tipo: 'buscador', desc: 'Persiguen enemigos y te curan.',
-    dano: [11, 14, 17, 21, 26], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 2, 2, 3, 4], vel: 190 },
+    dano: [15, 19, 24, 30, 37], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 2, 2, 3, 4], vel: 190 },   // v0.21: +40% (era la más floja)
   ola: { nombre: 'Ola', elem: 'agua', tipo: 'ola', desc: 'Barre en cono hacia donde caminas.',
     dano: [12, 15, 19, 24, 30], cd: [1.8, 1.7, 1.55, 1.4, 1.2], radio: [90, 100, 112, 124, 140] },
   // habilidades propias: cada personaje nace con la suya y solo él puede subirla
@@ -71,7 +71,7 @@ const HABILIDADES = {
   relampago: { nombre: 'Anillo del relámpago', elem: 'rayo', tipo: 'rayo_azar', desc: 'Rayos caen sobre enemigos al azar de la pantalla.',
     dano: [18, 23, 29, 36, 45], cd: [1.8, 1.7, 1.55, 1.4, 1.25], n: [2, 2, 3, 3, 4], radio: 30 },
   drenar: { nombre: 'Colmillos del vacío', elem: 'sombra', tipo: 'drenar', desc: 'Muerde a los enemigos cercanos y te devuelve parte del daño como vida.',
-    dano: [16, 20, 25, 31, 38], cd: [1.2, 1.1, 1.0, 0.95, 0.85], n: [1, 2, 2, 3, 3] },
+    dano: [22, 28, 35, 43, 53], cd: [1.2, 1.1, 1.0, 0.95, 0.85], n: [1, 2, 2, 3, 3] },   // v0.21: +40% tras la simulación
   granada: { nombre: 'Frasco de fuego', elem: 'fuego', tipo: 'granada', desc: 'Lanza un frasco que estalla en llamas donde cae.',
     dano: [24, 30, 38, 47, 58], cd: [2.0, 1.85, 1.7, 1.55, 1.4], n: [1, 1, 2, 2, 3], radio: [48, 52, 56, 62, 70] },
   espinas: { nombre: 'Trampa de espinas', elem: 'roca', tipo: 'trampa', desc: 'Deja púas a tu paso que dañan y frenan.',

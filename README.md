@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.21
+- Retos en Preparar: Un solo arma, Sin curación, Horda y Cuerpo de cristal (+50% oro y logro al ganarlos).
+- Finales por mapa: texto propio al vencer al jefe final de la Pradera, el Camposanto y la Torre.
+- Balance (simulación de 60 s por arma en el minuto 7): Murciélagos de sombra y Colmillos del vacío +40% de daño (eran las más flojas).
+- Rendimiento: con muchas monedas en el suelo, las sobrantes se juntan en la más cercana (sin perder oro). En el peor caso medido (Torre, minuto 25, 10 armas evolucionadas) el dibujo bajó de ~64 ms a ~6 ms por cuadro en la prueba sin GPU.
+- Accesibilidad (Gráficos): tamaño de texto, apagar destellos y modo daltónico.
+
 ## v0.20
 - El Camposanto tiene su jefe final: el Sepulturero (hoja LPC nueva).
 - Brechas propias de la Torre: Campanario maldito (jefe: Coloso de huesos) y Abismo de obsidiana (jefe: Ojo del abismo), con arte de PokéBonk.

@@ -55,6 +55,12 @@ function actualizarInteractivos(dt) {
     if (d < 12) { m.ok = true; const v = m.v * (J.mulOro || 1); J.oro += v; J.oroGanado = (J.oroGanado || 0) + v; sonar('coin', { vol: 0.35, min: 40 }); }
   }
   J.monedas = J.monedas.filter(m => !m.ok);
+  // rendimiento: con más de 150 monedas en el suelo, las sobrantes se suman a la más cercana (no se pierde oro)
+  while (J.monedas.length > 150) {
+    const m = J.monedas.pop(); let mejor = J.monedas[0], d = Infinity;
+    for (let i = 0; i < 24; i++) { const o = J.monedas[(Math.random() * J.monedas.length) | 0], q = (o.x - m.x) ** 2 + (o.y - m.y) ** 2; if (q < d) { d = q; mejor = o; } }
+    mejor.v += m.v;
+  }
 }
 
 function activar(o) {
@@ -120,7 +126,7 @@ function dibujarMonedas() {
   for (const m of J.monedas) {
     if (!enPantalla(m.x, m.y, 10)) continue;
     const im = imgObj('moneda'), giro = Math.abs(Math.cos(J.tb * 3 + m.x * 0.3));   // gira sobre sí misma
-    sombra(m.x, m.y + 4, 3, 1.2);
+    if (J.monedas.length < 60) sombra(m.x, m.y + 4, 3, 1.2);   // con muchas, sin sombrita
     if (im.complete && im.naturalWidth) ctx.drawImage(im, m.x - 5.5 * Math.max(0.2, giro), m.y - 6, 11 * Math.max(0.2, giro), 11);
     else { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(m.x, m.y, 3, 0, 6.28); ctx.fill(); }
   }
