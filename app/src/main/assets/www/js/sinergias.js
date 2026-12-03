@@ -41,7 +41,7 @@ function ataqueSinergia(s, e, ea, eb, dano, r) {
   } else if (forma === 'erupcion') {   // columnas que brotan del suelo en círculo alrededor del enemigo
     for (let i = 0; i < 7; i++) J.retrasos.push({ t: i * 0.07, fn: () => {
       const a = i / 7 * 6.28, x = e.x + (i ? Math.cos(a) * r * 0.75 : 0), y = e.y + (i ? Math.sin(a) * r * 0.55 : 0);
-      vfx(COLUMNA[i % 2 ? eb : ea] || E2K[ea] + '_impact_01', x, y + 4, 0.9); particulas(x, y, i % 2 ? cb : ca, 6, 90);
+      const elc = i % 2 ? eb : ea; if (elc === 'roca') J.marcas.push({ tipo: 'rocas', x, y: y + 4, r: r * 0.4, n: 3, v: 0.5, max: 0.5 }); else vfx(COLUMNA[elc] || E2K[elc] + '_impact_01', x, y + 4, 0.9); particulas(x, y, i % 2 ? cb : ca, 6, 90);
       cerca(x, y, r * 0.45, o => pega(o, dano * 0.55)); if (i === 0) { cam.temblor = Math.max(cam.temblor, 0.15); sonar('op_boom', { vol: 0.5 }); }
     } });
   } else if (forma === 'lluvia') {   // granizo o fuego que cae del cielo en una zona grande

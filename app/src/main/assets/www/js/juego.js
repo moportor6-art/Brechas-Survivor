@@ -334,8 +334,7 @@ function usarHabilidades(dt) {
       const vivos = J.enem.filter(e => !e.muerto && Math.hypot(e.x - p.x, e.y - p.y) < 230).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
       if (!vivos.length) { H.t = 0.2; continue; }
       for (const e of vivos.slice(0, n)) {
-        J.marcas.push({ tipo: 'linea', x: p.x, y: p.y - 14, x2: e.x, y2: e.y - 14, color: '#5fd36b', v: 0.3, max: 0.3 });
-        vfx('water_impact_01', e.x, e.y - 14, 0.6); golpear(e, dano, d.elem, id);
+        J.marcas.push({ tipo: 'liana', x: p.x, y: p.y - 8, x2: e.x, y2: e.y - 10, v: 0.45, max: 0.45 }); particulas(e.x, e.y - 10, '#5fd36b', 6, 50); golpear(e, dano, d.elem, id);
         if (!e.jefe) e.aturdido = Math.max(e.aturdido || 0, H.evo ? 1.2 : 0.7);
         curar(H.evo ? 1 : 0.5);
       }
@@ -349,7 +348,7 @@ function usarHabilidades(dt) {
       const vivos = enPantallaVivos();
       for (let i = 0; i < n && vivos.length; i++) {
         const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0], r = d.radio * area;
-        vfx('rock_column_01', e.x, e.y + 4, r / 40); particulas(e.x, e.y, ELEMENTOS.roca.color, 8, 90);
+        J.marcas.push({ tipo: 'rocas', x: e.x, y: e.y + 4, r, n: 4, v: 0.55, max: 0.55 }); particulas(e.x, e.y, '#a08868', 10, 90);
         cerca(e.x, e.y, r, o => golpear(o, dano, d.elem, id));
       }
     } else if (d.tipo === 'lanza') {
@@ -390,7 +389,7 @@ function usarHabilidades(dt) {
       const vivos = enPantallaVivos(), r = d.radio * area;
       for (let i = 0; i < n && vivos.length; i++) {
         const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0], x = e.x, y = e.y;
-        vfx('light_column_01', x, y + 4, 0.7);
+        J.marcas.push({ tipo: 'meteoro', x, y, v: 0.35, max: 0.35 });   // la roca ardiente cae en diagonal
         J.retrasos.push({ t: 0.35, fn: () => { vfx('fire_impact_03', x, y - 10, r / 42); sonar('op_boom', { vol: 0.4, min: 80 }); cam.temblor = Math.max(cam.temblor, 0.08); cerca(x, y, r, o => golpear(o, dano, d.elem, id)); } });
       }
     } else if (d.tipo === 'escudo') {   // Caballera
@@ -405,7 +404,7 @@ function usarHabilidades(dt) {
       }
     } else if (d.tipo === 'torbellino') {   // Bárbaro
       const r = valorHab(id, 'radio') * area * (ex.radio || 1);
-      vfx('rock_slash_01', 0, 0, r / 44, { sigue: p, dy: -14, rot: Math.random() * 6.28 }); vfx('wind_impact_03', 0, 0, r / 70, { sigue: p, dy: -10 });
+      J.marcas.push({ tipo: 'giro', r, a: Math.random() * 6.28, v: 0.4, max: 0.4 }); particulas(p.x, p.y, '#a08868', 8, r);
       cerca(p.x, p.y - 10, r, e => { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 12); });
       if (H.evo) H.t *= 0.6;
     }
@@ -465,7 +464,7 @@ function moverProyectiles(dt) {
       if (!q.regreso) { q.regreso = true; q.tocados.clear(); }
       const o = q.dueno || J.p, dx = o.x - q.x, dy = o.y - 18 - q.y, l = Math.hypot(dx, dy) || 1;
       q.vx = dx / l * q.vel * 1.2; q.vy = dy / l * q.vel * 1.2;
-      if (l < 14) { q.v = 0; if (q.bloquea) o.bloqueo = Math.max(o.bloqueo || 0, 1); }   // la Égida vuelve y te cubre
+      if (l < 14) { q.v = 0; if (q.bloquea) o.bloqueo = Math.max(o.bloqueo || 0, 1); }   // el Escudo de los santos vuelve y te cubre
     }
     if (q.grav) q.vy += q.grav * dt;   // hacha: cae
     q.x += q.vx * dt; q.y += q.vy * dt;

@@ -86,7 +86,7 @@ function dibujar() {
   for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q); else if (q.escudo) dibujarEscudoArma(q);
   dibujarZonas(false); dibujarSinergiasFx();
   for (const q of J.proy) if (q.busca && BUSCA_VIS.has(q.id)) dibujarBuscador(q);
-  for (const q of J.proy) { if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const q of J.proy) { if (PROY_DIBUJO[q.id]) { PROY_DIBUJO[q.id](q); continue; } if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
@@ -145,6 +145,7 @@ function marca(k) {
     for (let i = 1; i <= 8; i++) { const t = i / 8; ctx.lineTo(k.x + (k.x2 - k.x) * t, k.y + Math.sin(t * 9 + J.tb * 30) * 5 * (1 - t) + (k.y2 - k.y) * t); }
     ctx.stroke(); ctx.strokeStyle = '#ff8a8a'; ctx.lineWidth = 1.5; ctx.stroke();
   }
+  else if (MARCAS_EXTRA[k.tipo]) { ctx.save(); MARCAS_EXTRA[k.tipo](k, f); ctx.restore(); }
   else if (k.tipo === 'tajo') {   // tajo de espada: media luna que barre de un lado al otro y se desvanece
     const barrido = Math.min(1, (1 - f) * 3), a1 = k.a - 1.25, a2 = a1 + 2.5 * barrido;
     ctx.globalAlpha = Math.min(1, f * 2) * 0.42; ctx.fillStyle = k.color; ctx.beginPath();
