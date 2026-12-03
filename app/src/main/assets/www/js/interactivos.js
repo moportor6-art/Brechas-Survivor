@@ -113,7 +113,9 @@ function etiquetaCosa() {
 function dibujarMonedas() {
   for (const m of J.monedas) {
     if (!enPantalla(m.x, m.y, 10)) continue;
-    ctx.fillStyle = '#b8860b'; ctx.beginPath(); ctx.arc(m.x, m.y, 3.5, 0, 6.28); ctx.fill();
-    ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(m.x - 0.5, m.y - 0.5, 2.5, 0, 6.28); ctx.fill();
+    const im = imgObj('moneda'), giro = Math.abs(Math.cos(J.tb * 3 + m.x * 0.3));   // gira sobre sí misma
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, 3, 1.2, 0, 0, 6.28); ctx.fill();
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, m.x - 5.5 * Math.max(0.2, giro), m.y - 6, 11 * Math.max(0.2, giro), 11);
+    else { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(m.x, m.y, 3, 0, 6.28); ctx.fill(); }
   }
 }

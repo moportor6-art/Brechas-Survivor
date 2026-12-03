@@ -7,3 +7,7 @@ Convertidas a OGG para la app.
 |---|---|
 | menu.ogg, pradera.ogg, volcan.ogg, pantano.ogg, glaciar.ogg, cripta.ogg, cueva.ogg, santuario.ogg, ruinas.ogg, eco.ogg, jefe.ogg, jefe_final.ogg, victoria.ogg | PokéDive (repo Pokedive-native-android, web/assets/music) |
 | pradera2.ogg | Port de PokéBonk / poke-survivor de JayElDragon (mus_village) |
+
+## Cristales y monedas
+
+`assets/objetos/gema_*.png` y `moneda.png`: sacados del port de PokéBonk de JayElDragon (poi_xp, xp_big, coins), con permiso; los colores verde y rosa son el mismo cristal recoloreado.

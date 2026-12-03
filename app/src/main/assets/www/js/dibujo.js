@@ -22,7 +22,7 @@ function dibujar() {
   aMundo();
   dibujarMapa();   // suelo, orilla, decoración y obstáculos generados (mundo.js)
   for (const k of J.marcas) if (k.tipo === 'zona') { ctx.fillStyle = k.color; ctx.globalAlpha = 0.25 + 0.25 * (1 - k.v / k.max); ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r, k.r * 0.7, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
-  for (const g of J.gemas) { ctx.fillStyle = g.v >= 10 ? '#ff5c8a' : g.v >= 3 ? '#6cff8f' : '#6fd0ff'; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 3, 4, 6); }
+  dibujarGemas();
   if (J.portal) portal(J.portal.x, J.portal.y, J.portal.anom && J.portal.anom !== 'estable' ? ANOMALIAS[J.portal.anom].color : MUNDOS[J.portal.mundo].detalle);
   if (J.cofre) cofre(J.cofre.x, J.cofre.y);
   for (const id in J.hab) if (J.hab[id].r) {   // aura (nube tóxica): suelo teñido + aura KanaWorks
@@ -214,4 +214,21 @@ function daga(x, y, a) {
   ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(0, -2.2); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-5, -1.5, 5, 3); ctx.fillStyle = '#8be04e'; ctx.fillRect(-1, -3, 2, 6);
   ctx.restore();
+}
+
+// ── Cristales de experiencia y monedas (sprites de PokéBonk, assets/objetos) ──
+const IMG_OBJ = {};
+const imgObj = n => IMG_OBJ[n] || (IMG_OBJ[n] = Object.assign(new Image(), { src: 'assets/objetos/' + n + '.png' }));
+const GEMA = v => (v >= 30 ? ['gema_oro', '#ffd84a', 1.15] : v >= 10 ? ['gema_rosa', '#ff5c8a', 1] : v >= 3 ? ['gema_verde', '#6cff8f', 0.85] : ['gema_azul', '#6fd0ff', 0.7]);
+function dibujarGemas() {
+  const t = J.tb;
+  for (const g of J.gemas) {
+    if (!enPantalla(g.x, g.y, 12)) continue;
+    const [n, color, s] = GEMA(g.v), im = imgObj(n), bob = Math.sin(t * 4 + g.x * 0.7) * 1.5, w = 14 * s, h = 16 * s;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(g.x, g.y + 3, 3.5 * s, 1.5 * s, 0, 0, 6.28); ctx.fill();   // sombra
+    ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 5 + g.y); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(g.x, g.y - 5 + bob, 6 * s, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;   // brillo
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(g.x - w / 2), Math.round(g.y - h + 2 + bob), w, h);
+    else { ctx.fillStyle = color; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 3, 4, 6); }
+    if (((t * 2 + g.x * 0.13) % 3) < 0.12) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(g.x + 2 * s), Math.round(g.y - h + 4 + bob), 1, 3); ctx.fillRect(Math.round(g.x + 1 * s), Math.round(g.y - h + 5 + bob), 3, 1); }   // destello
+  }
 }
