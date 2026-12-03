@@ -6,7 +6,7 @@
   manifiesto.py --apk <app.apk> <entrada.json> <salida.json>
       Copia el manifiesto y le agrega el SHA-256 y el tamaño de la APK (para la publicación).
 """
-import hashlib, json, os, sys
+import hashlib, json, os, re, sys
 
 GAME = 'app/src/main/assets/www'
 NATIVE = ['app/src/main/java', 'app/src/main/res', 'app/src/main/AndroidManifest.xml', 'app/build.gradle',
@@ -42,11 +42,24 @@ files = {}
 for f in sorted(walk(GAME)):
     rel = os.path.relpath(f, GAME).replace(os.sep, '/')
     files[rel] = {'s': sha(f), 'n': os.path.getsize(f)}
+# El número de versión (def version = '…' en app/build.gradle) cambia en cada publicación pero no cambia la app:
+# se cuenta siempre como '0.14.0' (la versión de la build 20, la primera con este arreglo) para que un cambio solo
+# de versión no obligue a bajar la APK completa. Lo nativo de verdad (Java, recursos, Gradle) sigue contando entero.
+VERSION_FIJA = "def version = '0.14.0'"
+
+
+def sha_nativo(f):
+    if f.replace(os.sep, '/') == 'app/build.gradle':
+        txt = re.sub(r"def version = '[^']*'", VERSION_FIJA, open(f, encoding='utf-8').read())
+        return hashlib.sha256(txt.encode('utf-8')).hexdigest()
+    return sha(f)
+
+
 nat = hashlib.sha256()
 for p in NATIVE:
     for f in sorted(walk(p)):
         nat.update(f.replace(os.sep, '/').encode())
-        nat.update(sha(f).encode())
+        nat.update(sha_nativo(f).encode())
 os.makedirs(os.path.dirname(out), exist_ok=True)
 json.dump({'build': build, 'commit': commit, 'native': nat.hexdigest(), 'files': files}, open(out, 'w'), separators=(',', ':'))
 print(f'{len(files)} archivos · nativo {nat.hexdigest()[:12]}')

@@ -179,6 +179,14 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
 - **Pausa:** tu build con iconos y una ficha de estadísticas (vida, daño, recarga, área, velocidad, crítico, imán,
   armadura, oro, bajas, maldición).
 
+## v0.14.1 — actualizaciones solo de lo que cambia
+
+- El actualizador ya bajaba archivo por archivo, pero el manifiesto contaba `app/build.gradle` como parte nativa y
+  cada publicación cambia ahí el número de versión: eso obligaba a bajar la APK completa (~29 MB) siempre. Ahora la
+  línea de la versión no cuenta (`.github/scripts/manifiesto.py`), así que si solo cambia el juego se bajan solo
+  los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
+  recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los
