@@ -15,23 +15,54 @@
   <button id="btn-ult2" aria-label="Definitiva del jugador 2">★</button>
 
   <div class="pantalla" id="menu">
-    <h1>BRECHAS</h1>
-    <p class="sub">Sobrevive en Valdren. Entra a las brechas, vence a sus jefes y vuelve más fuerte.</p>
-    <button class="btn" id="btn-jugar"><img class="menu-ico" src="assets/iconos/map-challenge.png" alt="">Jugar</button>
-    <button class="btn" id="btn-continuar" style="display:none"><img class="menu-ico" src="assets/iconos/map-portal.png" alt="">Continuar</button>
-    <button class="btn" id="btn-mejoras"><img class="menu-ico" src="assets/iconos/exp-bag.png" alt="">Mejoras</button>
-    <button class="btn gris" id="btn-logros"><img class="menu-ico" src="assets/iconos/record.png" alt="">Logros y misiones</button>
-    <button class="btn gris" id="btn-trajes"><img class="menu-ico" src="assets/iconos/blessing.png" alt="">Trajes</button>
-    <button class="btn gris" id="btn-compendio"><img class="menu-ico" src="assets/iconos/research.png" alt="">Compendio</button>
-    <button class="btn gris" id="btn-opciones"><img class="menu-ico" src="assets/iconos/mission.png" alt="">Opciones</button>
-    <p class="sub oro" id="menu-oro"></p>
-    <p class="sub" id="menu-records"></p>
+    <div class="menu-barra">
+      <span class="chip oro" id="menu-oro"></span>
+      <span class="chip" id="menu-records"></span>
+      <span class="menu-barra-der"><button class="chip boton" id="m-sfx" aria-label="Efectos">🔊</button><button class="chip boton" id="m-mus" aria-label="Música">♪</button></span>
+    </div>
+    <div class="menu-cuerpo">
+      <div class="menu-heroe">
+        <canvas id="menu-pj" width="192" height="192"></canvas>
+        <b id="menu-pj-nombre"></b><small id="menu-pj-hab"></small>
+      </div>
+      <div class="menu-centro">
+        <h1 class="logo">BRECHAS<span>SURVIVOR</span></h1>
+        <p class="lema">Sobrevive en Valdren. Entra a las brechas, vence a sus jefes y vuelve más fuerte.</p>
+        <button class="btn grande" id="btn-jugar"><img class="menu-ico" src="assets/iconos/map-challenge.png" alt="">Jugar</button>
+        <button class="btn" id="btn-continuar" style="display:none"><img class="menu-ico" src="assets/iconos/map-portal.png" alt="">Continuar</button>
+        <div class="menu-rejilla">
+          <button class="tile" id="btn-mejoras"><img src="assets/iconos/exp-bag.png" alt=""><span>Mejoras</span></button>
+          <button class="tile" id="btn-trajes"><img src="assets/iconos/blessing.png" alt=""><span>Trajes</span></button>
+          <button class="tile" id="btn-logros"><img src="assets/iconos/record.png" alt=""><span>Logros</span></button>
+          <button class="tile" id="btn-compendio"><img src="assets/iconos/research.png" alt=""><span>Compendio</span></button>
+          <button class="tile" id="btn-opciones"><img src="assets/iconos/mission.png" alt=""><span>Opciones</span></button>
+        </div>
+      </div>
+    </div>
     <p class="creditos">Personajes: LPC (CC-BY-SA / GPL, ver CREDITOS-LPC.md) · Mundos: PokéBonk (Charcher) · Efectos: KanaWorks_AI · Música: autores de PokéDive y JayElDragon (ver CREDITOS-MUSICA.md)</p>
+  </div>
+  <div class="pantalla" id="preparar">
+    <div class="prep-cab"><button class="btn gris chico" id="prep-volver">← Volver</button><h2>Prepara tu incursión</h2><span class="chip oro" id="prep-oro"></span></div>
+    <div class="prep-cuerpo">
+      <div class="prep-izq">
+        <h3>Mapa</h3><div class="prep-fila" id="prep-mapas"></div>
+        <h3>Modo</h3><div class="prep-fila" id="prep-modos"></div>
+        <h3>Personaje</h3><div class="prep-pjs" id="prep-pjs"></div>
+      </div>
+      <div class="prep-der">
+        <canvas id="prep-pj" width="160" height="160"></canvas>
+        <h3 id="prep-nombre"></h3>
+        <div id="prep-info"></div>
+        <div id="prep-extra"></div>
+      </div>
+    </div>
+    <div class="prep-pie"><button class="btn gris" id="prep-volver2">Volver</button><button class="btn grande" id="prep-jugar">¡A la brecha!</button></div>
   </div>
   <div class="pantalla" id="cartas"><h2 id="cartas-titulo"></h2><div id="cartas-extra"></div><div id="cartas-lista"></div></div>
   <div class="pantalla" id="pausa">
-    <h2>Pausa</h2><ul id="pausa-lista"></ul>
-    <button class="btn" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Guardar y salir</button><button class="btn gris" id="btn-rendirse">Rendirse (cobra el oro)</button>
+    <h2>Pausa</h2>
+    <div class="pausa-cuerpo"><ul id="pausa-lista"></ul><div id="pausa-stats"></div></div>
+    <div class="pausa-botones"><button class="btn grande" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Guardar y salir</button><button class="btn gris" id="btn-rendirse">Rendirse (cobra el oro)</button></div>
   </div>
   <div class="pantalla" id="consejo"><div class="consejo-caja"><h2 id="consejo-titulo"></h2><p id="consejo-txt"></p><button class="btn" id="btn-consejo">Entendido</button></div></div>
   <div class="pantalla" id="fin"><h2 id="fin-titulo"></h2><div class="sub" id="fin-datos"></div><button class="btn" id="btn-fin">Volver al menú</button></div>
@@ -72,6 +103,7 @@
   <script src="js/editarhud.js"></script>
   <script src="js/guardar.js"></script>
   <script src="js/progreso.js"></script>
+  <script src="js/menu.js"></script>
   <script src="js/tutorial.js"></script>
   <script src="js/ui.js"></script>
 </body>

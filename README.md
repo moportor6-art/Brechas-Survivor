@@ -164,6 +164,21 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 - Cofres de élite: 1, 2 o 3 premios seguidos (como los cofres de Vampire Survivors). 3 logros nuevos (Clásico,
   Difícil, 25 min en Infinito).
 
+## v0.14 — menú y HUD nuevos
+
+Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y PokéBonk):
+- **Menú:** el mapa elegido vivo detrás (monstruos paseando, cámara lenta, penumbra), logo, tu personaje animado en
+  una vitrina, botón Jugar grande, accesos con icono (Mejoras, Trajes, Logros, Compendio, Opciones), oro y récord
+  arriba y silencio rápido de efectos y música.
+- **Preparar la incursión:** una sola pantalla con mapa (miniatura), modo, personaje (tarjetas con cinta de
+  BLOQUEADO), ficha del personaje (vida, habilidad, pasiva y definitiva), cooperativo y maldición, y la barra fija
+  Volver / ¡A la brecha! (o Comprar si está bloqueado).
+- **HUD:** experiencia a lo ancho arriba, panel con retrato, nivel y vida con rastro de daño, bajas/brechas/oro con
+  icono, reloj en placa, casillas redondeadas por elemento, barra de jefe con calavera y marca de furia, avisos sobre
+  cinta y barra de vida bajo los pies cuando te falta. Todo sigue editable con Editar HUD.
+- **Pausa:** tu build con iconos y una ficha de estadísticas (vida, daño, recarga, área, velocidad, crítico, imán,
+  armadura, oro, bajas, maldición).
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

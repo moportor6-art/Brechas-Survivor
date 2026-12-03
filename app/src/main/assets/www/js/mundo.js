@@ -108,8 +108,7 @@ function generarMapa(semilla, id) {
 }
 
 // Mantiene a alguien (jugador o enemigo) dentro del suelo y fuera de los obstáculos
-function enSuelo(o, radio = 10) {
-  const m = J.mapa;
+function enSuelo(o, radio = 10, m = J.mapa) {   // m: otro mapa (el fondo del menú)
   if (!G.pointInPoly(o.x, o.y, m.walk)) {   // fuera: al punto más cercano de la orilla, un poco hacia dentro
     let mejor = null, d = Infinity;
     const w = m.walk;
@@ -130,18 +129,17 @@ function enSuelo(o, radio = 10) {
     if (d < min) { if (d < 0.01) { o.x += min; continue; } o.x = px + ex / d * min; o.y = py + ey / d * min; }
   }
 }
-function libreEn(x, y, radio = 14) {
-  const m = J.mapa;
+function libreEn(x, y, radio = 14, m = J.mapa) {
   return G.pointInPoly(x, y, m.walk) && G.distToPolyEdge(x, y, m.walk) > radio && !(m.rej.get(Math.floor(x / 128) + ',' + Math.floor(y / 128)) || []).some(o => G.capsuleHit(o, x, y, radio));
 }
 // Un punto libre a cierta distancia de (x, y); si no hay, el más cercano posible
-function puntoLibre(x, y, rMin, rMax, intentos = 14) {
+function puntoLibre(x, y, rMin, rMax, intentos = 14, m = J.mapa) {
   for (let i = 0; i < intentos; i++) {
     const a = Math.random() * 6.28, r = azar(rMin, rMax), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-    if (libreEn(px, py)) return [px, py];
+    if (libreEn(px, py, 14, m)) return [px, py];
   }
   const o = { x: x + azar(-rMax, rMax), y: y + azar(-rMax, rMax) };
-  enSuelo(o, 14);
+  enSuelo(o, 14, m);
   return [o.x, o.y];
 }
 
@@ -164,8 +162,8 @@ function objeto(m, spr, x, y, g = ctx) {
 function piezas(o) {
   return o.piezas || (o.piezas = [{ obst: o, spr: o.spr, x: o.ax, y: o.ay + o.r * 0.4 }]);
 }
-function dibujarPieza(pz) {   // la sombra ya está pintada en el trozo del suelo
-  objeto(J.mapa.id, pz.spr, pz.x, pz.y);
+function dibujarPieza(pz, m = J.mapa) {   // la sombra ya está pintada en el trozo del suelo
+  objeto(m.id, pz.spr, pz.x, pz.y);
 }
 // ── Suelo por trozos ──
 // Todo lo que no se mueve (agua de fuera, acantilado, suelo, caminos, decoración y sombras de los obstáculos) se
@@ -212,8 +210,8 @@ function trozo(m, i, j) {
   if (m.trozos.size > MAX_TROZOS) m.trozos.delete(m.trozos.keys().next().value);
   return c;
 }
-function dibujarMapa() {
-  const m = J.mapa, x0 = cam.x - VW / 2 - 8, y0 = cam.y - VH / 2 - 8, x1 = x0 + VW + 16, y1 = y0 + VH + 16;
+function dibujarMapa(m = J.mapa) {
+  const x0 = cam.x - VW / 2 - 8, y0 = cam.y - VH / 2 - 8, x1 = x0 + VW + 16, y1 = y0 + VH + 16;
   let falta = false;
   for (let j = Math.floor(y0 / TROZO); j <= Math.floor(y1 / TROZO); j++) for (let i = Math.floor(x0 / TROZO); i <= Math.floor(x1 / TROZO); i++) {
     const c = trozo(m, i, j);

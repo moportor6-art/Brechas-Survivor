@@ -26,8 +26,9 @@ async function main() {
   const shot = async n => SHOTS && (fs.mkdirSync(SHOTS, { recursive: true }), await page.screenshot({ path: path.join(SHOTS, n + '.png') }));
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; }); await shot('1-menu');
-  await page.click('#btn-jugar'); await sleep(300); await shot('2-elegir');
-  await elegirCarta(); await sleep(300);
+  await page.click('#btn-jugar'); await sleep(400); await shot('2-elegir');
+  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 9))) fail.push('no abrió Preparar');
+  await page.evaluate(() => { prepPj = 'caminante'; }); await page.click('#prep-jugar'); await sleep(300);
   if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
   for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro', 'picaro', 'druida', 'bardo']) {
@@ -235,7 +236,7 @@ async function main() {
   await page.evaluate(() => { perfil.maldicion = 0; pantallaTrajes(); }); await shot('11b-trajes');
   // cooperativo local: el jugador 2 se mueve con flechas, ataca con su habilidad, recibe daño y revive
   const co = await page.evaluate(async () => {
-    modoCoop = true; empezar(); document.querySelector('.carta').click(); const p2sel = /Jugador 2/.test(document.getElementById('cartas-titulo').textContent);
+    modoCoop = true; abrirPreparar(); prepPj = 'caminante'; jugarPreparar(); const p2sel = /Jugador 2/.test(document.getElementById('cartas-titulo').textContent);
     [...document.querySelectorAll('.carta')][1].click(); modoCoop = false;
     J.p.vida = J.p.vidaMax = 99999; const ms = mostrarSubida; mostrarSubida = () => {};
     const x0 = J.p2.x; teclas.add('arrowright'); await new Promise(r => setTimeout(r, 400)); teclas.delete('arrowright');

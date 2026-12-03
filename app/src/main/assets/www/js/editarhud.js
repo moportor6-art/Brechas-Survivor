@@ -19,17 +19,17 @@
 
   // ─── Piezas del lienzo: rectángulo en px de pantalla, con las mismas cuentas que hud() ───
   const PIEZAS = [
-    { id: 'xp', name: 'Barra de experiencia', r: () => [0, 0, W(), 8] },
-    { id: 'reloj', name: 'Reloj / brecha', r: () => { const w = ancho(hudTitulo(), 'bold 15px monospace'); return [W() / 2 - w / 2 - 6, 12, w + 12, 22]; } },
-    { id: 'info', name: 'Nivel, bajas, brechas y oro', r: () => [6, 13, ancho(hudInfo(), 'bold 12px monospace') + 8, 18] },
-    { id: 'vida', name: 'Vida', r: () => [6, 31, 154 + (J.p.bloqueo || 0) * 12 + 6, 16] },
-    { id: 'habilidades', name: 'Habilidades', r: () => [6, 46, Math.max(1, Object.keys(J.hab).length) * 22 + 4, 22] },
-    { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 68, Math.max(1, Object.keys(J.obj).length + J.rel.size) * 22 + 4, 22] },
-    { id: 'dps', name: 'Daño por segundo', r: () => [6, 95, 96, 18] },
-    { id: 'fps', name: 'Contador de FPS', r: () => [W() - 112, 12, 58, 16] },
+    { id: 'xp', name: 'Barra de experiencia', r: () => [0, 0, W(), 11] },
+    { id: 'reloj', name: 'Reloj / brecha', r: () => { const w = ancho(hudTitulo(), J.mundo === 'pradera' ? 'bold 17px monospace' : 'bold 12px monospace') + 26; return [W() / 2 - w / 2, 14, w, 26]; } },
+    { id: 'vida', name: 'Retrato, nivel y vida', r: () => [6, 14, 200 + (J.p.bloqueo || 0) * 11, 42] },
+    { id: 'info', name: 'Bajas, brechas y oro', r: () => [52, 36, 150, 16] },
+    { id: 'habilidades', name: 'Habilidades', r: () => [6, 60, Math.max(1, Object.keys(J.hab).length) * 24 + 4, 24] },
+    { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 86, Math.max(1, Object.keys(J.obj).length + J.rel.size) * 24 + 4, 24] },
+    { id: 'dps', name: 'Daño por segundo', r: () => [6, 114, 92, 18] },
+    { id: 'fps', name: 'Contador de FPS', r: () => [W() - 114, 14, 54, 18] },
     { id: 'mapa', name: 'Minimapa', r: () => { const r = miniRect(); return [r[0] - 4, r[1] - 4, r[2] + 8, r[3] + 8]; } },
-    { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(420, W() * 0.6); return [(W() - w) / 2 - 4, 36, w + 8, 32]; } },
-    { id: 'avisos', name: 'Avisos', r: () => { const w = J.aviso ? ancho(J.aviso.t, 'bold 16px monospace') : W() * 0.5; return [W() / 2 - w / 2 - 8, H() * 0.3 - 18, w + 16, 24]; } },
+    { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(440, W() * 0.56); return [(W() - w) / 2 - 6, 44, w + 12, 30]; } },
+    { id: 'avisos', name: 'Avisos', r: () => { const w = J.aviso ? ancho(J.aviso.t, 'bold 15px monospace') + 40 : W() * 0.5; return [W() / 2 - w / 2, H() * 0.3 - 17, w, 24]; } },
   ];
   const BOTONES = [{ id: 'btn-ult', name: 'Botón ★ definitiva' }, { id: 'btn-ult2', name: 'Botón ★ del jugador 2' }, { id: 'btn-pausa', name: 'Pausa', noHide: true }];
   const rectOf = p => { try { return p.r(); } catch (e) { return null; } };

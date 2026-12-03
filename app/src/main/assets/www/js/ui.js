@@ -72,35 +72,19 @@ function mostrarRecompensa(ops) {
 }
 
 let modoCoop = false;
-// elegir personaje; con cooperativo, después elige el jugador 2. Arriba: cooperativo y maldición.
+// Jugar abre la pantalla Preparar (menu.js). En cooperativo, al darle Jugar ahí, el jugador 2 elige con las cartas.
 function empezar(p1 = null) {
+  if (!p1) return abrirPreparar();
   J = null;
   const ops = Object.keys(PERSONAJES).map(id => ({ tipo: 'pj', id }));
-  mostrarCartas(p1 ? 'Jugador 2: elige personaje' : 'Elige personaje · ' + perfil.oro + ' oro', ops, o => {
+  mostrarCartas('Jugador 2: elige personaje', ops, o => {
     const P = PERSONAJES[o.id];
     if (!desbloqueado(o.id)) {   // bloqueado: se compra con oro o se gana con su logro
       if (perfil.oro < P.precio) { sonar('error'); return empezar(p1); }
       perfil.oro -= P.precio; perfil.comprados.push(o.id); guardarPerfil(); sonar('op_reward');
     }
-    if (modoCoop && !p1) return empezar(o.id);
-    nuevaPartida(p1 || o.id);   // cada personaje nace con su habilidad propia
-    if (p1) iniciarCoop(o.id);
+    nuevaPartida(p1); iniciarCoop(o.id);
   });
-  if (p1) return;
-  const ex = $('cartas-extra'), m = perfil.maldicion;
-  const MO = MODOS[perfil.modo], MA = MAPAS[perfil.mapa];
-  ex.innerHTML = `<button class="btn gris chico" id="x-modo">⏱ Modo: ${MO.nombre}</button><button class="btn gris chico" id="x-mapa">🗺 Mapa: ${MA.nombre.replace(' de Valdren', '')}</button><small class="mald">${esc(MO.desc)}</small><button class="btn gris chico" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>` + (maldicionLibre()
-    ? `<span class="mald"><img class="menu-ico" src="${urlIcono('maldicion')}" alt="">Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
-       <small>${m ? `enemigos +${Math.round((MALD(m).vida - 1) * 100)}% vida, +${Math.round((MALD(m).dano - 1) * 100)}% daño · +${Math.round((MALD(m).oro - 1) * 100)}% oro` : 'sin maldición'}</small></span>`
-    : '<small class="mald">☠ Maldiciones: vence al Rey de las brechas</small>');
-  $('x-coop').onclick = () => { modoCoop = !modoCoop; sonar('select'); empezar(); };
-  const sig = (obj, k) => { const ks = Object.keys(obj); return ks[(ks.indexOf(k) + 1) % ks.length]; };
-  $('x-modo').onclick = () => { perfil.modo = sig(MODOS, perfil.modo); guardarPerfil(); sonar('select'); empezar(); };
-  $('x-mapa').onclick = () => { perfil.mapa = sig(MAPAS, perfil.mapa); guardarPerfil(); sonar('select'); empezar(); };
-  if (maldicionLibre()) {
-    $('x-m-').onclick = () => { perfil.maldicion = Math.max(0, m - 1); guardarPerfil(); empezar(); };
-    $('x-m+').onclick = () => { perfil.maldicion = Math.min(MALDICION_MAX, m + 1); guardarPerfil(); empezar(); };
-  }
 }
 function alPausar() {
   if (!J || J.modo === 'fin') return;
@@ -114,6 +98,14 @@ function alPausar() {
   for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre, 'e-twin');
   for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc, ICONO_REL[id]);
   $('pausa-lista').innerHTML = h;
+  // estadísticas actuales (como la ficha de la pausa de Vampire Survivors)
+  const pc = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%', p = J.p;
+  const stat = (ic, t, v) => `<div class="stat"><img src="${urlIcono(ic)}" alt=""><span>${t}</span><b>${v}</b></div>`;
+  $('pausa-stats').innerHTML = `<div class="stat-cab">${esc(MODOS[J.modoJuego].nombre)} · ${esc((MAPAS[J.mapa.id] || MUNDOS[J.mundo]).nombre)} · ${reloj(J.t)}</div>`
+    + stat('st-charm', 'Vida', `${Math.ceil(p.vida)}/${Math.round(p.vidaMax)}`) + stat('c-knuckle', 'Daño', pc(st.dano() - 1)) + stat('u-hourglass', 'Recarga', pc(-(1 - st.cd())))
+    + stat('research', 'Área', pc(st.area() - 1)) + stat('dash', 'Velocidad', Math.round(st.vel())) + stat('u-clover', 'Crítico', Math.round(st.crit() * 100) + '% ×' + st.critX().toFixed(1))
+    + stat('c-lodestone', 'Imán', Math.round(st.iman())) + stat('st-shield', 'Armadura', (J.obj.armadura || 0) * OBJETOS.armadura.val + (J.armBase || 0))
+    + stat('gold', 'Oro', '×' + (J.mulOro || 1).toFixed(2)) + stat('map-boss', 'Bajas', J.kills) + stat('maldicion', 'Maldición', J.maldicion || 0);
   pantalla('pausa');
 }
 function seguir() { if (J && J.modo === 'pausa') { J.modo = 'juego'; pantalla(null); } }
@@ -138,11 +130,15 @@ function finPartida(gano) {
 }
 function menu() {
   const r = records;
-  $('menu-oro').textContent = perfil.oro + ' oro';
+  $('menu-oro').innerHTML = `<img class="menu-ico" src="assets/objetos/moneda.png" alt="">${perfil.oro}`;
   const pg = partidaGuardada();
   $('btn-continuar').style.display = pg ? '' : 'none';
   if (pg) $('btn-continuar').innerHTML = `<img class="menu-ico" src="${urlIcono('map-portal')}" alt="">Continuar · ${esc(PERSONAJES[pg.pj].nombre)} ${reloj(pg.t)} · Nv ${pg.nivel}`;
-  $('menu-records').textContent = r.partidas ? `Mejor: ${reloj(r.mejorTiempo || 0)} · ${r.mejorKills || 0} derrotados · ${r.victorias || 0} victorias` : '';
+  $('menu-records').textContent = r.partidas ? `Mejor ${reloj(r.mejorTiempo || 0)} · ${r.mejorKills || 0} bajas · ${r.victorias || 0} victorias` : 'Primera incursión';
+  $('menu-records').style.display = '';
+  const pj = PERSONAJES[perfil.ultimoPj] ? perfil.ultimoPj : 'caminante';
+  $('menu-pj-nombre').textContent = PERSONAJES[pj].nombre; $('menu-pj-hab').innerHTML = `<img class="menu-ico" src="${urlIcono(ICONO_HAB[PERSONAJES[pj].habilidad])}" alt="">${esc(HABILIDADES[PERSONAJES[pj].habilidad].nombre)}`;
+  $('m-sfx').classList.toggle('off', !ajustes.sfx); $('m-mus').classList.toggle('off', !ajustes.mus);
   pantalla('menu');
 }
 function opciones() {
@@ -159,7 +155,7 @@ window.psBack = function () {
   if (J && J.modo === 'consejo') { cerrarConsejo(); return 'ok'; }
   if (J && J.modo === 'juego') { alPausar(); return 'ok'; }
   if (J && J.modo === 'pausa') { seguir(); return 'ok'; }
-  if (['opciones', 'mejoras', 'logros', 'compendio', 'trajes'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
+  if (['opciones', 'mejoras', 'logros', 'compendio', 'trajes', 'preparar'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
   if ($('menu').style.display === 'flex') return 'exit';
   if (J && J.modo === 'fin') { alMenu(); return 'ok'; }
   return 'ok';
@@ -188,6 +184,13 @@ $('btn-pausa').onclick = alPausar;
 $('btn-ult').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); definitiva(); };
 $('btn-ult2').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); definitivaP2(); };
 $('btn-compendio').onclick = pantallaCompendio;
+$('prep-volver').onclick = $('prep-volver2').onclick = menu;
+$('prep-jugar').onclick = jugarPreparar;
+vitrina($('menu-pj'), () => (PERSONAJES[perfil.ultimoPj] ? perfil.ultimoPj : 'caminante'));
+vitrina($('prep-pj'), () => prepPj || 'caminante');
+// silenciar rápido desde el menú (recuerda el volumen anterior)
+$('m-sfx').onclick = () => { ajustes.sfxAntes = ajustes.sfx || ajustes.sfxAntes || 0.7; ajustes.sfx = ajustes.sfx ? 0 : ajustes.sfxAntes; guardarAjustes(); menu(); };
+$('m-mus').onclick = () => { ajustes.musAntes = ajustes.mus || ajustes.musAntes || 0.5; ajustes.mus = ajustes.mus ? 0 : ajustes.musAntes; guardarAjustes(); menu(); };
 $('btn-trajes').onclick = pantallaTrajes;
 $('btn-seguir').onclick = seguir;
 $('btn-salir').onclick = salirGuardando;
