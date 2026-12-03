@@ -2,13 +2,13 @@
 // ─── Lógica de la partida: jugador, habilidades, enemigos, brechas, jefes, recompensas y dibujo ───
 let J = null;   // partida en curso
 
-function nuevaPartida(pj = 'caminante', inicial = 'bola_fuego') {
+function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.caminante).habilidad) {
   J = {
     oro: 0, cofres: 0, codicia: 0, bon: { dano: 0, vel: 0, area: 0, crit: 0, cd: 0, xp: 0 }, armBase: 0, monedas: [], cosas: [], inter: null,
     t: 0, modo: 'juego', mundo: 'pradera', nivel: 1, xp: 0, xpSig: 5, kills: 0, brechas: 0, pj,
     p: { x: 0, y: 0, vida: 100, vidaMax: 100, vel: 92, dir: 'abajo', paso: 0, inv: 0, fx: 0, fy: 1, revivir: false },
     hab: {}, obj: {}, rel: new Set(), sin: [],
-    enem: [], proy: [], balas: [], gemas: [], vfx: [], textos: [], parts: [], marcas: [],
+    enem: [], proy: [], balas: [], gemas: [], vfx: [], aliados: [], retrasos: [], stats: { cofres: 0, santuarios: 0, desafios: 0 }, textos: [], parts: [], marcas: [],
     mapa: generarMapa(String(Math.floor(Math.random() * 1e9)), 'pradera'),
     portal: null, guardado: null, cofre: null, jefe: null, spawnT: 0, eliteT: 60,
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
@@ -18,6 +18,8 @@ function nuevaPartida(pj = 'caminante', inicial = 'bola_fuego') {
   Object.assign(J.bon, PJ.bon); J.p.vida = J.p.vidaMax = PJ.vida; J.armBase = PJ.armadura || 0;
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
   J.cosas = generarInteractivos(J.mapa.semilla);
+  J.oroGanado = 0; J.mulOro = 1;
+  if (typeof aplicarMejoras === 'function') aplicarMejoras();   // mejoras permanentes (progreso.js)
 }
 
 // ── Estadísticas del jugador (objetos y reliquias) ──
@@ -29,7 +31,7 @@ const st = {
   vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel),
   crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit,
   critX: () => (J.rel.has('lupa') ? 2.5 : 2),
-  iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val),
+  iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)),
   extra: () => (J.rel.has('ojo_vacio') ? 1 : 0),
 };
 function valorHab(id, campo) {
@@ -49,7 +51,8 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (e.jefe && elem === 'luz') dano *= 1.3;
   dano = Math.max(1, Math.round(dano));
   e.vida -= dano; e.flash = 0.08;
-  texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
+  if (ajustes.numeros) texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
+  if (ajustes.dps) { J.dpsLog = J.dpsLog || []; J.dpsLog.push([J.tb, dano]); }
   if (!opt.sinEfecto) {
     efecto(e, elem, dano);
     if (s) efecto(e, HABILIDADES[s.a === id ? s.b : s.a].elem, dano);   // la sinergia suma el elemento de la otra
@@ -81,6 +84,7 @@ function empujar(e, f) { const dx = e.x - J.p.x, dy = e.y - J.p.y, l = Math.hypo
 function curar(v) { J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); }
 function texto(x, y, t, color, grande) { if (J.textos.length < 120) J.textos.push({ x, y, t, color, grande, v: 0.8 }); }
 function particulas(x, y, color, n, vel = 80) {
+  n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidad()]);
   for (let i = 0; i < n && J.parts.length < 500; i++) { const a = Math.random() * 6.28, v = azar(vel * 0.3, vel); J.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: azar(0.3, 0.7), color, r: azar(1, 2.5) }); }
 }
 function anillo(x, y, r, color, v = 0.35) { J.marcas.push({ tipo: 'anillo', x, y, r, color, v, max: v }); }
@@ -97,6 +101,7 @@ function matar(e) {
     vfx('fire_impact_03', e.x, e.y - 24, 1.7); vfx('light_column_01', e.x, e.y + 6, 1.4); vfx(E2K[e.def.elem] + '_impact_01', e.x, e.y - 24, 1.5);
     if (e.final) return finPartida(true);
     if (J.mundo !== 'pradera' || e.altar) J.cofre = { x: e.x, y: e.y };
+    if (e.altar) J.stats.desafios++;
     if (e.altar) for (let i = 0; i < 8; i++) J.monedas.push({ x: e.x + azar(-30, 30), y: e.y + azar(-20, 20), v: 4 });
     J.jefe = null;
     return;
@@ -158,12 +163,15 @@ function tocarJugador(e) {
   const p = J.p;
   if (J.rel.has('ancla') && !e.jefe) empujar(e, 24);
   if (p.inv > 0) return;
+  if (p.bloqueo > 0) { p.bloqueo--; p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
   const d = Math.max(1, e.dano - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
   p.vida -= d; p.inv = 0.5; cam.temblor = 0.15; sonar('hurt', { vol: 0.7 });
   texto(p.x, p.y - 44, '-' + Math.round(d), '#ff5a5a');
+  if ((ENEMIGOS[e.tipo] || {}).roba && e.vidaMax) e.vida = Math.min(e.vidaMax, e.vida + d * 2);   // el vampiro se cura al morder
   if (J.rel.has('espejo') && e.vida !== undefined && !e.muerto) golpear(e, d * 0.5, 'luz', null, { sinEfecto: true });
   if (p.vida <= 0) {
     if (J.rel.has('corazon_brecha') && !p.revivir) { vfx('light_shield_01', 0, 0, 0.8, { sigue: p, dy: -20, pasadas: 4 }); sonar('op_revive'); p.revivir = true; p.vida = p.vidaMax / 2; p.inv = 2; anillo(p.x, p.y, 90, '#ff6b8a', 0.8); texto(p.x, p.y - 60, '¡Revives!', '#ff6b8a', true); }
+    else if (p.extra > 0) { p.extra--; p.vida = p.vidaMax / 2; p.inv = 2; vfx('light_shield_01', 0, 0, 0.8, { sigue: p, dy: -20, pasadas: 4 }); sonar('op_revive'); texto(p.x, p.y - 60, '¡Segunda vida!', '#ff6b8a', true); }
     else finPartida(false);
   }
 }
@@ -232,7 +240,7 @@ function usarHabilidades(dt) {
     H.t -= dt;
     if (H.t > 0) continue;
     H.t = valorHab(id, 'cd') * st.cd();
-    sonar({ cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
+    sonar({ cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock', tajo: 'op_slash', escudo: 'shot_fairy', flecha: 'shot_flying', invocar: 'shot_dark', torbellino: 'op_slash', meteoro: 'shot_beam' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
     const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0);
     if (d.tipo === 'proyectil') {
       const obj = enemigoCercano(p.x, p.y); if (!obj) { H.t = 0.2; continue; }
@@ -277,6 +285,39 @@ function usarHabilidades(dt) {
         let da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a0 + 9.42) % 6.28) - 3.14);
         if (ex.circulo || da < 0.8) { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 22); }
       });
+    } else if (d.tipo === 'flecha') {   // Cazadora
+      const obj = enemigoCercano(p.x, p.y, 380); if (!obj) { H.t = 0.15; continue; }
+      const a0 = Math.atan2(obj.y - p.y, obj.x - p.x);
+      for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.12;
+        J.proy.push({ id, x: p.x, y: p.y - 22, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, v: 1, dano, elem: d.elem, flecha: true, perfora: d.perfora + (ex.perfora || 0), tam: 4, tocados: new Set() }); }
+    } else if (d.tipo === 'tajo') {   // Caminante
+      const r = valorHab(id, 'radio') * area * (ex.radio || 1), o = enemigoCercano(p.x, p.y, r * 1.6), a0 = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx);   // apunta al más cercano (táctil)
+      for (const a of ex.doble ? [a0, a0 + Math.PI] : [a0]) {
+        vfx('wind_slash_01', p.x + Math.cos(a) * r * 0.45, p.y - 14 + Math.sin(a) * r * 0.45, r / 52, { rot: a });
+        cerca(p.x, p.y - 10, r, e => { const da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a + 9.42) % 6.28) - 3.14); if (da < 1.15) { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 8); } });
+      }
+    } else if (d.tipo === 'meteoro') {   // Maga: la estrella marca el sitio y explota un instante después
+      const vivos = enPantallaVivos(), r = d.radio * area;
+      for (let i = 0; i < n && vivos.length; i++) {
+        const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0], x = e.x, y = e.y;
+        vfx('light_column_01', x, y + 4, 0.7);
+        J.retrasos.push({ t: 0.35, fn: () => { vfx('fire_impact_03', x, y - 10, r / 42); sonar('op_boom', { vol: 0.4, min: 80 }); cam.temblor = Math.max(cam.temblor, 0.08); cerca(x, y, r, o => golpear(o, dano, d.elem, id)); } });
+      }
+    } else if (d.tipo === 'escudo') {   // Caballera
+      const r = valorHab(id, 'radio') * area * (ex.radio || 1);
+      vfx('light_shield_01', 0, 0, r / 48, { sigue: p, dy: -14 }); vfx('light_impact_01', 0, 0, r / 40, { sigue: p, dy: -16 });
+      cerca(p.x, p.y - 10, r, e => { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 26); });
+      p.bloqueo = Math.min(n, (p.bloqueo || 0) + 1);
+    } else if (d.tipo === 'invocar') {   // Nigromante
+      for (let i = 0; i < n && J.aliados.length < 14; i++) {
+        const [x, y] = puntoLibre(p.x, p.y, 20, 50);
+        J.aliados.push({ x, y, v: 8, dano, t: 0, paso: 0, dir: 'abajo', evo: H.evo, id }); vfx('dark_charge_01', x, y - 20, 0.5);
+      }
+    } else if (d.tipo === 'torbellino') {   // Bárbaro
+      const r = valorHab(id, 'radio') * area * (ex.radio || 1);
+      vfx('rock_slash_01', 0, 0, r / 44, { sigue: p, dy: -14, rot: Math.random() * 6.28 }); vfx('wind_impact_03', 0, 0, r / 70, { sigue: p, dy: -10 });
+      cerca(p.x, p.y - 10, r, e => { golpear(e, dano, d.elem, id); if (!e.jefe) empujar(e, 12); });
+      if (H.evo) H.t *= 0.6;
     }
   }
   sinergias(dt);
@@ -312,6 +353,18 @@ function sinergias(dt) {
     particulas(e.x, e.y, ELEMENTOS[ea].color, 10, 110); particulas(e.x, e.y, ELEMENTOS[eb].color, 10, 110);
     cerca(e.x, e.y, r, o => { golpear(o, dano, ea, null, { sinEfecto: true }); efecto(o, ea, dano); efecto(o, eb, dano); });
   }
+}
+// Esqueletos del Nigromante: van al enemigo más cercano y lo golpean; duran 8 s
+function aliados(dt) {
+  for (const a of J.aliados) {
+    a.v -= dt; a.t -= dt;
+    const e = enemigoCercano(a.x, a.y, 260);
+    const tx = e ? e.x : J.p.x + 30, ty = e ? e.y : J.p.y + 10, dx = tx - a.x, dy = ty - a.y, l = Math.hypot(dx, dy) || 1;
+    if (l > 18) { a.x += dx / l * 118 * dt; a.y += dy / l * 118 * dt; a.paso += 118 * dt / 9; a.dir = dirDe(dx, dy); enSuelo(a, 8); }
+    else if (e && a.t <= 0) { a.t = 0.6; golpear(e, a.dano, 'sombra', a.id); if (a.evo) curar(0.5); }
+    if (a.v <= 0) vfx('dark_impact_01', a.x, a.y - 20, 0.5);
+  }
+  J.aliados = J.aliados.filter(a => a.v > 0);
 }
 function moverProyectiles(dt) {
   for (const q of J.proy) {
@@ -358,7 +411,7 @@ function recoger(dt) {
 function opcionesNivel() {
   const ops = [];
   const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
-  for (const id in HABILIDADES) if (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB) ops.push({ tipo: 'hab', id });
+  for (const id in HABILIDADES) if ((!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
   for (const id in OBJETOS) if (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);
@@ -368,8 +421,8 @@ function opcionesNivel() {
 function aplicarOpcion(o) {
   if (o.tipo === 'hab') { if (J.hab[o.id]) J.hab[o.id].nivel++; else J.hab[o.id] = { nivel: 1, t: 0.3, evo: false }; }
   else if (o.tipo === 'obj') { J.obj[o.id] = (J.obj[o.id] || 0) + 1; if (o.id === 'corazon') { J.p.vidaMax += OBJETOS.corazon.val; curar(OBJETOS.corazon.val); } }
-  else if (o.tipo === 'evo') { sonar('op_evolve'); vfx('light_aura_01', 0, 0, 1, { sigue: J.p, dy: 6, pasadas: 4 }); J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
-  else if (o.tipo === 'sin') { sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
+  else if (o.tipo === 'evo') { J.stats.evos = (J.stats.evos || 0) + 1; sonar('op_evolve'); vfx('light_aura_01', 0, 0, 1, { sigue: J.p, dy: 6, pasadas: 4 }); J.hab[o.id].evo = true; texto(J.p.x, J.p.y - 60, EVOLUCIONES[o.id].nombre + '!', '#ffd84a', true); }
+  else if (o.tipo === 'sin') { J.stats.sinergias = (J.stats.sinergias || 0) + 1; sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
   else if (o.tipo === 'rel') { sonar('op_reward'); J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }
   else if (o.tipo === 'cura') { J.p.vidaMax += 10; J.p.vida = J.p.vidaMax; }
   anillo(J.p.x, J.p.y, 60, '#ffe27a', 0.5);
@@ -394,9 +447,10 @@ function entrarBrecha() {
   const m = J.portal.mundo;
   J.guardado = { enem: J.enem, gemas: J.gemas, monedas: J.monedas, x: J.p.x, y: J.p.y, mapa: J.mapa };
   J.monedas = [];
-  J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.vfx = []; J.portal = null;
+  J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.portal = null;
   J.mundo = m; J.mapa = generarMapa(J.mapa.semilla + '|' + m + J.brechaIdx, m);
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
+  for (const a of J.aliados) { a.x = J.p.x + azar(-20, 20); a.y = J.p.y + azar(-10, 10); }
   J.brechaT = 1.2; J.esbirrosT = 6;
   aviso(MUNDOS[m].nombre);
 }
@@ -404,7 +458,7 @@ function enBrecha(dt) {
   if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) crearJefe(MUNDOS[J.mundo].jefe, J.mapa.jefe[0], J.mapa.jefe[1]);
   if (J.jefe && (J.esbirrosT -= dt) <= 0) {   // unos pocos esbirros para ir sumando experiencia
     J.esbirrosT = 5;
-    for (let i = 0; i < 3; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(['esqueleto', 'goblin', 'zombi']), x, y); }
+    for (let i = 0; i < 3; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(MUNDOS[J.mundo].esbirros || ['esqueleto', 'goblin', 'zombi']), x, y); }
   }
   if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
 }
@@ -422,10 +476,11 @@ function opcionesRecompensa() {
 }
 function salirBrecha() {
   const g = J.guardado;
-  J.enem = g.enem; J.gemas = g.gemas; J.monedas = g.monedas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
+  J.enem = g.enem; J.gemas = g.gemas; J.monedas = g.monedas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
   J.mundo = 'pradera'; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
   J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha;
   aviso('Vuelves a la Pradera de Valdren');
+  for (const a of J.aliados) { a.x = J.p.x + azar(-20, 20); a.y = J.p.y + azar(-10, 10); }
 }
 function aviso(t) { J.aviso = { t, v: 3 }; }
 
@@ -452,6 +507,9 @@ function paso(dt) {
   moverEnemigos(dt);
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
+  aliados(dt);
+  for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();
+  J.retrasos = J.retrasos.filter(r => r.t > 0);
   moverProyectiles(dt);
   recoger(dt);
   actualizarInteractivos(dt);

@@ -37,6 +37,19 @@ const HABILIDADES = {
     dano: [11, 14, 17, 21, 26], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 2, 2, 3, 4], vel: 190 },
   ola: { nombre: 'Ola', elem: 'agua', tipo: 'ola', desc: 'Barre en cono hacia donde caminas.',
     dano: [12, 15, 19, 24, 30], cd: [1.8, 1.7, 1.55, 1.4, 1.2], radio: [90, 100, 112, 124, 140] },
+  // habilidades propias: cada personaje nace con la suya y solo él puede subirla
+  tajo: { nombre: 'Tajo errante', elem: 'viento', tipo: 'tajo', propia: 'caminante', desc: 'Un tajo en arco hacia el enemigo más cercano.',
+    dano: [16, 20, 26, 32, 40], cd: [0.9, 0.85, 0.75, 0.7, 0.6], radio: [62, 68, 74, 82, 92] },
+  meteoro: { nombre: 'Meteorito arcano', elem: 'fuego', tipo: 'meteoro', propia: 'maga', desc: 'Estrellas caen sobre los enemigos y explotan.',
+    dano: [22, 28, 35, 44, 55], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 1, 2, 2, 3], radio: 44 },
+  escudo: { nombre: 'Escudo sagrado', elem: 'luz', tipo: 'escudo', propia: 'caballera', desc: 'Estallido de luz que empuja y te da un bloqueo contra el siguiente golpe.',
+    dano: [14, 18, 23, 29, 36], cd: [2.4, 2.2, 2.0, 1.8, 1.6], radio: [62, 68, 74, 82, 90], n: [1, 1, 1, 2, 2] },
+  flecha: { nombre: 'Flechas', elem: 'viento', tipo: 'flecha', propia: 'cazadora', desc: 'Flechas rápidas al más cercano que atraviesan.',
+    dano: [12, 15, 19, 23, 28], cd: [0.7, 0.65, 0.6, 0.55, 0.48], n: [1, 2, 2, 3, 3], vel: 430, perfora: 2 },
+  esqueletos: { nombre: 'Alzar esqueletos', elem: 'sombra', tipo: 'invocar', propia: 'nigromante', desc: 'Esqueletos que pelean por ti durante 8 s.',
+    dano: [8, 10, 13, 16, 20], cd: [3.2, 3.0, 2.8, 2.6, 2.4], n: [1, 2, 2, 3, 4] },
+  torbellino: { nombre: 'Torbellino', elem: 'roca', tipo: 'torbellino', propia: 'barbaro', desc: 'Giras con el hacha y golpeas todo alrededor.',
+    dano: [20, 25, 31, 38, 47], cd: [1.4, 1.3, 1.2, 1.1, 1.0], radio: [56, 62, 68, 76, 86] },
 };
 
 // Objetos normales (al subir de nivel). Valor por nivel 1..5.
@@ -63,6 +76,12 @@ const EVOLUCIONES = {
   lanza: { obj: 'iman', nombre: 'Lanza solar', desc: 'Rayo de luz en cruz.', mult: 1.8, extra: { cruz: true } },
   murcielagos: { obj: 'botas', nombre: 'Enjambre', desc: 'Una nube de murciélagos que te cura.', mult: 1.6, extra: { n: 3 } },
   ola: { obj: 'alcance', nombre: 'Maremoto', desc: 'Ola en círculo completo.', mult: 1.8, extra: { circulo: true } },
+  tajo: { obj: 'alcance', nombre: 'Tajo del vacío', desc: 'Tajo hacia delante y hacia atrás, enorme.', mult: 1.8, extra: { radio: 1.4, doble: true } },
+  meteoro: { obj: 'prisa', nombre: 'Lluvia de estrellas', desc: 'Caen el doble de estrellas.', mult: 1.6, extra: { n: 3 } },
+  escudo: { obj: 'armadura', nombre: 'Égida', desc: 'Estallido enorme y dos bloqueos más.', mult: 1.7, extra: { radio: 1.4, n: 2 } },
+  flecha: { obj: 'suerte', nombre: 'Lluvia de flechas', desc: 'Abanico de flechas que lo atraviesan todo.', mult: 1.6, extra: { n: 3, perfora: 8 } },
+  esqueletos: { obj: 'corazon', nombre: 'Legión', desc: 'Un ejército de esqueletos que te curan.', mult: 1.7, extra: { n: 3 } },
+  torbellino: { obj: 'fuerza', nombre: 'Tormenta de acero', desc: 'Torbellino enorme y continuo.', mult: 1.8, extra: { radio: 1.4 } },
 };
 
 // Sinergias: dos habilidades se funden (se ganan en las brechas). Cada golpe de una aplica el elemento de la otra,
@@ -95,12 +114,15 @@ const RELIQUIAS = {
 
 // Personajes jugables (hoja LPC en assets/pj, tools/lpc_componer.py): pasiva = bonos que se suman a los de la partida
 const PERSONAJES = {
-  caminante: { nombre: 'Caminante', desc: 'Equilibrado. +15% de experiencia.', vida: 100, bon: { xp: 0.15 } },
-  maga: { nombre: 'Maga', desc: '+20% área y -10% recarga, pero solo 85 de vida.', vida: 85, bon: { area: 0.2, cd: 0.1 } },
-  caballera: { nombre: 'Caballera', desc: '130 de vida y -2 de daño recibido, pero 8% más lenta.', vida: 130, armadura: 2, bon: { vel: -0.08 } },
-  cazadora: { nombre: 'Cazadora', desc: '+12% crítico y +10% velocidad.', vida: 95, bon: { crit: 0.12, vel: 0.1 } },
-  nigromante: { nombre: 'Nigromante', desc: 'Cada 20 enemigos derrotados te curas 8 de vida y ganas +1% de daño (hasta +40%).', vida: 95, bon: {} },
-  barbaro: { nombre: 'Bárbaro', desc: '+25% daño y 120 de vida, pero -10% área.', vida: 120, bon: { dano: 0.25, area: -0.1 } },
+  caminante: { nombre: 'Caminante', habilidad: 'tajo', desc: 'Equilibrado. +15% de experiencia.', vida: 100, bon: { xp: 0.15 } },
+  maga: { nombre: 'Maga', habilidad: 'meteoro', desc: '+20% área y -10% recarga, pero solo 85 de vida.', vida: 85, bon: { area: 0.2, cd: 0.1 } },
+  caballera: { nombre: 'Caballera', habilidad: 'escudo', desc: '130 de vida y -2 de daño recibido, pero 8% más lenta.', vida: 130, armadura: 2, bon: { vel: -0.08 } },
+  cazadora: { nombre: 'Cazadora', habilidad: 'flecha', desc: '+12% crítico y +10% velocidad.', vida: 95, bon: { crit: 0.12, vel: 0.1 },
+    req: { txt: 'Derrota a 1000 enemigos en total', stat: 'kills', n: 1000 }, precio: 250 },
+  nigromante: { nombre: 'Nigromante', habilidad: 'esqueletos', desc: 'Cada 20 enemigos derrotados te curas 8 de vida y ganas +1% de daño (hasta +40%).', vida: 95, bon: {},
+    req: { txt: 'Cierra 4 brechas en total', stat: 'brechas', n: 4 }, precio: 300 },
+  barbaro: { nombre: 'Bárbaro', habilidad: 'torbellino', desc: '+25% daño y 120 de vida, pero -10% área.', vida: 120, bon: { dano: 0.25, area: -0.1 },
+    req: { txt: 'Sobrevive 8 minutos', stat: 'mejorTiempo', n: 480 }, precio: 300 },
 };
 
 // Enemigos (hoja LPC en assets/pj). vida/daño/vel base; el tiempo los hace más fuertes
@@ -110,6 +132,12 @@ const ENEMIGOS = {
   goblin:    { hoja: 'goblin', vida: 16, dano: 7, vel: 74, xp: 2, radio: 12 },
   lobo:      { hoja: 'lobo', vida: 40, dano: 10, vel: 66, xp: 3, radio: 14 },
   orco:      { hoja: 'orco', vida: 85, dano: 14, vel: 42, xp: 5, radio: 16 },
+  rata:      { hoja: 'rata', vida: 14, dano: 6, vel: 92, xp: 1, radio: 11 },
+  lagarto:   { hoja: 'lagarto', vida: 55, dano: 11, vel: 58, xp: 3, radio: 14 },
+  calabaza:  { hoja: 'calabaza', vida: 48, dano: 12, vel: 50, xp: 3, radio: 13 },
+  vampiro:   { hoja: 'vampiro', vida: 70, dano: 13, vel: 72, xp: 4, radio: 13, roba: true },
+  jabali:    { hoja: 'jabali', vida: 120, dano: 16, vel: 60, xp: 6, radio: 16 },
+  frankenstein: { hoja: 'frankenstein', vida: 200, dano: 20, vel: 34, xp: 9, radio: 17 },
 };
 // Oleadas por minuto: [enemigo, peso]
 const OLEADAS = [
@@ -120,6 +148,13 @@ const OLEADAS = [
   [['goblin', 2], ['lobo', 2], ['orco', 1]],
   [['esqueleto', 2], ['lobo', 2], ['orco', 1]],
   [['lobo', 2], ['orco', 2], ['goblin', 1]],
+  [['rata', 3], ['lagarto', 2], ['orco', 1]],
+  [['lagarto', 2], ['calabaza', 2], ['lobo', 1]],
+  [['calabaza', 2], ['vampiro', 2], ['jabali', 1]],
+  [['vampiro', 2], ['jabali', 2], ['rata', 2]],
+  [['jabali', 2], ['frankenstein', 1], ['vampiro', 2]],
+  [['frankenstein', 2], ['jabali', 2], ['lagarto', 2]],
+  [['frankenstein', 2], ['vampiro', 2], ['orco', 2], ['jabali', 1]],
 ];
 
 // Jefes de brecha: patrones = cargar (embiste), anillo (disparos en círculo), invocar (llama esbirros), saltar (cae sobre ti)
@@ -127,6 +162,9 @@ const JEFES = {
   minotauro: { nombre: 'Minotauro', hoja: 'minotauro', vida: 900, dano: 22, vel: 60, escala: 1.6, patrones: ['cargar', 'saltar'], elem: 'roca' },
   troll: { nombre: 'Troll del pantano', hoja: 'troll', vida: 1300, dano: 26, vel: 45, escala: 1.7, patrones: ['saltar', 'anillo'], elem: 'veneno' },
   liche: { nombre: 'Liche', hoja: 'liche', vida: 1100, dano: 20, vel: 50, escala: 1.4, patrones: ['anillo', 'invocar'], elem: 'sombra', esbirro: 'esqueleto' },
+  lobo_escarcha: { nombre: 'Lobo de escarcha', hoja: 'lobo_escarcha', vida: 1200, dano: 24, vel: 70, escala: 1.6, patrones: ['cargar', 'anillo'], elem: 'hielo', esbirro: 'lobo' },
+  rey_lagarto: { nombre: 'Rey lagarto de cristal', hoja: 'rey_lagarto', vida: 1500, dano: 26, vel: 55, escala: 1.6, patrones: ['anillo', 'saltar', 'invocar'], elem: 'rayo', esbirro: 'lagarto' },
+  jabali_ancestral: { nombre: 'Jabalí ancestral', hoja: 'jabali_ancestral', vida: 1600, dano: 30, vel: 62, escala: 1.7, patrones: ['cargar', 'saltar', 'invocar'], elem: 'viento', esbirro: 'jabali' },
   caballero: { nombre: 'Caballero sin nombre', hoja: 'caballero', vida: 1700, dano: 30, vel: 64, escala: 1.5, patrones: ['cargar', 'anillo', 'invocar'], elem: 'sombra', esbirro: 'orco' },
 };
 
@@ -138,6 +176,9 @@ const MUNDOS = {
   cripta: { nombre: 'Brecha: Cementerio de los ecos', suelo: ['#2a3240', '#323b4c', '#242b37'], detalle: '#7fd8ff', props: 'lapidas', jefe: 'liche' },
   ruinas: { nombre: 'Brecha: Ruinas del desierto eterno', suelo: ['#25223a', '#2d2946', '#1f1c31'], detalle: '#c79bff', props: 'columnas', jefe: 'caballero' },
 };
-const ORDEN_BRECHAS = ['volcan', 'pantano', 'cripta', 'ruinas'];
+MUNDOS.glaciar = { nombre: 'Brecha: Glaciar aullante', detalle: '#bfefff', jefe: 'lobo_escarcha', esbirros: ['lobo', 'esqueleto', 'rata'] };
+MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: 'rey_lagarto', esbirros: ['lagarto', 'rata', 'goblin'] };
+MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'goblin', 'lobo'] };
+const ORDEN_BRECHAS = ['volcan', 'pantano', 'glaciar', 'cripta', 'cueva', 'santuario', 'ruinas'];
 
 const AJUSTES_PARTIDA = { duracion: 15 * 60, cadaBrecha: 150, brechaAbierta: 45, jefeFinal: 'caballero' };

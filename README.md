@@ -46,6 +46,21 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 - **App:** pantalla completa, botón Atrás (pausa / cierra ventanas / pregunta al salir), actualizador que baja solo lo
   que cambió (Opciones), récords guardados en el teléfono.
 
+## v0.6
+
+- **Habilidad propia por personaje** (ya no se elige al empezar): Caminante → Tajo errante, Maga → Meteorito arcano,
+  Caballera → Escudo sagrado (bloquea golpes), Cazadora → Flechas, Nigromante → Esqueletos aliados,
+  Bárbaro → Torbellino. Cada una evoluciona (Tajo del vacío, Lluvia de estrellas, Égida, Lluvia de flechas, Legión,
+  Tormenta de acero) y solo le sale a su dueño.
+- **Progreso entre partidas:** el oro que recoges se guarda; *Mejoras* permanentes (vida, daño, velocidad,
+  experiencia, oro, alcance, recarga, segunda vida); *Logros* con premio y 3 *misiones diarias*. Cazadora, Nigromante
+  y Bárbaro se desbloquean con su logro o con oro.
+- **Opciones de gráficos:** límite de FPS (30–sin límite), calidad de efectos (alta/media/baja, también baja la
+  resolución), modo batería (automático al 20%), números de daño, temblor de cámara, DPS en vivo y contador de FPS.
+- **Más brechas y enemigos:** Glaciar aullante (Lobo de escarcha), Cueva de cristal (Rey lagarto) y Santuario
+  olvidado (Jabalí ancestral); enemigos nuevos rata, lagarto, calabaza, vampiro (se cura al morder), jabalí y
+  Frankenstein, y esbirros propios en cada brecha.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los
@@ -58,7 +73,7 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 
 ## Pendiente (siguientes fases)
 
-Sonido y música (Kenney CC0), más personajes con pasiva propia, mejoras permanentes, más brechas.
+Música (pendiente de confirmar procedencia), patrones de ataque propios para los jefes nuevos.
 
 ## Créditos
 

@@ -49,7 +49,7 @@ function actualizarInteractivos(dt) {
   for (const m of J.monedas) {
     const d = Math.hypot(p.x - m.x, p.y - 12 - m.y);
     if (d < im) { m.x += (p.x - m.x) * Math.min(1, dt * 9); m.y += (p.y - 12 - m.y) * Math.min(1, dt * 9); }
-    if (d < 12) { m.ok = true; J.oro += m.v; sonar('coin', { vol: 0.35, min: 40 }); }
+    if (d < 12) { m.ok = true; const v = m.v * (J.mulOro || 1); J.oro += v; J.oroGanado = (J.oroGanado || 0) + v; sonar('coin', { vol: 0.35, min: 40 }); }
   }
   J.monedas = J.monedas.filter(m => !m.ok);
 }
@@ -60,7 +60,7 @@ function activar(o) {
   if (o.tipo === 'santuario') {
     const b = elegir(BENDICIONES);
     if (b.k === 'vida') { p.vidaMax += b.v; curar(b.v); } else J.bon[b.k] += b.v;
-    texto(o.x, o.y - 80, d.nombre + ': ' + b.t, '#7fe0ff', true); sonar('op_achievement'); vfx('light_column_01', o.x, o.y, 0.9);
+    J.stats.santuarios++; texto(o.x, o.y - 80, d.nombre + ': ' + b.t, '#7fe0ff', true); sonar('op_achievement'); vfx('light_column_01', o.x, o.y, 0.9);
   } else if (o.tipo === 'codicia') {
     J.codicia++;
     aviso('Codicia ' + J.codicia + ': más enemigos, más oro y experiencia'); sonar('shot_dark'); vfx('dark_impact_03', o.x, o.y - 30, 1.2);
@@ -78,7 +78,7 @@ function activar(o) {
     sonar('break'); J.modo = 'elegir';
     mostrarCartas('El prisionero te enseña algo', opcionesNivel(), op => { aplicarOpcion(op); J.modo = 'juego'; });
   } else if (o.tipo === 'cofre') {
-    J.oro -= precioCofre(); J.cofres = (J.cofres || 0) + 1;
+    J.oro -= precioCofre(); J.cofres = (J.cofres || 0) + 1; J.stats.cofres++;
     sonar('chest'); J.modo = 'elegir';
     mostrarCartas('Cofre', opcionesNivel(), op => { aplicarOpcion(op); J.modo = 'juego'; });
   }

@@ -6,7 +6,7 @@ const VISTA_ALTO = 380;   // cuánto mundo se ve en vertical (en píxeles del mu
 let ESC = 1, VW = 640, VH = 360, DPR = 1;
 
 function redimensionar() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, { alta: 2, media: 1.5, baja: 1 }[typeof calidad === 'function' ? calidad() : 'alta']);
   lienzo.width = Math.round(innerWidth * DPR);
   lienzo.height = Math.round(innerHeight * DPR);
   ESC = lienzo.height / VISTA_ALTO;
@@ -73,7 +73,7 @@ function dibujarPJ(nombre, x, y, dir, cuadro, escala = 1, herido = false) {
 // ── Cámara ──
 const cam = { x: 0, y: 0, temblor: 0 };
 function aMundo() {
-  const s = cam.temblor > 0 ? cam.temblor * 6 : 0;
+  const s = cam.temblor > 0 && (typeof ajustes === 'undefined' || ajustes.temblor) ? cam.temblor * 6 : 0;
   ctx.setTransform(ESC, 0, 0, ESC, Math.round(lienzo.width / 2 - cam.x * ESC + (Math.random() - 0.5) * s), Math.round(lienzo.height / 2 - cam.y * ESC + (Math.random() - 0.5) * s));
   ctx.imageSmoothingEnabled = false;
 }

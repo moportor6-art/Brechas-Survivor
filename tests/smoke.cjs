@@ -27,9 +27,22 @@ async function main() {
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(300); await shot('2-elegir');
-  await elegirCarta(); await sleep(300); await shot('2b-habilidad');
-  await elegirCarta(); await sleep(200);
-  if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante'))) fail.push('no empezó la partida');
+  await elegirCarta(); await sleep(300);
+  if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
+  // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
+  for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro']) {
+    const r = await page.evaluate(async pj => {
+      nuevaPartida(pj); const h = PERSONAJES[pj].habilidad; J.hab[h].nivel = 5; J.hab[h].evo = true; mostrarSubida = () => {};
+      for (let i = 0; i < 30; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 40, 140); crearEnemigo('zombi', x, y); }
+      await new Promise(r => setTimeout(r, 3000)); J.p.vida = J.p.vidaMax;
+      return [h, J.kills, Object.keys(J.hab).every(k => !HABILIDADES[k].propia || HABILIDADES[k].propia === pj)];
+    }, pj);
+    if (!r[1]) fail.push(pj + ': su habilidad ' + r[0] + ' no derrotó a nadie');
+    if (!r[2]) fail.push(pj + ': tiene la habilidad propia de otro');
+  }
+  await shot('2b-personajes');
+  await page.evaluate(() => { delete window.mostrarSubida; });
+  await page.evaluate(() => nuevaPartida('caminante')); await sleep(200);
   // piloto: camina en círculos y elige la primera carta cuando sube de nivel
   const piloto = async (seg, foto) => {
     for (let i = 0; i < seg * 4; i++) {
@@ -54,17 +67,20 @@ async function main() {
   await usar('altar_jefe'); await sleep(3000);
   if (!(await page.evaluate(() => J.jefe && J.jefe.altar))) fail.push('el altar no invocó al jefe');
   await page.evaluate(() => { J.jefe.vida = 1; J.jefe.x = J.p.x + 30; J.jefe.y = J.p.y; });
-  for (let i = 0; i < 40 && !(await page.evaluate(() => /desafío/.test(document.getElementById('cartas-titulo').textContent) && J.modo === 'elegir')); i++) {
-    await page.evaluate(() => { if (J.modo === 'elegir') document.querySelector('.carta').click(); if (J.jefe) J.jefe.vida = 1; if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } }); await sleep(100);
+  for (let i = 0; i < 80 && !(await page.evaluate(() => /desafío/.test(document.getElementById('cartas-titulo').textContent) && J.modo === 'elegir')); i++) {
+    await page.evaluate(() => { if (J.modo === 'elegir' && !/desafío/.test(document.getElementById('cartas-titulo').textContent)) document.querySelector('.carta').click(); if (J.jefe) J.jefe.vida = 1; if (J.cofre) { J.p.x = J.cofre.x; J.p.y = J.cofre.y; } }); await sleep(100);
   }
-  if (!(await page.evaluate(() => /desafío/.test(document.getElementById('cartas-titulo').textContent)))) fail.push('el jefe del altar no dio recompensa');
+  if (!(await page.evaluate(() => /desafío/.test(document.getElementById('cartas-titulo').textContent)))) fail.push('el jefe del altar no dio recompensa ' + JSON.stringify(await page.evaluate(() => [J.modo, !!J.jefe, J.jefe && J.jefe.vida, !!J.cofre, document.getElementById('cartas-titulo').textContent, J.p.vida])));
   await elegirCarta(); await sleep(200);
   if (!(await page.evaluate(() => J.mundo === 'pradera' && J.modo === 'juego'))) fail.push('después del desafío no siguió la partida');
   await page.evaluate(() => { J.t = 200; J.hab.bola_fuego = J.hab.bola_fuego || { nivel: 1, t: 0, evo: false }; J.hab.cuchillas = { nivel: 3, t: 0, evo: false }; J.sigBrecha = J.t; });
   await sleep(400);
   if (!(await page.evaluate(() => !!J.portal))) fail.push('no apareció la brecha');
   await shot('4-portal');
-  await page.evaluate(() => { J.p.x = J.portal.x; J.p.y = J.portal.y; });
+  // la brecha puede cerrarse o tragarse al jugador entre llamadas: se reabre si hace falta
+  await page.evaluate(() => { if (J.mundo === 'pradera' && !J.portal) { J.sigBrecha = J.t; } });
+  await page.waitForFunction(() => J.portal || J.mundo !== 'pradera', null, { timeout: 5000 }).catch(() => {});
+  await page.evaluate(() => { if (J.portal) { J.p.x = J.portal.x; J.p.y = J.portal.y; } });
   await sleep(2200);
   const enB = await page.evaluate(() => [J.mundo, !!J.jefe]);
   if (enB[0] === 'pradera' || !enB[1]) fail.push('no entró a la brecha o no salió el jefe: ' + enB);
@@ -95,7 +111,18 @@ async function main() {
   await sleep(900);
   if (!(await page.evaluate(() => document.getElementById('fin').style.display === 'flex'))) fail.push('no terminó la partida al vencer al jefe final');
   await shot('8-fin');
-  const back = await page.evaluate(() => { document.getElementById('btn-fin').click(); return window.psBack(); });
+  if (!(await page.evaluate(() => /oro/.test(document.getElementById('fin-datos').textContent) && perfil.oro > 0))) fail.push('no se guardó el oro al terminar');
+  // mejoras permanentes, logros y ajustes
+  const comp = await page.evaluate(() => { document.getElementById('btn-fin').click(); perfil.oro += 1000; pantallaMejoras(); const b = document.querySelector('#mejoras-lista .carta:not([disabled])'); b.click(); return Object.values(perfil.mejoras).reduce((a, n) => a + n, 0); });
+  if (comp !== 1) fail.push('no se pudo comprar una mejora');
+  await shot('9-mejoras');
+  await page.evaluate(() => { pantallaLogros(); }); await shot('9b-logros');
+  if (!(await page.evaluate(() => document.querySelectorAll('#logros-lista li').length >= 15))) fail.push('faltan logros o misiones');
+  await page.evaluate(() => { menu(); opciones(); document.querySelectorAll('#op-ajustes select').forEach(s => { s.selectedIndex = s.options.length - 1; s.onchange(); }); });
+  await shot('9c-opciones');
+  await page.evaluate(() => { menu(); nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
+  await page.evaluate(() => { ajustes.calidad = 'alta'; ajustes.fps = 60; ajustes.bateria = 'auto'; guardarAjustes(); alMenu(); });
+  const back = await page.evaluate(() => window.psBack());
   if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
   await b.close(); srv.close();
   if (fail.length) { console.log('✗ FALLÓ:\n  - ' + [...new Set(fail)].join('\n  - ')); process.exit(1); }

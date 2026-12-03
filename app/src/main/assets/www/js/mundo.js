@@ -16,6 +16,12 @@ const BIOMAS_BR = {
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 4, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 2, r: [12, 17] }] },
   cripta: { rx: 380, ry: 290, rugosidad: 0.2, detalle: 1.2, separacion: 75, fuera: '#07080f', plaza: 90, deco: 52,
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 2, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 4, r: [12, 16] }] },
+  glaciar: { rx: 410, ry: 300, rugosidad: 0.4, detalle: 1.8, separacion: 80, fuera: '#0e2a3a', plaza: 95, deco: 52,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 4, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 2, r: [12, 16] }] },
+  cueva: { rx: 400, ry: 300, rugosidad: 0.5, detalle: 2.2, separacion: 78, fuera: '#05040c', plaza: 90, deco: 48,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 4, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 1, r: [10, 12] }] },
+  santuario: { rx: 430, ry: 310, rugosidad: 0.35, detalle: 1.6, separacion: 85, fuera: '#10241a', plaza: 100, deco: 50,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 5, r: [13, 17] }, { tipo: 'roca', cat: 'big', peso: 2, r: [12, 16] }] },
   ruinas: { rx: 420, ry: 300, rugosidad: 0.3, detalle: 1.4, separacion: 88, fuera: '#120a06', plaza: 100, deco: 60,
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 3, r: [14, 20] }] },
 };

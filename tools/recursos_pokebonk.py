@@ -16,6 +16,9 @@ BIOMAS = {
     'pantano': {'src': 'furia', 'fuera': 'ragelake/ground.png'},
     'cripta': {'src': 'graveyard', 'fuera': None},
     'ruinas': {'src': 'ruins', 'fuera': None},
+    'glaciar': {'src': 'glacier', 'fuera': 'ragelake/ground.png'},
+    'cueva': {'src': 'mewden', 'fuera': None},
+    'santuario': {'src': 'sanctum', 'fuera': 'ragelake/ground.png'},
 }
 ARBOLES = {'oak', 'w_oak_big', 'w_pine_tall', 'w_pine_twin', 'w_willow', 'w_maple_red', 'w_blossom', 'w_birch_gold'}
 GRANDES = {'boulder', 'arch', 'hollowlog', 'log', 'stump', 'w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_rock_moss'}

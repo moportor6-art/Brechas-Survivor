@@ -3,7 +3,13 @@
 // Web Audio con los sonidos ya decodificados. sonar(nombre) con límite por sonido (con cientos de golpes por segundo no
 // satura) y un tope de voces a la vez. El volumen se guarda en Opciones.
 const AJ_KEY = 'brechas.ajustes';
-let ajustes = { sfx: 0.7 };
+let ajustes = { sfx: 0.7, fps: 60, calidad: 'alta', bateria: 'auto', numeros: true, temblor: true, dps: false, verFps: false };
+// modo batería: con 'auto' se activa al bajar del 20% sin cargar (si el navegador deja leer la batería)
+let bateriaBaja = false;
+try { navigator.getBattery && navigator.getBattery().then(b => { const f = () => { bateriaBaja = b.level <= 0.2 && !b.charging; }; f(); b.onlevelchange = f; b.onchargingchange = f; }); } catch (e) { /* sin batería */ }
+const ahorro = () => ajustes.bateria === 'si' || (ajustes.bateria === 'auto' && bateriaBaja);
+const calidad = () => (ahorro() ? 'baja' : ajustes.calidad);
+const fpsMax = () => (ahorro() ? 30 : +ajustes.fps);
 try { Object.assign(ajustes, JSON.parse(localStorage.getItem(AJ_KEY)) || {}); } catch (e) { /* por defecto */ }
 const guardarAjustes = () => { try { localStorage.setItem(AJ_KEY, JSON.stringify(ajustes)); } catch (e) { /* sin guardado */ } };
 const SONIDOS = ['hit', 'hurt', 'xp', 'levelup', 'chest', 'coin', 'heal', 'boss', 'bossDown', 'rift', 'descend', 'quake', 'fusion', 'gameover', 'click',

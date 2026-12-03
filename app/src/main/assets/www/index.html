@@ -15,7 +15,10 @@
     <h1>BRECHAS</h1>
     <p class="sub">Sobrevive en Valdren. Entra a las brechas, vence a sus jefes y vuelve más fuerte.</p>
     <button class="btn" id="btn-jugar">Jugar</button>
+    <button class="btn" id="btn-mejoras">Mejoras</button>
+    <button class="btn gris" id="btn-logros">Logros y misiones</button>
     <button class="btn gris" id="btn-opciones">Opciones</button>
+    <p class="sub oro" id="menu-oro"></p>
     <p class="sub" id="menu-records"></p>
     <p class="creditos">Personajes: LPC (CC-BY-SA / GPL, ver CREDITOS-LPC.md) · Mundos: PokéBonk (Charcher) · Efectos: KanaWorks_AI</p>
   </div>
@@ -25,8 +28,11 @@
     <button class="btn" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-salir">Salir al menú</button>
   </div>
   <div class="pantalla" id="fin"><h2 id="fin-titulo"></h2><p class="sub" id="fin-datos"></p><button class="btn" id="btn-fin">Volver al menú</button></div>
+  <div class="pantalla" id="mejoras"><h2>Mejoras permanentes</h2><p class="sub oro" id="mejoras-oro"></p><div id="mejoras-lista"></div><button class="btn gris btn-volver">Volver</button></div>
+  <div class="pantalla" id="logros"><h2>Logros y misiones</h2><ul id="logros-lista"></ul><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="opciones">
     <h2>Opciones</h2><p class="sub" id="op-version"></p>
+    <div id="op-ajustes"></div>
     <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
     <div id="op-upd"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
     <button class="btn gris" id="btn-op-volver">Volver</button>
@@ -43,6 +49,7 @@
   <script src="js/juego.js"></script>
   <script src="js/dibujo.js"></script>
   <script src="js/interactivos.js"></script>
+  <script src="js/progreso.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>

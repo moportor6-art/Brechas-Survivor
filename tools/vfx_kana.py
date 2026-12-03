@@ -11,7 +11,8 @@ CHICOS = [e + '_impact_01' for e in E9] + ['fire_projectile_01', 'ice_projectile
           'wind_slash_01', 'water_slash_01', 'light_slash_01']
 GRANDES = ['fire_impact_03', 'dark_impact_03', 'light_impact_03', 'thunder_impact_03', 'rock_column_01', 'light_column_01', 'water_column_01',
            'thunder_strike_01', 'thunder_strike_02', 'poison_aura_01', 'light_aura_01', 'rock_charge_01', 'poison_charge_01', 'dark_charge_01',
-           'wind_vortex_01', 'light_shield_01']
+           'wind_vortex_01', 'light_shield_01', 'rock_slash_01', 'rock_impact_03', 'wind_impact_03', 'ice_impact_03', 'ice_aura_01', 'dark_aura_01',
+           'thunder_aura_01', 'water_impact_03']
 COLS = 8
 
 

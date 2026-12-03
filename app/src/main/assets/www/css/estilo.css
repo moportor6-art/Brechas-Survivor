@@ -20,3 +20,13 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 .ajuste { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .ajuste input { width: 180px; accent-color: #c79bff; }
 .retrato { width: 96px; height: 96px; align-self: center; background-size: 864px 480px; background-position: -96px -192px; image-rendering: pixelated; margin: -8px 0 -4px; }
+#mejoras-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 980px; }
+.carta.mejora { width: 210px; min-height: 96px; border-color: #ffd84a; }
+.carta.mejora em, #logros-lista em { color: #ffd84a; font-style: normal; font-weight: 700; }
+.carta:disabled { opacity: .5; }
+.oro { color: #ffd84a; font-weight: 700; opacity: 1; }
+#logros-lista { list-style: none; padding: 0; margin: 0; max-width: 620px; width: 100%; }
+#logros-lista li { margin: 4px 0; } #logros-lista li.hecho { opacity: .55; } #logros-lista h3 { color: #c79bff; margin: 10px 0 4px; }
+#op-ajustes { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 6px 18px; }
+.ajuste select { font: inherit; padding: 4px 6px; border-radius: 8px; background: #1b1530; color: #fff; border: 1px solid #c79bff; }
+.ajuste { justify-content: space-between; }

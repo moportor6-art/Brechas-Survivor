@@ -12,12 +12,13 @@ let ultGolpe = {};
 
 // opt: { rot, pasadas, sigue (objeto con x/y), dy, abajo (debajo de los personajes), alfa }
 function vfx(id, x, y, s, opt = {}) {
-  if (!J || !VIDX[id] || J.vfx.length >= MAX_VFX) return;
+  if (!J || !VIDX[id] || J.vfx.length >= { alta: MAX_VFX, media: 45, baja: 20 }[calidad()]) return;
   J.vfx.push({ id, x, y, s, t0: J.tb, rot: opt.rot || 0, pasadas: opt.pasadas || 1, sigue: opt.sigue || null, dy: opt.dy || 0, abajo: !!opt.abajo, alfa: opt.alfa || 1 });
 }
 // destello de golpe del elemento (como mucho uno cada 50 ms por elemento: con cientos de golpes no tapa la pantalla)
 function vfxGolpe(elem, x, y, s = 0.42) {
-  if (J.tb - (ultGolpe[elem] || 0) < 0.05) return;
+  const c = calidad();
+  if (c === 'baja' || J.tb - (ultGolpe[elem] || 0) < (c === 'media' ? 0.12 : 0.05)) return;   // destellos: menos con calidad media, nada en baja
   ultGolpe[elem] = J.tb;
   vfx(E2K[elem] + '_impact_01', x + azar(-4, 4), y + azar(-4, 4), s);
 }

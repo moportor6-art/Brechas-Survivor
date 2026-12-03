@@ -35,11 +35,13 @@ function dibujar() {
   const lista = J.enem.filter(e => enPantalla(e.x, e.y, 60));
   lista.push(J.p);
   for (const o of J.mapa.obst) for (const pz of piezas(o)) if (enPantalla(pz.x, pz.y, 140)) lista.push(pz);
+  for (const a of J.aliados) lista.push({ aliado: a, y: a.y });
   if (J.mundo === 'pradera') for (const o of J.cosas) if (enPantalla(o.x, o.y, 90)) lista.push({ cosa: o, y: o.y });
   lista.sort((a, b) => a.y - b.y);
   for (const e of lista) {
     if (e.obst) { dibujarPieza(e); continue; }
     if (e.cosa) { dibujarCosa(e.cosa); continue; }
+    if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); ctx.filter = 'drop-shadow(0 0 3px #9a5cff)'; dibujarPJ('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85); ctx.filter = 'none'; ctx.globalAlpha = 1; continue; }
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1), 0, 0, 6.28); ctx.fill();
     if (e === J.p) {
       if (J.p.inv > 0 && Math.floor(J.tb * 20) % 2) continue;
@@ -56,7 +58,8 @@ function dibujar() {
   // ataques
   for (const id in J.hab) if (J.hab[id].pos) for (const [x, y, a] of J.hab[id].pos)
     if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (J.hab[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
-  for (const q of J.proy) { const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  for (const q of J.proy) if (q.flecha) flecha(q.x, q.y, Math.atan2(q.vy, q.vx));
+  for (const q of J.proy) { if (q.flecha) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 9, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
@@ -84,6 +87,7 @@ function cofre(x, y) {
   ctx.fillStyle = '#7a4a1e'; ctx.fillRect(x - 10, y - 14, 20, 14); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x - 10, y - 9, 20, 2); ctx.fillRect(x - 2, y - 11, 4, 5);
   ctx.strokeStyle = '#ffd84a'; ctx.globalAlpha = 0.5 + Math.sin(J.tb * 5) * 0.4; ctx.strokeRect(x - 12, y - 16, 24, 18); ctx.globalAlpha = 1;
 }
+function flecha(x, y, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#7a5230'; ctx.fillRect(-12, -1, 18, 2); ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2); ctx.restore(); }
 function bola(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.4, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
 function cuchilla(x, y, a, c) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.57); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 0); ctx.lineTo(0, 9); ctx.lineTo(-2, 0); ctx.fill(); ctx.restore(); }
 function marca(k) {
@@ -106,17 +110,24 @@ function hud() {
   const tt = J.mundo === 'pradera' ? reloj(J.t) : MUNDOS[J.mundo].nombre;
   ctx.strokeText(tt, W / 2, 28); ctx.fillText(tt, W / 2, 28);
   ctx.textAlign = 'left'; ctx.font = 'bold 12px monospace';
-  const info = `Nv ${J.nivel}  ☠ ${J.kills}  ⟁ ${J.brechas}  ◉ ${J.oro}`;
+  const info = `Nv ${J.nivel}  ☠ ${J.kills}  ⟁ ${J.brechas}  ◉ ${Math.floor(J.oro)}`;
   ctx.strokeText(info, 10, 26); ctx.fillText(info, 10, 26);
   // vida
   ctx.fillStyle = '#3a0d14'; ctx.fillRect(10, 34, 140, 9); ctx.fillStyle = '#e8384f'; ctx.fillRect(10, 34, 140 * Math.max(0, p.vida / p.vidaMax), 9);
   ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(10, 34, 140, 9);
+  for (let i = 0; i < (p.bloqueo || 0); i++) { ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(160 + i * 12, 38, 5, 0, 6.28); ctx.fill(); }
   // habilidades y objetos
   let x = 10;
   for (const id in J.hab) { icono(x, 48, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id)); x += 22; }
   x = 10;
   for (const id in J.obj) { icono(x, 70, '#8a8aa6', J.obj[id]); x += 22; }
   for (const id of J.rel) { icono(x, 70, '#ffd84a', RELIQUIAS[id].icono); x += 22; }
+  if (ajustes.dps && J.dpsLog) {   // daño por segundo de los últimos 5 s
+    while (J.dpsLog.length && J.dpsLog[0][0] < J.tb - 5) J.dpsLog.shift();
+    const dps = Math.round(J.dpsLog.reduce((s, d) => s + d[1], 0) / 5);
+    ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText('DPS ' + dps, 10, 108); ctx.fillStyle = '#ff9f5a'; ctx.fillText('DPS ' + dps, 10, 108);
+  }
+  if (ajustes.verFps) { ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right'; ctx.fillStyle = '#9f9'; ctx.fillText(fpsVisto + ' FPS', W - 58, 24); }
   // jefe
   const jf = J.jefe;
   if (jf && !jf.muerto) {
