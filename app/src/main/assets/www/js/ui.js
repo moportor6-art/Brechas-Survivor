@@ -24,7 +24,7 @@ function carta(o) {
   if (o.tipo === 'obj') { const n = J.obj[o.id] || 0, d = OBJETOS[o.id]; return { color: '#8a8aa6', titulo: d.nombre, sub: n ? `Nivel ${n} → ${n + 1}` : 'Nuevo', txt: d.txt(d.val * (n + 1)) }; }
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
-    txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
+    txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s: ' + FORMA_TXT[formaSinergia(hab(o.a).elem, hab(o.b).elem)] + '.' };
   if (o.tipo === 'tienda') return cartaTienda(o);
   if (o.tipo === 'union') { const u = UNIONES[o.id]; return { color: '#ffd84a', color2: '#ff6a2a', titulo: 'Unión: ' + u.nombre, sub: HABILIDADES[u.a].nombre + ' + ' + HABILIDADES[u.b].nombre, txt: u.desc }; }
   if (o.tipo === 'limite') return { color: '#ff9a3a', titulo: 'Límite superado', sub: LIMITE.find(l => l.id === o.id).t, txt: 'Todo está al máximo: esta mejora se puede repetir sin fin.' };

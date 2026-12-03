@@ -187,6 +187,11 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.27
+- Cada sinergia ataca según su nombre (js/sinergias.js): Tornado ígneo/Ventisca/Tifón… un tornado que avanza y arrastra; Vapor/Humo negro/Plaga… una nube que se queda y frena; Plasma/Juicio/Electrocución… rayos en cadena; Magma/Géiser/Glaciar/Cristal… columnas que brotan del suelo; Granizo y Llama infernal… lluvia del cielo; Aurora/Purga/Arcoíris… un haz que atraviesa; Eclipse/Halo/Sol naciente… una onda (Imán terrestre y Abismo además atraen); Espectros… fantasmas que persiguen.
+- Al lanzarse se ve el nombre de la sinergia; la carta y el compendio dicen qué forma tiene.
+- Arreglo: solo los Murciélagos de sombra curan al golpear (el Enjambre también lo hacía).
+
 ## v0.26.1
 - Auditoría visual de las armas: las arrojadizas (dagas, flechas, hachas, cruces) ahora miden 1.8× y llevan contorno oscuro; órbitas (cuchillas y páginas del grimorio) más grandes; los Murciélagos de sombra son murciélagos de verdad y el Enjambre son avispas (antes eran bolitas); proyectiles elementales y la Cadena de rayos un poco más grandes.
 - El Tajo errante del Caminante es ahora una media luna de espada que barre hacia el enemigo (antes era una mancha de viento).

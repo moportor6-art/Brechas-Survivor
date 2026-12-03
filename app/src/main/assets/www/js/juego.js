@@ -437,12 +437,9 @@ function sinergias(dt) {
     s.t = 4 * st.cd();
     const e = enemigoCercano(J.p.x, J.p.y, 320); if (!e) { s.t = 0.5; continue; }
     const ea = HABILIDADES[s.a].elem, eb = HABILIDADES[s.b].elem, dano = (valorHab(s.a, 'dano') + valorHab(s.b, 'dano')) * 1.2 * st.dano(), r = 70 * st.area();
-    anillo(e.x, e.y, r, ELEMENTOS[ea].color, 0.5); anillo(e.x, e.y, r * 0.7, ELEMENTOS[eb].color, 0.5);
-    sonar('burst3', { vol: 0.7 });
-    const g3 = E2K[ea] + '_impact_03'; vfx(VFX_IDX[g3] ? g3 : E2K[ea] + '_impact_01', e.x, e.y - 16, r / 55); vfx(E2K[eb] + '_impact_01', e.x, e.y - 16, r / 45);
-    particulas(e.x, e.y, ELEMENTOS[ea].color, 10, 110); particulas(e.x, e.y, ELEMENTOS[eb].color, 10, 110);
-    cerca(e.x, e.y, r, o => { golpear(o, dano, ea, null, { sinEfecto: true }); efecto(o, ea, dano); efecto(o, eb, dano); });
+    ataqueSinergia(s, e, ea, eb, dano, r);   // cada pareja con su forma (sinergias.js)
   }
+  sinergiasFxPaso(dt);
 }
 // Esqueletos del Nigromante: van al enemigo más cercano y lo golpean; duran 8 s
 function aliados(dt) {
@@ -476,7 +473,7 @@ function moverProyectiles(dt) {
       q.tocados.add(e);
       if (q.radio) { sonar('op_boom', { vol: 0.35, min: 110 }); vfx(E2K[q.elem] + '_impact_01', q.x, q.y, q.radio / 30); particulas(q.x, q.y, ELEMENTOS[q.elem].color, 8, 90); cerca(q.x, q.y + 18, q.radio, o => golpear(o, q.dano, q.elem, q.id)); q.v = 0; return; }
       golpear(e, q.dano, q.elem, q.id);
-      if (q.busca && Math.random() < 0.3) curar(1);
+      if (q.busca && q.id === 'murcielagos' && Math.random() < 0.3) curar(1);   // solo los murciélagos curan
       if (q.perfora-- <= 0) q.v = 0;
     });
   }

@@ -465,6 +465,17 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v26)) if (v !== true) fail.push('v0.26: ' + k + ' ' + v);
+  // v0.27: cada sinergia ataca con su forma (tornado, nube, tormenta, erupción, lluvia, rayo, nova, espectros)
+  const v27 = await page.evaluate(async () => {
+    const o = {}, els = Object.keys(ELEMENTOS); let todas = true;
+    for (let i = 0; i < els.length; i++) for (let k = i + 1; k < els.length; k++) if (!FORMA_TXT[formaSinergia(els[i], els[k])]) todas = false;
+    o.todasTienenForma = todas && new Set(Object.values(FORMA_SIN).flat()).size === 36;
+    nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab = { bola_fuego: { nivel: 3, t: 99, evo: false }, cuchillas: { nivel: 3, t: 99, evo: false } };
+    J.sin = [{ a: 'bola_fuego', b: 'cuchillas', t: 0.05 }]; for (let i = 0; i < 8; i++) crearEnemigo('zombi', J.p.x + 80 + i * 6, J.p.y, { vidaX: 99 });
+    await new Promise(r => setTimeout(r, 700)); o.tornado = (J.danoPor.otros || 0) > 0;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v27)) if (!v) fail.push('v0.27: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

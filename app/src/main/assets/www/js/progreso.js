@@ -163,7 +163,7 @@ function pantallaCompendio() {
     items.map(i => `<div class="${i.ok ? '' : 'no'}">${i.ico ? `<img class="comp-ico" src="${urlIcono(i.ico)}" alt=""${i.ok ? '' : ' style="filter:brightness(0)"'}>` : ''}${i.hoja ? `<div class="mini" style="background-image:url(assets/pj/${i.hoja}.png)${i.ok ? '' : ';filter:brightness(0)'}"></div>` : ''}${i.ok ? esc(i.t) : '???'}${i.ok && i.n ? `<br><small>${i.n}</small>` : ''}</div>`).join('') + '</div>';
   const els = Object.keys(ELEMENTOS), sin = [];
   for (let i = 0; i < els.length; i++) for (let k = i + 1; k < els.length; k++) { const key = [els[i], els[k]].sort().join('+');
-    sin.push({ ok: C.sin[key], t: nombreSinergia(els[i], els[k]), n: ELEMENTOS[els[i]].nombre + ' + ' + ELEMENTOS[els[k]].nombre }); }
+    sin.push({ ok: C.sin[key], t: nombreSinergia(els[i], els[k]), n: ELEMENTOS[els[i]].nombre + ' + ' + ELEMENTOS[els[k]].nombre + ' · ' + FORMA_TXT[formaSinergia(els[i], els[k])] }); }
   $('compendio-lista').innerHTML =
     sec('Enemigos', Object.keys(ENEMIGOS).map(id => ({ ok: C.enem[id], t: NOMBRES_ENEM[id] || id, hoja: ENEMIGOS[id].hoja, n: C.enem[id] + ' derrotados' + (C.enem[id] && LORE[id] ? ' · ' + LORE[id] : '') }))) +
     sec('Jefes', Object.keys(JEFES).filter(id => id !== 'eco').map(id => ({ ok: C.enem[id], t: JEFES[id].nombre, hoja: JEFES[id].hoja, n: C.enem[id] + ' veces' + (C.enem[id] && LORE[id] ? ' · ' + LORE[id] : '') }))) +
