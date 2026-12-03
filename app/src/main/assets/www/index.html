@@ -32,6 +32,7 @@
         <button class="btn grande" id="btn-jugar"><img class="menu-ico" src="assets/iconos/map-challenge.png" alt="">Jugar</button>
         <button class="btn" id="btn-continuar" style="display:none"><img class="menu-ico" src="assets/iconos/map-portal.png" alt="">Continuar</button>
         <div class="menu-rejilla">
+          <button class="tile" id="btn-diario"><img src="assets/iconos/l-clock.png" alt=""><span>Diario</span></button>
           <button class="tile" id="btn-mejoras"><img src="assets/iconos/exp-bag.png" alt=""><span>Mejoras</span></button>
           <button class="tile" id="btn-trajes"><img src="assets/iconos/blessing.png" alt=""><span>Trajes</span></button>
           <button class="tile" id="btn-logros"><img src="assets/iconos/record.png" alt=""><span>Logros</span></button>
@@ -66,7 +67,8 @@
     <div class="pausa-botones"><button class="btn grande" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Guardar y salir</button><button class="btn gris" id="btn-rendirse">Rendirse (cobra el oro)</button></div>
   </div>
   <div class="pantalla" id="consejo"><div class="consejo-caja"><h2 id="consejo-titulo"></h2><p id="consejo-txt"></p><button class="btn" id="btn-consejo">Entendido</button></div></div>
-  <div class="pantalla" id="fin"><h2 id="fin-titulo"></h2><div class="sub" id="fin-datos"></div><button class="btn" id="btn-fin">Volver al menú</button></div>
+  <div class="pantalla" id="fin"><div class="fin-cab"><div class="retrato" id="fin-retrato"></div><div><h2 id="fin-titulo"></h2><p class="sub" id="fin-sub"></p></div></div>
+    <div class="fin-stats" id="fin-stats"></div><div class="sub" id="fin-datos"></div><button class="btn" id="btn-fin">Volver al menú</button></div>
   <div class="pantalla" id="mejoras"><h2>Mejoras permanentes</h2><p class="sub oro" id="mejoras-oro"></p><div id="mejoras-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="logros"><h2>Logros y misiones</h2><ul id="logros-lista"></ul><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="trajes"><h2>Trajes</h2><p class="sub oro" id="trajes-oro"></p><div id="trajes-lista"></div><button class="btn gris btn-volver">Volver</button></div>

@@ -10,6 +10,7 @@ const INTER = {
   baya: { spr: 'berry', n: 8, hold: 0.6, nombre: 'Arbusto de bayas', recarga: 60 },
   jaula: { spr: 'cage', n: 4, hold: 1.5, nombre: 'Prisionero' },
   cofre: { spr: null, n: 10, hold: 0.8, nombre: 'Cofre' },
+  ataud: { spr: null, n: 0, hold: 2.5, nombre: 'Ataúd sellado' },
   mercader: { spr: null, n: 3, hold: 0.8, nombre: 'Mercader errante', recarga: 45 },
 };
 // bendiciones de los santuarios (se suman durante la partida)
@@ -28,6 +29,7 @@ function generarInteractivos(semilla) {
       out.push({ tipo, x: Math.round(x), y: Math.round(y), usado: false, prog: 0, t: 0 }); i++;
     }
   }
+  ponerAtaud(out);
   return out;
 }
 
@@ -82,7 +84,8 @@ function activar(o) {
     J.oro -= precioCofre(); J.cofres = (J.cofres || 0) + 1; J.stats.cofres++;
     sonar('chest'); J.modo = 'elegir';
     mostrarCartas('Cofre', opcionesNivel(), op => { aplicarOpcion(op); J.modo = 'juego'; });
-  } else if (o.tipo === 'mercader') { o.t = d.recarga; sonar('coin'); abrirTienda(); }
+  } else if (o.tipo === 'ataud') abrirAtaud(o);
+  else if (o.tipo === 'mercader') { o.t = d.recarga; sonar('coin'); abrirTienda(); }
 }
 
 // ── Dibujo ──
@@ -95,7 +98,8 @@ function dibujarCosa(o) {
   if (d.spr) {
     const v = MUNDO_IDX._comun.objetos[d.spr];
     if (v && imgComun.complete) ctx.drawImage(imgComun, v[0], v[1], v[2], v[3], Math.round(o.x - v[2] / 2), Math.round(o.y - v[3]), v[2], v[3]);
-  } else if (o.tipo === 'mercader') dibujarPJ('bardo_t2', o.x, o.y, 'abajo', 0);
+  } else if (o.tipo === 'ataud') dibujarAtaud(o);
+  else if (o.tipo === 'mercader') dibujarPJ('bardo_t2', o.x, o.y, 'abajo', 0);
   else { ctx.save(); ctx.translate(o.x, o.y); ctx.scale(1.7, 1.7); cofre(0, 0); ctx.restore(); }
   ctx.globalAlpha = 1;
   if (o.prog > 0) {   // barra circular de activación

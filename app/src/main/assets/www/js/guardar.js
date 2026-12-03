@@ -4,7 +4,7 @@
 // pradera: si estabas dentro de una brecha vuelves a la pradera con la brecha abierta otra vez. Los enemigos no se
 // guardan (vuelven a salir); el mapa se rehace con su semilla. Al terminar la partida se borra.
 const PARTIDA_KEY = 'brechas.partida';
-const CAMPOS = ['pj', 't', 'nivel', 'xp', 'xpSig', 'kills', 'brechas', 'brechaIdx', 'sigBrecha', 'eliteT', 'final', 'hab', 'obj', 'sin', 'oro', 'oroGanado', 'mulOro',
+const CAMPOS = ['pj', 'diario', 'segadoras', 'compras', 't', 'nivel', 'xp', 'xpSig', 'kills', 'brechas', 'brechaIdx', 'sigBrecha', 'eliteT', 'final', 'hab', 'obj', 'sin', 'oro', 'oroGanado', 'mulOro',
   'cofres', 'codicia', 'bon', 'armBase', 'stats', 'cosas', 'legado', 'ult', 'ecoVisto', 'ecoActual', 'inicial', 'maldicion', 'hoja', 'tb',
   'cargas', 'danoPor', 'killsPor', 'minis', 'eventoT', 'modoJuego', 'reyT', 'arcanaInicio', 'arcanaMedio'];
 function guardarPartida() {

@@ -27,7 +27,7 @@ async function main() {
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; ajustes.arcanas = false; }); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(400); await shot('2-elegir');
-  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 9))) fail.push('no abrió Preparar');
+  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 11))) fail.push('no abrió Preparar');
   await page.evaluate(() => { prepPj = 'caminante'; }); await page.click('#prep-jugar'); await sleep(300);
   if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
@@ -236,8 +236,9 @@ async function main() {
   await page.evaluate(() => { perfil.maldicion = 0; pantallaTrajes(); }); await shot('11b-trajes');
   // cooperativo local: el jugador 2 se mueve con flechas, ataca con su habilidad, recibe daño y revive
   const co = await page.evaluate(async () => {
-    modoCoop = true; abrirPreparar(); prepPj = 'caminante'; jugarPreparar(); const p2sel = /Jugador 2/.test(document.getElementById('cartas-titulo').textContent);
-    [...document.querySelectorAll('.carta')][1].click(); modoCoop = false;
+    modoCoop = true; abrirPreparar(); prepPj = 'caminante'; pintarPreparar(); document.getElementById('x-j2').click();
+    document.querySelector('#prep-pjs [data-pj="maga"]').click(); const p2sel = prepP2 === 'maga' && prepPj === 'caminante' && !!document.querySelector('#prep-pjs .lado.j2');
+    jugarPreparar(); modoCoop = false; prepLado = 1; prepP2 = null;
     J.p.vida = J.p.vidaMax = 99999; const ms = mostrarSubida; mostrarSubida = () => {};
     const x0 = J.p2.x; teclas.add('arrowright'); await new Promise(r => setTimeout(r, 400)); teclas.delete('arrowright');
     const mueve = J.p2.x > x0 + 10;
@@ -315,6 +316,20 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v16)) if (!v) fail.push('v0.16: ' + k);
+  // v0.17: ataúdes y secretos, desafío diario, pantalla final
+  const v17 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera'; perfil.modo = 'normal'; delete perfil.stats.ataud_esqueleto; nuevaPartida('caminante'); pantalla(null);
+    const at = J.cosas.find(c => c.tipo === 'ataud'); o.ataud = !!at && !desbloqueado('esqueleto');
+    if (at) { abrirAtaud(at); o.secreto = desbloqueado('esqueleto'); }
+    const a = retoDiario('2026-12-03'), b = retoDiario('2026-12-03'), c = retoDiario('2026-12-04'); o.retoFijo = JSON.stringify(a) === JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(c);
+    jugarDiario(); const r = retoDiario(); o.diario = J.diario === fechaHoy() && J.pj === r.pj && J.mapa.id === r.mapa && !!J.hab[r.extra] && J.modoJuego === r.modo;
+    J.t = 300; J.kills = 50; finPartida(false); await new Promise(z => setTimeout(z, 700));
+    o.finDiario = perfil.diario && perfil.diario.fecha === fechaHoy() && perfil.diario.mejor > 0 && /Desafío diario/.test(document.getElementById('fin-datos').textContent);
+    o.finCasillas = document.querySelectorAll('#fin-stats .fin-casilla').length === 5 && document.getElementById('fin').classList.contains('perdio');
+    nuevaPartida('esqueleto'); pantalla(null); J.ult = 1; definitiva(); o.ultSecreto = J.proy.filter(q => q.id === 'ult').length === 24;
+    delete perfil.stats.ataud_esqueleto; return o;
+  });
+  for (const [k, v] of Object.entries(v17)) if (!v) fail.push('v0.17: ' + k);
   // sangre y ambiente oscuro: matar deja manchas en el suelo
   const sg = await page.evaluate(async () => {
     ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));

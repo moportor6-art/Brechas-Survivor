@@ -9,8 +9,8 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
     p: { x: 0, y: 0, vida: 100, vidaMax: 100, vel: 92, dir: 'abajo', paso: 0, inv: 0, fx: 0, fy: 1, revivir: false },
     hab: {}, obj: {}, rel: new Set(), sin: [],
     enem: [], proy: [], balas: [], gemas: [], vfx: [], aliados: [], retrasos: [], stats: { cofres: 0, santuarios: 0, desafios: 0 }, textos: [], parts: [], marcas: [],
-    mapa: generarMapa(String(Math.floor(Math.random() * 1e9)), MAPAS[perfil.mapa] ? perfil.mapa : 'pradera'),
-    modoJuego: MODOS[perfil.modo] ? perfil.modo : 'normal',
+    mapa: generarMapa(RETO ? RETO.semilla : String(Math.floor(Math.random() * 1e9)), RETO ? RETO.mapa : MAPAS[perfil.mapa] ? perfil.mapa : 'pradera'),
+    modoJuego: RETO ? RETO.modo : MODOS[perfil.modo] ? perfil.modo : 'normal', diario: RETO ? RETO.fecha : null,
     portal: null, guardado: null, cofre: null, jefe: null, spawnT: 0, eliteT: 60,
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
   };

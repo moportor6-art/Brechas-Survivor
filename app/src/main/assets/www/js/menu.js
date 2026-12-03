@@ -57,7 +57,7 @@ setInterval(() => {
 // ── Pantalla Preparar ──
 const ICONO_MODO = { normal: 'u-hourglass', clasico: 'l-clock', infinito: 'rift', dificil: 'maldicion' };
 const MINI_MAPA = { pradera: 'assets/ui/mapa_pradera.jpg', camposanto: 'assets/ui/mapa_camposanto.jpg' };
-let prepPj = null, prepComprar = false;
+let prepPj = null, prepComprar = false, prepP2 = null, prepLado = 1;   // en cooperativo, prepLado dice quién está eligiendo
 function abrirPreparar() {
   J = null;
   prepPj = prepPj || (PERSONAJES[perfil.ultimoPj] ? perfil.ultimoPj : 'caminante'); prepComprar = false;
@@ -69,40 +69,47 @@ function pintarPreparar() {
     <img src="${MINI_MAPA[id]}" alt=""><b>${esc(M.nombre.replace(' de Valdren', ''))}</b></button>`).join('');
   $('prep-modos').innerHTML = Object.entries(MODOS).map(([id, M]) => `<button class="tarjeta modo${perfil.modo === id ? ' sel' : ''}" data-modo="${id}">
     <img src="${urlIcono(ICONO_MODO[id])}" alt=""><b>${esc(M.nombre)}</b><small>${esc(M.desc)}</small></button>`).join('');
-  $('prep-pjs').innerHTML = Object.keys(PERSONAJES).map(id => { const ab = desbloqueado(id);
-    return `<button class="tarjeta pj${prepPj === id ? ' sel' : ''}${ab ? '' : ' bloq'}" data-pj="${id}"><div class="retrato" style="background-image:url(assets/pj/${trajeDe(id)}.png)"></div>
-      <b>${esc(PERSONAJES[id].nombre)}</b>${ab ? '' : '<i class="cinta">BLOQUEADO</i>'}</button>`; }).join('');
+  if (modoCoop && !prepP2) prepP2 = prepPj;
+  const sel = modoCoop && prepLado === 2 ? prepP2 : prepPj;
+  $('prep-pjs').innerHTML = Object.keys(PERSONAJES).map(id => { const ab = desbloqueado(id), oculto = !ab && PERSONAJES[id].secreto;
+    const marca = modoCoop ? (prepPj === id ? '<i class="lado">J1</i>' : '') + (prepP2 === id ? '<i class="lado j2">J2</i>' : '') : '';
+    return `<button class="tarjeta pj${sel === id ? ' sel' : ''}${ab ? '' : ' bloq'}${oculto ? ' secreto' : ''}" data-pj="${id}"><div class="retrato" style="background-image:url(assets/pj/${trajeDe(id)}.png)"></div>
+      <b>${oculto ? '???' : esc(PERSONAJES[id].nombre)}</b>${ab ? '' : `<i class="cinta">${oculto ? 'SECRETO' : 'BLOQUEADO'}</i>`}${marca}</button>`; }).join('');
   for (const b of $('prep-mapas').children) b.onclick = () => { perfil.mapa = b.dataset.mapa; guardarPerfil(); sonar('select'); pintarPreparar(); };
   for (const b of $('prep-modos').children) b.onclick = () => { perfil.modo = b.dataset.modo; guardarPerfil(); sonar('select'); pintarPreparar(); };
-  for (const b of $('prep-pjs').children) b.onclick = () => { prepPj = b.dataset.pj; prepComprar = false; sonar('select'); pintarPreparar(); };
+  for (const b of $('prep-pjs').children) b.onclick = () => { if (modoCoop && prepLado === 2) prepP2 = b.dataset.pj; else prepPj = b.dataset.pj; prepComprar = false; sonar('select'); pintarPreparar(); };
   // detalle del personaje elegido
-  const P = PERSONAJES[prepPj], H = HABILIDADES[P.habilidad], D = DEFINITIVAS[prepPj], ab = desbloqueado(prepPj), m = perfil.maldicion;
-  $('prep-nombre').textContent = P.nombre;
+  const P = PERSONAJES[sel], H = HABILIDADES[P.habilidad], D = DEFINITIVAS[sel], ab = desbloqueado(sel), m = perfil.maldicion, oc = !ab && P.secreto;
+  $('prep-nombre').textContent = (modoCoop ? (prepLado === 2 ? 'J2 · ' : 'J1 · ') : '') + (oc ? '???' : P.nombre);
   $('prep-info').innerHTML = `<div class="linea"><img src="${urlIcono('st-charm')}" alt=""><span><b>${P.vida}</b> de vida</span></div>
     <div class="linea"><img src="${urlIcono(ICONO_HAB[P.habilidad])}" alt=""><span><b>${esc(H.nombre)}</b> · ${esc(H.desc)}</span></div>
     <div class="linea"><img src="${urlIcono('blessing')}" alt=""><span><b>Pasiva</b> · ${esc(P.desc)}</span></div>
     <div class="linea"><img src="${urlIcono('l-star')}" alt=""><span><b>★ ${esc(D.nombre)}</b> · ${esc(D.desc)}</span></div>
-    ${ab ? '' : `<div class="linea bloq"><img src="${urlIcono('lock')}" alt=""><span>${esc(P.req.txt)} — o cómpralo</span></div>`}`;
-  $('prep-extra').innerHTML = `<button class="btn gris chico${modoCoop ? ' activo' : ''}" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>` + (maldicionLibre()
+    ${ab ? '' : `<div class="linea bloq"><img src="${urlIcono('lock')}" alt=""><span>${esc(P.req.txt)}${P.secreto ? '' : ' — o cómpralo'}</span></div>`}`;
+  $('prep-extra').innerHTML = `<button class="btn gris chico${modoCoop ? ' activo' : ''}" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>`
+    + (modoCoop ? `<span class="lados"><button class="btn gris chico${prepLado === 1 ? ' activo' : ''}" id="x-j1">Elige J1</button><button class="btn gris chico${prepLado === 2 ? ' activo' : ''}" id="x-j2">Elige J2</button></span>` : '') + (maldicionLibre()
     ? `<span class="mald"><img class="menu-ico" src="${urlIcono('maldicion')}" alt="">Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
        <small>${m ? `enemigos +${Math.round((MALD(m).vida - 1) * 100)}% vida, +${Math.round((MALD(m).dano - 1) * 100)}% daño · +${Math.round((MALD(m).oro - 1) * 100)}% oro` : 'sin maldición'}</small></span>`
     : '<small class="mald">Maldiciones: vence al Rey de las brechas</small>');
-  $('x-coop').onclick = () => { modoCoop = !modoCoop; sonar('select'); pintarPreparar(); };
+  $('x-coop').onclick = () => { modoCoop = !modoCoop; prepLado = 1; sonar('select'); pintarPreparar(); };
+  if (modoCoop) { $('x-j1').onclick = () => { prepLado = 1; sonar('select'); pintarPreparar(); }; $('x-j2').onclick = () => { prepLado = 2; sonar('select'); pintarPreparar(); }; }
   if (maldicionLibre()) {
     $('x-m-').onclick = () => { perfil.maldicion = Math.max(0, m - 1); guardarPerfil(); pintarPreparar(); };
     $('x-m+').onclick = () => { perfil.maldicion = Math.min(MALDICION_MAX, m + 1); guardarPerfil(); pintarPreparar(); };
   }
   const jb = $('prep-jugar');
-  if (ab) { jb.disabled = false; jb.textContent = modoCoop ? '¡A la brecha! (elige jugador 2)' : '¡A la brecha!'; }
+  if (ab) { const ok2 = !modoCoop || desbloqueado(prepP2) && desbloqueado(prepPj); jb.disabled = !ok2; jb.textContent = ok2 ? (modoCoop ? '¡A la brecha, juntos!' : '¡A la brecha!') : 'El otro jugador está bloqueado'; }
+  else if (P.secreto) { jb.disabled = true; jb.textContent = 'Búscalo en su ataúd'; }
   else { jb.disabled = perfil.oro < P.precio; jb.textContent = `Comprar por ${P.precio} oro`; }
 }
 function jugarPreparar() {
-  const P = PERSONAJES[prepPj];
-  if (!desbloqueado(prepPj)) {   // primero se compra
-    if (perfil.oro < P.precio) return sonar('error');
-    perfil.oro -= P.precio; perfil.comprados.push(prepPj); guardarPerfil(); sonar('op_reward'); return pintarPreparar();
+  const sel = modoCoop && prepLado === 2 ? prepP2 : prepPj, P = PERSONAJES[sel];
+  if (!desbloqueado(sel)) {   // primero se compra (los secretos no)
+    if (P.secreto || perfil.oro < P.precio) return sonar('error');
+    perfil.oro -= P.precio; perfil.comprados.push(sel); guardarPerfil(); sonar('op_reward'); return pintarPreparar();
   }
+  if (modoCoop && !(desbloqueado(prepPj) && desbloqueado(prepP2))) return sonar('error');
   perfil.ultimoPj = prepPj; guardarPerfil(); sonar('confirm');
-  if (modoCoop) return empezar(prepPj);   // el jugador 2 elige con las cartas de siempre
+  if (modoCoop) { nuevaPartida(prepPj); return iniciarCoop(prepP2); }   // los dos eligieron aquí
   nuevaPartida(prepPj); pantalla(null);
 }

@@ -156,6 +156,7 @@ const trajeDe = pj => perfil.trajes[pj] || pj;
 function pantallaTrajes() {
   let h = '';
   for (const pj in PERSONAJES) {
+    if (PERSONAJES[pj].secreto) continue;   // los secretos no tienen trajes
     h += `<div class="traje-fila"><b>${esc(PERSONAJES[pj].nombre)}</b>` + TRAJES.map(t => {
       const hoja = pj + t.suf, tiene = !t.precio || perfil.trajesComprados.includes(hoja), puesto = trajeDe(pj) === hoja;
       return `<button class="carta traje${puesto ? ' puesto' : ''}" data-h="${hoja}" data-p="${t.precio}"${!tiene && perfil.oro < t.precio ? ' disabled' : ''}>

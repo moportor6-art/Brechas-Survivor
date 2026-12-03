@@ -187,6 +187,12 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.17
+- Ataúdes sellados escondidos lejos del inicio: el de la Pradera libera a Osario (esqueleto, Cruz) y el del Camposanto al Liche (Grimorio), cada uno con su definitiva.
+- Desafío diario (botón Diario): mismo mapa, semilla, modo, personaje y arma extra para todos ese día, con puntos y récord del día.
+- Pantalla final nueva: retrato, animación de victoria/derrota, casillas de tiempo, nivel, bajas, brechas y oro con «¡Nuevo récord!».
+- Cooperativo: el jugador 2 elige su personaje dentro de Preparar (botones Elige J1 / Elige J2).
+
 ## v0.16
 - La Segadora: en Clásico, si al minuto 31 el Rey sigue vivo, llega ella (no se la puede herir y mata de un toque); cada minuto, otra más rápida.
 - Mercader errante en la Pradera: pociones, cargas de rerrolar/saltar/desterrar, imán y mejoras con el oro de la partida.

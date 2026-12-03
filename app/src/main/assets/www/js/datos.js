@@ -177,6 +177,11 @@ const PERSONAJES = {
     req: { txt: 'Usa 15 santuarios en total', stat: 'santuarios', n: 15 }, precio: 350 },
   bardo: { nombre: 'Bardo', habilidad: 'cancion', desc: '+15% recarga y +10% experiencia.', vida: 95, bon: { cd: 0.15, xp: 0.1 },
     req: { txt: 'Crea 6 sinergias en total', stat: 'sinergias', n: 6 }, precio: 400 },
+  // personajes secretos: salen de los ataúdes escondidos (extras.js). Su id es el nombre de su hoja.
+  esqueleto: { nombre: 'Osario', habilidad: 'cruz', desc: 'No siente el dolor: -3 de daño recibido y +10% daño, pero 10% más lento.', vida: 90, armadura: 3, bon: { dano: 0.1, vel: -0.1 },
+    secreto: true, req: { txt: 'Secreto: un ataúd sellado en la Pradera', stat: 'ataud_esqueleto', n: 1 }, precio: Infinity },
+  liche: { nombre: 'Liche', habilidad: 'grimorio', desc: '+20% área y -15% recarga, pero solo 75 de vida.', vida: 75, bon: { area: 0.2, cd: 0.15 },
+    secreto: true, req: { txt: 'Secreto: un ataúd sellado en el Camposanto', stat: 'ataud_liche', n: 1 }, precio: Infinity },
   // (las definitivas van abajo, en DEFINITIVAS)
 };
 
@@ -307,4 +312,6 @@ const DEFINITIVAS = {
   picaro:     { nombre: 'Sombra letal', desc: 'Invulnerable 2 s mientras apuñalas a los 12 enemigos más cercanos.' },
   druida:     { nombre: 'Bosque viviente', desc: 'Raíces atrapan 3 s a todo lo que ves y recuperas un 30% de vida.' },
   bardo:      { nombre: 'Balada heroica', desc: 'Durante 8 s tus habilidades recargan un 40% más rápido y te curas.' },
+  esqueleto:  { nombre: 'Danza macabra', desc: 'Veinticuatro cruces giran a tu alrededor y vuelven a ti.' },
+  liche:      { nombre: 'Noche eterna', desc: 'Todo lo que ves recibe daño de sombra y queda lento 4 s; te curas por cada uno.' },
 };

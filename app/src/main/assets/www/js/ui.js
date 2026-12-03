@@ -19,8 +19,8 @@ function carta(o) {
     return { color: el(o.id).color, titulo: hab(o.id).nombre, sub: o.legado ? 'Legado del eco · ' + el(o.id).nombre : n ? `Nivel ${n} → ${n + 1}` : `Nueva · ${el(o.id).nombre}`, txt: hab(o.id).desc + ' ' + el(o.id).efecto + '.' };
   }
   if (o.tipo === 'pj') { const P = PERSONAJES[o.id], H = HABILIDADES[P.habilidad], abierto = desbloqueado(o.id);
-    return { color: abierto ? ELEMENTOS[H.elem].color : '#6b6680', titulo: (abierto ? '' : '🔒 ') + P.nombre, retrato: o.id,
-      sub: abierto ? `${P.vida} de vida · ${H.nombre}` : `${P.req.txt} o ${P.precio} oro`, txt: H.desc + ' ' + P.desc, retrato: trajeDe(o.id) }; }
+    return { color: abierto ? ELEMENTOS[H.elem].color : '#6b6680', titulo: (abierto ? '' : '🔒 ') + (abierto || !P.secreto ? P.nombre : '???'), retrato: o.id,
+      sub: abierto ? `${P.vida} de vida · ${H.nombre}` : P.secreto ? P.req.txt : `${P.req.txt} o ${P.precio} oro`, txt: H.desc + ' ' + P.desc, retrato: trajeDe(o.id) }; }
   if (o.tipo === 'obj') { const n = J.obj[o.id] || 0, d = OBJETOS[o.id]; return { color: '#8a8aa6', titulo: d.nombre, sub: n ? `Nivel ${n} → ${n + 1}` : 'Nuevo', txt: d.txt(d.val * (n + 1)) }; }
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
@@ -117,18 +117,27 @@ function alMenu() { if (J && J.modo !== 'fin') { cerrarPartida(false); borrarPar
 function finPartida(gano) {
   if (J.modo === 'fin') return;
   J.modo = 'fin'; J.gano = gano; borrarPartida();
-  const r = records;
+  const r = records, antes = r.partidas ? { t: r.mejorTiempo || 0, k: r.mejorKills || 0, n: r.mejorNivel || 0 } : null;
   r.partidas = (r.partidas || 0) + 1;
   r.mejorTiempo = Math.max(r.mejorTiempo || 0, Math.floor(J.t));
   r.mejorKills = Math.max(r.mejorKills || 0, J.kills);
+  r.mejorNivel = Math.max(r.mejorNivel || 0, J.nivel);
   r.brechas = (r.brechas || 0) + J.brechas;
   if (gano) r.victorias = (r.victorias || 0) + 1;
   try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { /* sin guardado */ }
   sonar(gano ? 'op_victory' : 'gameover');
+  vibrar(gano ? 600 : 300, 1);
   $('fin-titulo').textContent = gano ? '¡Venciste al Rey de las brechas!' : 'Caíste';
+  $('fin-sub').textContent = gano ? PERSONAJES[J.pj].nombre + ' sale de la última brecha con vida.' : `La brecha reclamó a ${PERSONAJES[J.pj].nombre} a los ${reloj(J.t)}.`;
+  $('fin').classList.toggle('gano', !!gano); $('fin').classList.toggle('perdio', !gano);
+  $('fin-retrato').style.backgroundImage = `url(assets/pj/${J.hoja || J.pj}.png)`;
   const res = typeof cerrarPartida === 'function' ? cerrarPartida(gano) : null;
-  $('fin-datos').innerHTML = `Tiempo ${reloj(J.t)} · Nivel ${J.nivel} · ${J.kills} derrotados · ${J.brechas} brechas cerradas`
-    + (res ? `<br><b>+${res.oro} oro</b> (tienes ${res.total})` + res.nuevos.map(t => '<br>' + esc(t)).join('') : '') + tablaDano();
+  // casillas con récord: se marcan si superan lo mejor que tenías (en la primera partida no hay nada que superar)
+  const casilla = (ico, nom, v, rec, i) => `<div class="fin-casilla" style="animation-delay:${0.35 + i * 0.12}s"><img src="${urlIcono(ico)}" alt=""><b>${v}</b><small>${nom}</small>${rec ? '<i class="record">¡Nuevo récord!</i>' : ''}</div>`;
+  $('fin-stats').innerHTML = [['u-hourglass', 'Tiempo', reloj(J.t), antes && Math.floor(J.t) > antes.t], ['level', 'Nivel', J.nivel, antes && J.nivel > antes.n],
+    ['map-boss', 'Derrotados', J.kills, antes && J.kills > antes.k], ['map-portal', 'Brechas', J.brechas, false], ['gold', 'Oro', res ? '+' + res.oro : Math.floor(J.oroGanado || 0), false]]
+    .map((c, i) => casilla(...c, i)).join('');
+  $('fin-datos').innerHTML = cerrarDiario(gano) + (res ? `<span class="fin-oro">Tienes ${res.total} oro</span>` + res.nuevos.map(t => '<br>' + esc(t)).join('') : '') + tablaDano();
   setTimeout(() => pantalla('fin'), 600);
 }
 function menu() {
@@ -176,6 +185,7 @@ $('op-mus').value = Math.round(ajustes.mus * 100); $('op-mus-v').textContent = $
 $('op-mus').oninput = e => { ajustes.mus = e.target.value / 100; guardarAjustes(); $('op-mus-v').textContent = e.target.value + '%'; };
 document.addEventListener('click', e => { if (e.target.closest('.btn, #btn-pausa')) sonar('click', { vol: 0.6 }); });
 $('btn-jugar').onclick = () => empezar();
+$('btn-diario').onclick = jugarDiario;
 $('btn-mejoras').onclick = pantallaMejoras;
 $('btn-logros').onclick = pantallaLogros;
 for (const b of document.querySelectorAll('.btn-volver')) b.onclick = menu;

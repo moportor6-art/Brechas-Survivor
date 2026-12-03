@@ -68,3 +68,56 @@ function cartaTienda(o) {
   const t = TIENDA.find(x => x.id === o.id), pr = precioTienda(t), ok = J.oro >= pr;
   return { color: ok ? '#ffd84a' : '#6b6680', titulo: t.nombre, sub: pr + ' oro' + (ok ? '' : ' · no te alcanza'), txt: t.txt };
 }
+
+// ─── v0.17: ataúdes con personajes secretos y desafío diario ───
+// Cada mapa esconde un ataúd sellado (lejos del inicio) mientras su personaje siga bloqueado. Abrirlo lo libera para siempre.
+const ATAUDES = { pradera: 'esqueleto', camposanto: 'liche' };
+function ponerAtaud(out) {
+  const pj = ATAUDES[J.mapa.id], b = J.mapa.bounds;
+  if (!pj || desbloqueado(pj) || J.diario) return;
+  for (let i = 0; i < 400; i++) {
+    const x = azar(b.x0, b.x1), y = azar(b.y0, b.y1);
+    if (!libreEn(x, y, 30) || Math.hypot(x - J.mapa.inicio[0], y - J.mapa.inicio[1]) < 900 || out.some(o => Math.hypot(o.x - x, o.y - y) < 160)) continue;
+    out.push({ tipo: 'ataud', x: Math.round(x), y: Math.round(y), usado: false, prog: 0, t: 0, pj }); return;
+  }
+}
+function abrirAtaud(o) {
+  perfil.stats['ataud_' + o.pj] = 1; guardarPerfil();
+  aviso('¡' + PERSONAJES[o.pj].nombre + ' despierta! Ya puedes jugar con él');
+  sonar('op_achievement'); vibrar(300, 1); cam.temblor = 0.4;
+  vfx('dark_impact_03', o.x, o.y - 20, 1.6); vfx('light_column_01', o.x, o.y, 1); particulas(o.x, o.y - 10, '#b06cff', 24, 120);
+}
+function dibujarAtaud(o) {   // ataúd de madera negra con cruz de plata
+  ctx.save(); ctx.translate(o.x, o.y - 4);
+  ctx.fillStyle = '#1b0f0d'; ctx.strokeStyle = '#5a3a2a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(12, -24); ctx.lineTo(9, 6); ctx.lineTo(-9, 6); ctx.lineTo(-12, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9c3d6'; ctx.fillRect(-1.5, -26, 3, 18); ctx.fillRect(-6, -21, 12, 3);
+  ctx.globalAlpha = 0.25 + 0.2 * Math.sin(J.tb * 3); ctx.fillStyle = '#b06cff'; ctx.beginPath(); ctx.ellipse(0, 4, 18, 6, 0, 0, 6.28); ctx.fill();
+  ctx.restore();
+}
+
+// Desafío diario: misma semilla de mapa, mismo mapa, modo y personaje para todos ese día; récord propio por fecha.
+let RETO = null;
+const fechaHoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function retoDiario(fecha = fechaHoy()) {
+  let h = 2166136261; for (const c of fecha) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;   // FNV-1a
+  const tomar = arr => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return arr[h % arr.length]; };
+  const pjs = Object.keys(PERSONAJES).filter(k => !PERSONAJES[k].secreto);
+  const r = { fecha, semilla: 'diario-' + fecha, mapa: tomar(Object.keys(MAPAS)), modo: tomar(['normal', 'normal', 'dificil']), pj: tomar(pjs) };
+  r.extra = tomar(Object.keys(HABILIDADES).filter(k => !Object.values(PERSONAJES).some(P => P.habilidad === k)));   // arma extra del día
+  return r;
+}
+const puntosReto = gano => Math.floor(J.t) * 2 + J.kills + J.nivel * 10 + J.brechas * 50 + (gano ? 1000 : 0);
+function jugarDiario() {
+  RETO = retoDiario(); sonar('confirm');
+  nuevaPartida(RETO.pj); J.diario = RETO.fecha;
+  if (!J.hab[RETO.extra]) J.hab[RETO.extra] = { nivel: 1, t: 1, evo: false };
+  RETO = null; pantalla(null); aviso('Desafío diario · ' + fechaHoy());
+}
+// guarda el récord del día y devuelve la línea para la pantalla final
+function cerrarDiario(gano) {
+  if (!J.diario) return '';
+  const pts = puntosReto(gano), d = perfil.diario && perfil.diario.fecha === J.diario ? perfil.diario : { fecha: J.diario, mejor: 0, intentos: 0 };
+  const nuevo = pts > d.mejor; d.intentos++; if (nuevo) d.mejor = pts; perfil.diario = d; guardarPerfil();
+  return `<div class="fin-reto">Desafío diario: <b>${pts}</b> puntos ${nuevo ? '<i class="record">¡Nuevo récord del día!</i>' : `(récord de hoy ${d.mejor})`}</div>`;
+}

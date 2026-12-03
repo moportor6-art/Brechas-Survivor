@@ -125,3 +125,24 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 }
 #btn-vel { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 60px; width: 46px; height: 40px; border-radius: 10px; border: 2px solid #fff5; background: #0007; color: #fff; font: 800 13px monospace; display: none; }
 #btn-vel.on { border-color: #ffd84a; color: #ffd84a; }
+/* v0.17: pantalla final con animación y récords, desafío diario, secretos, cooperativo en Preparar */
+.menu-rejilla { grid-template-columns: repeat(6, 1fr); }
+.fin-cab { display: flex; align-items: center; gap: 14px; animation: finCae .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.fin-cab .retrato { margin: 0; border-radius: 50%; background-color: #0008; box-shadow: 0 0 0 3px #ffd84a55; }
+#fin.perdio .fin-cab .retrato { filter: grayscale(.7) brightness(.7); box-shadow: 0 0 0 3px #a0202a88; }
+#fin.perdio h2 { color: #ff5a5a; text-shadow: 0 0 18px #a0001a; }
+#fin.gano h2 { text-shadow: 0 0 18px #ffb400; animation: brillo 1.6s ease-in-out infinite alternate; }
+#fin.gano { background: radial-gradient(#4a3008cc, #070405f4); }
+.fin-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.fin-casilla { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 92px; padding: 8px 10px 6px; border: 2px solid #ffffff22; border-radius: 10px; background: #0008; animation: finSube .45s ease-out both; }
+.fin-casilla img { width: 28px; height: 28px; image-rendering: pixelated; } .fin-casilla b { font-size: 20px; color: #fff; } .fin-casilla small { opacity: .7; }
+.record { position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-4deg); white-space: nowrap; font: 800 10px sans-serif; font-style: normal; color: #1a0c0e; background: #ffd84a; padding: 2px 6px; border-radius: 6px; animation: recLatido 1s infinite; }
+@keyframes recLatido { 50% { transform: translateX(-50%) rotate(-4deg) scale(1.12); } }
+.fin-reto { position: relative; margin: 10px 0 4px; } .fin-reto .record { position: static; transform: none; display: inline-block; animation: latido 1s infinite; }
+.fin-oro { font-weight: 800; color: #ffd84a; }
+@keyframes finCae { from { transform: translateY(-40px) scale(.8); opacity: 0; } }
+@keyframes finSube { from { transform: translateY(16px); opacity: 0; } }
+@keyframes brillo { to { text-shadow: 0 0 30px #ffe27a, 0 0 6px #fff; } }
+.tarjeta.pj.secreto .retrato { filter: brightness(0) drop-shadow(0 0 4px #b06cff); }
+.tarjeta.pj { position: relative; } .lado { position: absolute; top: 2px; left: 2px; font: 800 10px sans-serif; font-style: normal; background: #ffd84a; color: #1a0c0e; padding: 1px 4px; border-radius: 4px; }
+.lado.j2 { left: auto; right: 2px; background: #7fd8ff; } .lados { display: inline-flex; gap: 4px; }
