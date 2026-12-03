@@ -15,3 +15,7 @@ Convertidas a OGG para la app.
 ## Iconos
 
 `assets/iconos/`: reliquias e iconos de interfaz de PokéBonk (Charcher / JayElDragon), con permiso. Se usan para elementos, habilidades, objetos, reliquias, mejoras, logros, estados de los enemigos, el cofre y el menú. Se dejaron fuera los que llevan marcas de Pokémon.
+
+## Monstruos
+
+`assets/pj/m_*.png` (babas, murciélagos, fantasmas, fuegos fatuos, ojo, seta): diseños originales de Brechas dibujados píxel a píxel con `tools/monstruos.py` y validados/exportados con PixelHand (github.com/SirLichDevCraft/PixelHand, MIT).

@@ -127,7 +127,8 @@ function pantallaLogros() {
 
 // ── Compendio: enemigos, jefes, habilidades, evoluciones y sinergias descubiertas ──
 const NOMBRES_ENEM = { zombi: 'Zombi', esqueleto: 'Esqueleto', goblin: 'Goblin', lobo: 'Lobo', orco: 'Orco', rata: 'Rata gigante', lagarto: 'Hombre lagarto',
-  calabaza: 'Calabaza maldita', vampiro: 'Vampiro', jabali: 'Jabalí', frankenstein: 'Frankenstein' };
+  calabaza: 'Calabaza maldita', vampiro: 'Vampiro', jabali: 'Jabalí', frankenstein: 'Frankenstein', baba: 'Baba del prado', murcielago: 'Murciélago',
+  cristalino: 'Murciélago de cristal', fantasma: 'Fantasma', fatuo: 'Fuego fatuo', escarcha: 'Fatuo de escarcha', magma: 'Baba de magma', lodo: 'Lodo podrido', ojo: 'Ojo errante', seta: 'Seta andante' };
 function pantallaCompendio() {
   const C = perfil.comp, sec = (titulo, items) => `<h3>${titulo} · ${items.filter(i => i.ok).length}/${items.length}</h3><div class="comp">` +
     items.map(i => `<div class="${i.ok ? '' : 'no'}">${i.ico ? `<img class="comp-ico" src="${urlIcono(i.ico)}" alt=""${i.ok ? '' : ' style="filter:brightness(0)"'}>` : ''}${i.hoja ? `<div class="mini" style="background-image:url(assets/pj/${i.hoja}.png)${i.ok ? '' : ';filter:brightness(0)'}"></div>` : ''}${i.ok ? esc(i.t) : '???'}${i.ok && i.n ? `<br><small>${i.n}</small>` : ''}</div>`).join('') + '</div>';

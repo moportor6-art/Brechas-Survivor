@@ -124,7 +124,7 @@ function matar(e) {
 function crearEnemigo(tipo, x, y, opt = {}) {
   const d = ENEMIGOS[tipo], M = MALD(J.maldicion || 0), f = (1 + J.t / 60 * 0.22) * M.vida;
   const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano, vel: d.vel * azar(0.9, 1.1) * M.vel,
-    xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: opt.escala || 1, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
+    xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: (opt.escala || 1) * (d.escala || 1), mov: d.mov, fase: Math.random() * 6.28, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
   e.vidaMax = e.vida;
   J.enem.push(e);
   return e;
@@ -154,8 +154,10 @@ function moverEnemigos(dt) {
     const dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
     let v = e.vel * (e.lento > 0 ? 0.5 : 1);
     if (e.lento > 0) e.lento -= dt;
+    if (e.mov === 'salto') v *= 0.25 + 1.6 * Math.max(0, Math.sin(J.tb * 4.5 + e.fase));   // a brincos
     e.x += dx / l * v * dt; e.y += dy / l * v * dt;
-    e.paso += v * dt / 9; e.dir = dirDe(dx, dy);
+    if (e.mov === 'vuelo') { const z = Math.sin(J.tb * 6 + e.fase) * 55 * dt; e.x += -dy / l * z; e.y += dx / l * z; }   // zigzag
+    e.paso += v * dt / 9 + (e.mov && e.mov !== 'salto' ? dt * 7 : 0); e.dir = dirDe(dx, dy);   // los que vuelan aletean siempre
     enSuelo(e, e.radio * 0.7);
     if (l < e.radio + 10) { if (p === J.p) tocarJugador(e); else tocarP2(e); }
     // lejos de la pantalla: se reubica cerca (no se acumulan atrás)

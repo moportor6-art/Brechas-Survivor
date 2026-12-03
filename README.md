@@ -116,6 +116,13 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 - Efectos KanaWorks más cortos (golpes 0.5 s en vez de 2.1 s) y con desvanecido; partículas redondas con brillo que
   caen y se apagan; brillos de cristales suaves. Arreglado: el personaje caminando hacia arriba se veía de frente.
 
+## v0.9.4 — monstruos propios
+
+- 10 monstruos no humanos dibujados píxel a píxel (`tools/monstruos.py` + PixelHand): baba del prado, de magma y
+  lodo podrido (avanzan a brincos), murciélago y murciélago de cristal (zigzag), fantasma, fuego fatuo, fatuo de
+  escarcha y ojo errante (flotan translúcidos) y seta andante. Cada brecha tiene ahora sus esbirros propios.
+- Jefes y élites con aura de su elemento bajo los pies.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

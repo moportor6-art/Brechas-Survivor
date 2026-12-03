@@ -155,13 +155,24 @@ const ENEMIGOS = {
   vampiro:   { hoja: 'vampiro', vida: 70, dano: 13, vel: 72, xp: 4, radio: 13, roba: true },
   jabali:    { hoja: 'jabali', vida: 120, dano: 16, vel: 60, xp: 6, radio: 16 },
   frankenstein: { hoja: 'frankenstein', vida: 200, dano: 20, vel: 34, xp: 9, radio: 17 },
+  // monstruos no humanos (tools/monstruos.py con PixelHand). mov: salto (avanza a brincos), vuelo (zigzag), flota (ondula y es translúcido)
+  baba:       { hoja: 'm_baba', vida: 14, dano: 5, vel: 50, xp: 1, radio: 11, mov: 'salto' },
+  murcielago: { hoja: 'm_murcielago', vida: 10, dano: 5, vel: 96, xp: 1, radio: 9, mov: 'vuelo' },
+  cristalino: { hoja: 'm_cristalino', vida: 26, dano: 8, vel: 100, xp: 2, radio: 9, mov: 'vuelo', escala: 1.15 },
+  fantasma:   { hoja: 'm_fantasma', vida: 32, dano: 9, vel: 56, xp: 2, radio: 11, mov: 'flota', escala: 1.15 },
+  fatuo:      { hoja: 'm_fatuo', vida: 26, dano: 9, vel: 72, xp: 2, radio: 9, mov: 'flota', escala: 1.25 },
+  escarcha:   { hoja: 'm_escarcha', vida: 28, dano: 9, vel: 70, xp: 2, radio: 9, mov: 'flota', escala: 1.25 },
+  magma:      { hoja: 'm_magma', vida: 44, dano: 11, vel: 42, xp: 3, radio: 12, mov: 'salto', escala: 1.2 },
+  lodo:       { hoja: 'm_lodo', vida: 38, dano: 9, vel: 44, xp: 3, radio: 12, mov: 'salto', escala: 1.2 },
+  ojo:        { hoja: 'm_ojo', vida: 36, dano: 10, vel: 52, xp: 3, radio: 11, mov: 'flota', escala: 1.15 },
+  seta:       { hoja: 'm_seta', vida: 32, dano: 8, vel: 48, xp: 2, radio: 11, escala: 1.15 },
 };
 // Oleadas por minuto: [enemigo, peso]
 const OLEADAS = [
-  [['zombi', 1]],
-  [['zombi', 3], ['esqueleto', 1]],
-  [['zombi', 2], ['esqueleto', 2], ['goblin', 1]],
-  [['esqueleto', 2], ['goblin', 2], ['lobo', 1]],
+  [['zombi', 1], ['baba', 1]],
+  [['zombi', 3], ['esqueleto', 1], ['baba', 2]],
+  [['zombi', 2], ['esqueleto', 2], ['goblin', 1], ['murcielago', 2]],
+  [['esqueleto', 2], ['goblin', 2], ['lobo', 1], ['murcielago', 2]],
   [['goblin', 2], ['lobo', 2], ['orco', 1]],
   [['esqueleto', 2], ['lobo', 2], ['orco', 1]],
   [['lobo', 2], ['orco', 2], ['goblin', 1]],
@@ -193,12 +204,12 @@ const MUNDOS = {
   cripta: { nombre: 'Brecha: Cementerio de los ecos', suelo: ['#2a3240', '#323b4c', '#242b37'], detalle: '#7fd8ff', props: 'lapidas', jefe: 'liche' },
   ruinas: { nombre: 'Brecha: Ruinas del desierto eterno', suelo: ['#25223a', '#2d2946', '#1f1c31'], detalle: '#c79bff', props: 'columnas', jefe: 'caballero' },
 };
-MUNDOS.glaciar = { nombre: 'Brecha: Glaciar aullante', detalle: '#bfefff', jefe: 'lobo_escarcha', esbirros: ['lobo', 'esqueleto', 'rata'] };
-MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: 'rey_lagarto', esbirros: ['lagarto', 'rata', 'goblin'] };
-MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'goblin', 'lobo'] };
+MUNDOS.glaciar = { nombre: 'Brecha: Glaciar aullante', detalle: '#bfefff', jefe: 'lobo_escarcha', esbirros: ['lobo', 'escarcha', 'rata', 'escarcha'] };
+MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: 'rey_lagarto', esbirros: ['lagarto', 'cristalino', 'rata', 'cristalino'] };
+MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'seta', 'goblin', 'seta'] };
 // El Eco del caído: tu partida anterior vuelve como jefe (hoja, nombre y ataques salen de esa partida)
 JEFES.eco = { nombre: 'Eco del caído', hoja: 'caminante', vida: 1000, dano: 24, vel: 70, escala: 1.35, patrones: ['cargar', 'anillo'], elem: 'sombra', esbirro: 'esqueleto' };
-MUNDOS.eco = { nombre: 'Brecha: Eco del caído', detalle: '#b8c7ff', jefe: 'eco', esbirros: ['esqueleto', 'zombi', 'vampiro'], bioma: 'cripta' };
+MUNDOS.eco = { nombre: 'Brecha: Eco del caído', detalle: '#b8c7ff', jefe: 'eco', esbirros: ['fantasma', 'ojo', 'vampiro'], bioma: 'cripta' };
 
 // Anomalías: cada brecha puede venir alterada. Más riesgo = más premio (oro y una carta extra desde riesgo 2)
 const ANOMALIAS = {
@@ -211,6 +222,12 @@ const ANOMALIAS = {
   volatil:   { nombre: 'Volátil', desc: 'Los enemigos explotan al morir.', color: '#ffb02e', riesgo: 2, peso: 2 },
   colosal:   { nombre: 'Jefe colosal', desc: 'El jefe tiene +70% de vida y pega más fuerte.', color: '#ff2e6a', riesgo: 3, peso: 1 },
 };
+
+// esbirros de los primeros mundos (antes salían los genéricos)
+MUNDOS.volcan.esbirros = ['fatuo', 'magma', 'goblin', 'fatuo'];
+MUNDOS.pantano.esbirros = ['lodo', 'zombi', 'lodo', 'rata'];
+MUNDOS.cripta.esbirros = ['fantasma', 'esqueleto', 'murcielago', 'fantasma'];
+MUNDOS.ruinas.esbirros = ['ojo', 'esqueleto', 'ojo', 'calabaza'];
 
 const ORDEN_BRECHAS = ['volcan', 'pantano', 'glaciar', 'cripta', 'cueva', 'santuario', 'ruinas'];
 

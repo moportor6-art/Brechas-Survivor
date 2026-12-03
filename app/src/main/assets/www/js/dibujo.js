@@ -44,6 +44,10 @@ function dibujar() {
     if (e.p2) { dibujarP2(e.p2); continue; }
     if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); dibujarPJTinte('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85, '#9a5cff', 0.35); ctx.globalAlpha = 1; continue; }
     sombra(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1));
+    if (e.jefe || e.escala >= 1.4) {   // jefes y élites: aura del color de su elemento que late bajo los pies
+      const col = e.jefe ? (e.eco ? '#b8c7ff' : ELEMENTOS[e.def.elem].color) : '#ff5a5a', r = 22 * e.escala * (1 + Math.sin(J.tb * 4) * 0.08);
+      ctx.imageSmoothingEnabled = true; ctx.globalAlpha = e.jefe ? 0.55 : 0.35; ctx.drawImage(brillo(col), e.x - r, e.y - r * 0.4, r * 2, r * 0.8); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+    }
     if (e === J.p) {
       if (J.p.inv > 0 && Math.floor(J.tb * 20) % 2) continue;
       const anda = direccion()[0] || direccion()[1];
@@ -53,6 +57,8 @@ function dibujar() {
       if (e.flash > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#ffffff', 0.5);   // golpe: destello blanco
       else if (e.inmune > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#9fd8ff', 0.55);
       else if (e.eco) { ctx.globalAlpha = 0.82; dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#c8d6ff', 0.55); ctx.globalAlpha = 1; }
+      else if (e.mov === 'flota') { ctx.globalAlpha = 0.85; dibujarPJ(e.hoja, e.x, e.y - 3 + Math.sin(J.tb * 3 + e.fase) * 2, e.dir, cu, e.escala); ctx.globalAlpha = 1; }
+      else if (e.mov === 'vuelo') dibujarPJ(e.hoja, e.x, e.y - 6 + Math.sin(J.tb * 8 + e.fase) * 2, e.dir, cu, e.escala);
       else dibujarPJ(e.hoja, e.x, e.y, e.dir, cu, e.escala);
       // estados sobre la cabeza: quemado, envenenado, ralentizado, atrapado
       const est = [];
