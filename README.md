@@ -153,6 +153,17 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 - **Braseros** en la pradera: velas que se rompen con los ataques y sueltan un powerup (la puntería no los elige).
 - Caballera: Escudo sagrado más fuerte (era la que menos aguantaba en las simulaciones).
 
+## v0.13 — modos, Camposanto y jefes duros
+
+- **Modos:** Normal (15 min), **Clásico** (30 min, oleadas a mitad de ritmo), **Infinito** (sin final; el Rey vuelve
+  cada 10 min) y **Difícil** (+60% vida, +35% daño, más rápidos y más enemigos, +60% oro). Se eligen arriba al elegir personaje.
+- **Segundo mapa: el Camposanto de Valdren** (arte de cementerio de PokéBonk + ruinas): más oscuro, con niebla, música
+  de cripta y oleadas propias (fantasmas, arañas, manos, cabezas, abominaciones…).
+- **Jefes:** su vida escala con el tiempo y tu nivel (antes al minuto 12 caían en 1 s; ahora ~17–25 s) y a media vida
+  **se enfurecen** (atacan 50% más seguido y corren más). Los enemigos comunes también endurecen más pasados los 10 min.
+- Cofres de élite: 1, 2 o 3 premios seguidos (como los cofres de Vampire Survivors). 3 logros nuevos (Clásico,
+  Difícil, 25 min en Infinito).
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

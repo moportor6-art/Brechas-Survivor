@@ -88,11 +88,15 @@ function empezar(p1 = null) {
   });
   if (p1) return;
   const ex = $('cartas-extra'), m = perfil.maldicion;
-  ex.innerHTML = `<button class="btn gris chico" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>` + (maldicionLibre()
+  const MO = MODOS[perfil.modo], MA = MAPAS[perfil.mapa];
+  ex.innerHTML = `<button class="btn gris chico" id="x-modo">⏱ Modo: ${MO.nombre}</button><button class="btn gris chico" id="x-mapa">🗺 Mapa: ${MA.nombre.replace(' de Valdren', '')}</button><small class="mald">${esc(MO.desc)}</small><button class="btn gris chico" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>` + (maldicionLibre()
     ? `<span class="mald"><img class="menu-ico" src="${urlIcono('maldicion')}" alt="">Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
        <small>${m ? `enemigos +${Math.round((MALD(m).vida - 1) * 100)}% vida, +${Math.round((MALD(m).dano - 1) * 100)}% daño · +${Math.round((MALD(m).oro - 1) * 100)}% oro` : 'sin maldición'}</small></span>`
     : '<small class="mald">☠ Maldiciones: vence al Rey de las brechas</small>');
   $('x-coop').onclick = () => { modoCoop = !modoCoop; sonar('select'); empezar(); };
+  const sig = (obj, k) => { const ks = Object.keys(obj); return ks[(ks.indexOf(k) + 1) % ks.length]; };
+  $('x-modo').onclick = () => { perfil.modo = sig(MODOS, perfil.modo); guardarPerfil(); sonar('select'); empezar(); };
+  $('x-mapa').onclick = () => { perfil.mapa = sig(MAPAS, perfil.mapa); guardarPerfil(); sonar('select'); empezar(); };
   if (maldicionLibre()) {
     $('x-m-').onclick = () => { perfil.maldicion = Math.max(0, m - 1); guardarPerfil(); empezar(); };
     $('x-m+').onclick = () => { perfil.maldicion = Math.min(MALDICION_MAX, m + 1); guardarPerfil(); empezar(); };

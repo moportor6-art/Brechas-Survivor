@@ -12,6 +12,7 @@ function pistaQueToca() {
   if (J.jefe && J.jefe.final && !J.jefe.muerto) return 'jefe_final';
   if (J.mundo !== 'pradera') return PISTAS_MUNDO[J.mundo] || 'jefe';
   if (J.jefe && !J.jefe.muerto) return 'jefe';
+  if (J.mapa && J.mapa.id === 'camposanto') return 'cripta';   // el camposanto suena a cripta
   return praderaN % 2 ? 'pradera2' : 'pradera';
 }
 function ponerPista(n) {

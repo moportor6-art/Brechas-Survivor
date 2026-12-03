@@ -9,7 +9,8 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
     p: { x: 0, y: 0, vida: 100, vidaMax: 100, vel: 92, dir: 'abajo', paso: 0, inv: 0, fx: 0, fy: 1, revivir: false },
     hab: {}, obj: {}, rel: new Set(), sin: [],
     enem: [], proy: [], balas: [], gemas: [], vfx: [], aliados: [], retrasos: [], stats: { cofres: 0, santuarios: 0, desafios: 0 }, textos: [], parts: [], marcas: [],
-    mapa: generarMapa(String(Math.floor(Math.random() * 1e9)), 'pradera'),
+    mapa: generarMapa(String(Math.floor(Math.random() * 1e9)), MAPAS[perfil.mapa] ? perfil.mapa : 'pradera'),
+    modoJuego: MODOS[perfil.modo] ? perfil.modo : 'normal',
     portal: null, guardado: null, cofre: null, jefe: null, spawnT: 0, eliteT: 60,
     sigBrecha: AJUSTES_PARTIDA.cadaBrecha, brechaIdx: 0, final: false, tb: 0, aviso: null,
   };
@@ -22,7 +23,7 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
   perfil.comp.hab[J.inicial = inicial] = 1;
   J.oroGanado = 0; J.mulOro = 1; J.ult = 0; J.furia = 0; J.balada = 0; J.levantar = 0; J.anom = null; J.legado = null; J.ecoActual = false;
   if (typeof aplicarMejoras === 'function') aplicarMejoras();   // mejoras permanentes (progreso.js)
-  J.maldicion = maldicionLibre() ? perfil.maldicion : 0; J.mulOro *= MALD(J.maldicion).oro; J.hoja = trajeDe(pj);
+  J.maldicion = maldicionLibre() ? perfil.maldicion : 0; J.mulOro *= MALD(J.maldicion).oro * MODOS[J.modoJuego].oro; J.hoja = trajeDe(pj);
 }
 
 // ── Estadísticas del jugador (objetos y reliquias) ──
@@ -125,8 +126,10 @@ function matar(e) {
 
 // ── Enemigos ──
 function crearEnemigo(tipo, x, y, opt = {}) {
-  const d = ENEMIGOS[tipo], M = MALD(J.maldicion || 0), f = (1 + J.t / 60 * 0.22) * M.vida;
-  const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano, vel: d.vel * azar(0.9, 1.1) * M.vel,
+  const d = ENEMIGOS[tipo], M = MALD(J.maldicion || 0), MO = MODOS[J.modoJuego] || MODOS.normal;
+  // la vida crece lineal y, pasados los 10 min, cada vez más rápido (si no, al final todo muere de un golpe)
+  const f = (1 + J.t / 60 * 0.22 + Math.pow(Math.max(0, J.t - 600) / 60, 1.35) * 0.12) * M.vida * MO.vida;
+  const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano * MO.dano, vel: d.vel * azar(0.9, 1.1) * M.vel * (MO.vel || 1),
     xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: (opt.escala || 1) * (d.escala || 1), mov: d.mov, fase: Math.random() * 6.28, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
   e.vidaMax = e.vida;
   J.enem.push(e);
@@ -137,8 +140,10 @@ function aparecer(dt) {
   J.spawnT -= dt;
   if (J.spawnT > 0) return;
   const m = Math.floor(J.t / 60);
-  J.spawnT = Math.max(0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion;
-  const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia)), ola = OLEADAS[Math.min(m, OLEADAS.length - 1)];
+  J.spawnT = Math.max(J.t > 1200 ? 0.16 : 0.25, 1.0 - m * 0.06) / MALD(J.maldicion || 0).aparicion / (MODOS[J.modoJuego] || MODOS.normal).aparicion;
+  const tanda = Math.round((1 + Math.floor(m / 3)) * (1 + 0.25 * J.codicia)), LISTA = J.mapa.id === 'camposanto' ? OLEADAS_CAMPOSANTO : OLEADAS;
+  // en Clásico (30 min) las oleadas avanzan a la mitad de velocidad; en Infinito se quedan en la última y crece la vida
+  const iOla = J.modoJuego === 'clasico' ? Math.floor(m / 2) : m, ola = LISTA[Math.min(Math.floor(iOla * LISTA.length / 15), LISTA.length - 1)];
   for (let i = 0; i < tanda; i++) {
     const r = Math.hypot(VW, VH) / 2 + 30, [x, y] = puntoLibre(J.p.x, J.p.y, r, r + 60);
     crearEnemigo(elegirPeso(ola), x, y);
@@ -199,7 +204,9 @@ function tocarJugador(e) {
 
 // ── Jefes ──
 function crearJefe(id, x, y, final = false) {
-  const d = JEFES[id], f = (final ? 2.2 : 1 + J.brechas * 0.35) * MALD(J.maldicion || 0).vida;
+  const d = JEFES[id], MO = MODOS[J.modoJuego] || MODOS.normal;
+  // los jefes escalan con el tiempo y con tu nivel (antes con los minutos y el equipo caían en segundos)
+  const f = (final ? 2.2 : 1 + J.brechas * 0.35) * (1 + J.t / 60 * 0.18) * Math.pow(1 + Math.max(0, J.nivel - 15) * 0.1, 1.5) * MALD(J.maldicion || 0).vida * MO.vida;
   const e = { tipo: id, hoja: d.hoja, x, y, vida: d.vida * f, dano: d.dano * (final ? 1.4 : 1), vel: d.vel, radio: 16 * d.escala, escala: d.escala * (final ? 1.25 : 1),
     jefe: true, final, nombre: final ? 'Rey de las brechas' : d.nombre, paso: 0, dir: 'abajo', flash: 0, ia: { t: 2, fase: 'andar' }, def: d };
   e.vidaMax = e.vida;
@@ -210,7 +217,10 @@ function crearJefe(id, x, y, final = false) {
 }
 function iaJefe(e, dt) {
   const p = J.p, ia = e.ia, dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
-  ia.t -= dt;
+  if (!e.enfurecido && e.vida < e.vidaMax * 0.5) {   // a media vida se enfurece: ataca más seguido y corre más
+    e.enfurecido = true; e.vel *= 1.25; aviso('¡' + e.nombre + ' se enfurece!'); sonar('boss'); vfx('fire_impact_03', e.x, e.y - 24, 1.2 * e.escala); cam.temblor = 0.3;
+  }
+  ia.t -= dt * (e.enfurecido ? 1.5 : 1);
   if (e.inmune > 0) e.inmune -= dt;
   if (ia.fase === 'andar') {
     const v = e.vel * (e.lento > 0 ? 0.7 : 1); if (e.lento > 0) e.lento -= dt;
@@ -560,7 +570,7 @@ function salirBrecha() {
   J.enem = g.enem; J.gemas = g.gemas; J.monedas = g.monedas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
   J.mundo = 'pradera'; J.anom = null; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
   J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha;
-  aviso('Vuelves a la Pradera de Valdren');
+  aviso('Vuelves a ' + (MAPAS[J.mapa.id] || MAPAS.pradera).nombre);
   for (const a of J.aliados) { a.x = J.p.x + azar(-20, 20); a.y = J.p.y + azar(-10, 10); } llevarP2();
 }
 function aviso(t) { J.aviso = { t, v: 3 }; }
@@ -584,7 +594,10 @@ function paso(dt) {
     J.t += dt; J.eliteT -= dt;
     aparecer(dt);
     if (J.eliteT <= 0) { J.eliteT = 60; const [ex, ey] = puntoLibre(p.x, p.y, 280, 340); const el = hacerElite(crearEnemigo('orco', ex, ey, { vidaX: 8, xpX: 12, escala: 1.4 })); aviso('¡Un orco ' + AFIJOS[el.afijo].nombre.toLowerCase() + ' se acerca!'); sonar('op_warn'); }
-    if (!J.final && J.t >= AJUSTES_PARTIDA.duracion) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy, true); aviso('¡El Rey de las brechas!'); }
+    if (J.modoJuego === 'infinito' && J.t >= 900 && J.t >= (J.reyT || 900) && !J.jefe) {   // infinito: el Rey vuelve cada 10 min, cada vez más fuerte
+      J.reyT = J.t + 600; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240), e = crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy); e.mini = true; e.nombre = 'Rey de las brechas'; aviso('¡El Rey de las brechas regresa!');
+    }
+    if (!J.final && J.t >= MODOS[J.modoJuego].dur) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(AJUSTES_PARTIDA.jefeFinal, fx, fy, true); aviso('¡El Rey de las brechas!'); }
     brechas(dt); eventosPaso(dt);
   } else enBrecha(dt);
   llenarRejilla(J.enem);

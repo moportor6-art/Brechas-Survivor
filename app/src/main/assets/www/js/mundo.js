@@ -22,6 +22,8 @@ const BIOMAS_BR = {
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 4, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 1, r: [10, 12] }] },
   santuario: { rx: 430, ry: 310, rugosidad: 0.35, detalle: 1.6, separacion: 85, fuera: '#10241a', plaza: 100, deco: 50,
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 5, r: [13, 17] }, { tipo: 'roca', cat: 'big', peso: 2, r: [12, 16] }] },
+  camposanto: { rx: 1450, ry: 1080, rugosidad: 0.3, detalle: 1.4, separacion: 100, fuera: '#05060a', caminos: 5, deco: 80,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 5, r: [12, 18] }] },
   ruinas: { rx: 420, ry: 300, rugosidad: 0.3, detalle: 1.4, separacion: 88, fuera: '#120a06', plaza: 100, deco: 60,
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 3, r: [14, 20] }] },
 };
@@ -44,7 +46,7 @@ function distCamino(x, y, c) {
 
 // Genera el mapa de un mundo. libres: puntos que deben quedar despejados (aparición del jugador y del jefe)
 function generarMapa(semilla, id) {
-  const B = BIOMAS_BR[id], arena = id !== 'pradera';
+  const B = BIOMAS_BR[id], arena = !(id in MAPAS);   // los mapas principales son grandes; las brechas, arenas
   const libres = arena ? [[0, B.ry * 0.45], [0, -B.ry * 0.3]] : [[0, 0]];
   const res = WG.core.validate.firstValid(semilla, s => {
     const rng = WG.core.createRng(s);
@@ -180,7 +182,7 @@ function pintarSuelo(g, m, x0, y0, w, h) {
   m.walk.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.closePath();
   // acantilado: la mitad de fuera de una banda gruesa con la textura de roca
-  g.save(); g.translate(0, 14); g.strokeStyle = pA || '#555'; g.lineWidth = id === 'pradera' ? 56 : 40; g.lineJoin = 'round'; g.stroke(); g.restore();
+  g.save(); g.translate(0, 14); g.strokeStyle = pA || '#555'; g.lineWidth = id in MAPAS ? 56 : 40; g.lineJoin = 'round'; g.stroke(); g.restore();
   g.fillStyle = pS || '#3d5a32'; g.fill();
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.stroke();
   if (pC) {

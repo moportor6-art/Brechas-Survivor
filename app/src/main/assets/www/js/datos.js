@@ -241,6 +241,21 @@ MUNDOS.ruinas.esbirros = ['ojo', 'cabeza', 'ojo', 'calabaza', 'cuervo'];
 
 const ORDEN_BRECHAS = ['volcan', 'pantano', 'glaciar', 'cripta', 'cueva', 'santuario', 'ruinas'];
 
+// Modos de juego: duración, dureza y oro. Infinito: sin Rey final; cada 10 min (desde el 15) vuelve un jefe y todo sigue creciendo.
+const MODOS = {
+  normal:   { nombre: 'Normal', desc: '15 minutos', dur: 15 * 60, vida: 1, dano: 1, aparicion: 1, oro: 1 },
+  clasico:  { nombre: 'Clásico', desc: '30 minutos, como Vampire Survivors', dur: 30 * 60, vida: 1, dano: 1, aparicion: 1, oro: 1.25 },
+  infinito: { nombre: 'Infinito', desc: 'Sin final: aguanta lo que puedas', dur: Infinity, vida: 1, dano: 1, aparicion: 1, oro: 1.15 },
+  dificil:  { nombre: 'Difícil', desc: '15 min; enemigos +60% vida, +35% daño, más rápidos y más', dur: 15 * 60, vida: 1.6, dano: 1.35, aparicion: 1.3, oro: 1.6, vel: 1.1 },
+};
+// Mapas principales: la Pradera y el Camposanto (tumbas, niebla, más oscuro)
+const MAPAS = { pradera: { nombre: 'Pradera de Valdren' }, camposanto: { nombre: 'Camposanto de Valdren' } };
+const OLEADAS_CAMPOSANTO = [
+  [['zombi', 2], ['cuervo', 1]], [['zombi', 2], ['esqueleto', 2], ['larva', 2]], [['esqueleto', 2], ['fantasma', 1], ['cuervo', 2]],
+  [['fantasma', 2], ['arana', 2], ['zombi', 1]], [['arana', 2], ['mano', 2], ['esqueleto', 2]], [['fantasma', 2], ['cabeza', 2], ['vampiro', 1]],
+  [['vampiro', 2], ['arana', 2], ['mano', 2]], [['cabeza', 2], ['abominacion', 1], ['vampiro', 2]], [['frankenstein', 1], ['fantasma', 2], ['cuervo', 3]],
+  [['abominacion', 1], ['vampiro', 2], ['cabeza', 2], ['arana', 2]], [['frankenstein', 2], ['abominacion', 1], ['mano', 3]],
+];
 const AJUSTES_PARTIDA = { duracion: 15 * 60, cadaBrecha: 150, brechaAbierta: 45, jefeFinal: 'caballero' };
 
 // Habilidad definitiva de cada personaje: se carga derrotando enemigos y se lanza con el botón ★ (o E / espacio)

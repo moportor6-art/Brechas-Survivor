@@ -31,6 +31,9 @@ const LOGROS = [
   { id: 'evo', txt: 'Evoluciona una habilidad', ok: s => s.evos >= 1, oro: 100 },
   { id: 'sin', txt: 'Crea una sinergia', ok: s => s.sinergias >= 1, oro: 100 },
   { id: 'maldito', txt: 'Vence al Rey con Maldición 3 o más', ok: s => s.victoriaMaldita >= 3, oro: 400 },
+  { id: 'clasico', txt: 'Gana el modo Clásico (30 minutos)', ok: s => s.victoriaClasico >= 1, oro: 600 },
+  { id: 'dificil', txt: 'Gana el modo Difícil', ok: s => s.victoriaDificil >= 1, oro: 500 },
+  { id: 'infinito', txt: 'Aguanta 25 minutos en Infinito', ok: s => s.mejorInfinito >= 1500, oro: 400 },
   { id: 'eco', txt: 'Vence a tu propio eco', ok: s => s.ecos >= 1, oro: 150 },
   { id: 'colosal', txt: 'Cierra una brecha de riesgo ☠☠☠', ok: s => s.anomalias >= 1, oro: 120 },
   { id: 'invasor', txt: 'Derrota a 3 jefes invasores (total)', ok: s => s.invasores >= 3, oro: 100 },
@@ -50,7 +53,8 @@ const MISIONES = [
 let perfil = { oro: 0, mejoras: {}, logros: {}, comprados: [], stats: {}, misiones: { dia: '', lista: [] }, comp: {}, eco: null };
 try { Object.assign(perfil, JSON.parse(localStorage.getItem(PERFIL_KEY)) || {}); } catch (e) { /* perfil nuevo */ }
 perfil.stats = Object.assign({ kills: 0, brechas: 0, partidas: 0, victorias: 0, mejorTiempo: (() => { try { return JSON.parse(localStorage.getItem('brechas.records')).mejorTiempo || 0; } catch (e) { return 0; } })(), cofres: 0, santuarios: 0,
-  desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0, victoriaMaldita: 0 }, perfil.stats);
+  desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0, victoriaMaldita: 0, victoriaClasico: 0, victoriaDificil: 0, mejorInfinito: 0 }, perfil.stats);
+perfil.modo = perfil.modo || 'normal'; perfil.mapa = perfil.mapa || 'pradera';
 perfil.trajes = perfil.trajes || {}; perfil.trajesComprados = perfil.trajesComprados || []; perfil.maldicion = perfil.maldicion || 0;
 perfil.comp = Object.assign({ enem: {}, hab: {}, evo: {}, sin: {} }, perfil.comp);
 const guardarPerfil = () => { try { localStorage.setItem(PERFIL_KEY, JSON.stringify(perfil)); } catch (e) { /* sin guardado */ } };
@@ -87,7 +91,8 @@ function cerrarPartida(gano) {
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
   guardarEco();
   s.mejorTiempo = Math.max(s.mejorTiempo, Math.floor(J.t)); s.nivelMax = Math.max(s.nivelMax, J.nivel);
-  if (gano) { s.victorias++; s.victoriaMaldita = Math.max(s.victoriaMaldita, J.maldicion || 0); }
+  if (gano) { s.victorias++; s.victoriaMaldita = Math.max(s.victoriaMaldita, J.maldicion || 0); if (J.modoJuego === 'clasico') s.victoriaClasico++; if (J.modoJuego === 'dificil') s.victoriaDificil++; }
+  if (J.modoJuego === 'infinito') s.mejorInfinito = Math.max(s.mejorInfinito, Math.floor(J.t));
   perfil.oro += Math.round(J.oroGanado || 0);
   const nuevos = [];
   for (const l of LOGROS) if (!perfil.logros[l.id] && l.ok(s)) { perfil.logros[l.id] = true; perfil.oro += l.oro; nuevos.push(`Logro: ${l.txt} (+${l.oro} oro)`); }

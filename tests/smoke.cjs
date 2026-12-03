@@ -272,6 +272,19 @@ async function main() {
   });
   for (const [k, v] of Object.entries(mec)) if (!v) fail.push('mecánica: ' + k);
   await shot('14-mecanicas');
+  // v0.13: modos, segundo mapa y jefes que escalan
+  const md = await page.evaluate(async () => {
+    const o = {}; const m0 = perfil.modo, a0 = perfil.mapa;
+    perfil.modo = 'infinito'; perfil.mapa = 'camposanto'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    o.camposanto = J.mapa.id === 'camposanto' && J.modoJuego === 'infinito';
+    J.t = 901; J.enem = []; J.jefe = null; await new Promise(r => setTimeout(r, 200)); o.sinFinal = !J.final && !!(J.jefe && J.jefe.mini);
+    perfil.modo = 'dificil'; perfil.mapa = 'pradera'; nuevaPartida('caminante'); const ed = crearEnemigo('zombi', J.p.x + 200, J.p.y);
+    perfil.modo = 'normal'; nuevaPartida('caminante'); const en = crearEnemigo('zombi', J.p.x + 200, J.p.y); o.dificil = ed.vida > en.vida * 1.5;
+    J.t = 720; J.nivel = 32; const j = crearJefe('minotauro', J.p.x + 300, J.p.y); o.jefeEscala = j.vidaMax > 9000;
+    j.vida = j.vidaMax * 0.4; iaJefe(j, 0.016); o.furia = !!j.enfurecido;
+    perfil.modo = m0; perfil.mapa = a0; return o;
+  });
+  for (const [k, v] of Object.entries(md)) if (!v) fail.push('modos: ' + k);
   // sangre y ambiente oscuro: matar deja manchas en el suelo
   const sg = await page.evaluate(async () => {
     ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));

@@ -56,7 +56,11 @@ const SUELO = {
   escudo: { ico: 'st-shield', peso: 6, nombre: 'Escudo divino', fn: () => { J.p.inv = 6; vfx('light_shield_01', 0, 0, 1.1, { sigue: J.p, dy: -20, pasadas: 6 }); sonar('op_revive'); } },
   rabia:  { ico: 'streak', peso: 6, nombre: 'Rabia', fn: () => { J.furia = Math.max(J.furia || 0, 10); sonar('op_evolve'); } },
   prisa:  { ico: 'dash', peso: 6, nombre: 'Frenesí', fn: () => { J.balada = Math.max(J.balada || 0, 10); sonar('op_wind'); } },
-  cofrecito: { ico: 'treasure', peso: 0, nombre: 'Cofre de élite', fn: () => { sonar('chest'); J.modo = 'elegir'; mostrarCartas('Cofre de élite', opcionesNivel(), o => { aplicarOpcion(o); J.modo = 'juego'; }); } },
+  cofrecito: { ico: 'treasure', peso: 0, nombre: 'Cofre de élite', fn: () => {   // como los cofres de VS: 1, 3 o 5 premios (aquí 1-3 cartas seguidas)
+    sonar('chest'); const n = Math.random() < 0.08 ? 3 : Math.random() < 0.3 ? 2 : 1;
+    const abrir = i => { J.modo = 'elegir'; mostrarCartas(`Cofre de élite${n > 1 ? ` (${i}/${n})` : ''}`, opcionesNivel(), o => { aplicarOpcion(o); if (i < n) abrir(i + 1); else J.modo = 'juego'; }); };
+    if (n > 1) aviso(n === 3 ? '¡Cofre legendario: 3 premios!' : '¡Cofre doble!'); abrir(1);
+  } },
 };
 function soltarObjeto(x, y, tipo) {
   if (!tipo) { const ids = Object.keys(SUELO).filter(k => SUELO[k].peso), tot = ids.reduce((s, k) => s + SUELO[k].peso, 0); let r = Math.random() * tot; tipo = ids.find(k => (r -= SUELO[k].peso) < 0) || 'carne'; }

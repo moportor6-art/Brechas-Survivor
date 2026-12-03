@@ -260,7 +260,7 @@ function minimapa() {
   const ox = x0 + (w - (b.x1 - b.x0) * e) / 2, oy = y0 + (h - (b.y1 - b.y0) * e) / 2, P = (x, y) => [ox + (x - b.x0) * e, oy + (y - b.y0) * e];
   if (!m.mini || m.mini.e !== e) {   // fondo cacheado (isla y obstáculos)
     const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2);
-    g.fillStyle = MUNDOS[J.mundo].detalle || '#6c9a4c'; g.globalAlpha = 0.55; g.beginPath();
+    g.fillStyle = (J.mundo === 'pradera' && m.id === 'camposanto') ? '#8a7aa0' : MUNDOS[J.mundo].detalle || '#6c9a4c'; g.globalAlpha = 0.55; g.beginPath();
     m.walk.forEach(([x, y], i) => { const [px, py] = [(x - b.x0) * e + ox - x0, (y - b.y0) * e + oy - y0]; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.fill();
     g.globalAlpha = 0.5; g.fillStyle = '#123'; for (const o of m.obst) g.fillRect((o.ax - b.x0) * e + ox - x0 - 1, (o.ay - b.y0) * e + oy - y0 - 1, 2, 2);
     m.mini = { c, e };

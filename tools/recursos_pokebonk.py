@@ -19,6 +19,8 @@ BIOMAS = {
     'glaciar': {'src': 'glacier', 'fuera': 'ragelake/ground.png'},
     'cueva': {'src': 'mewden', 'fuera': None},
     'santuario': {'src': 'sanctum', 'fuera': 'ragelake/ground.png'},
+    # segundo mapa principal: el camposanto (tumbas, ruinas, árboles secos, fogatas)
+    'camposanto': {'src': 'graveyard', 'fuera': 'ragelake/ground.png', 'extra': ('wilds', ['w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_stump_mush', 'w_campfire', 'w_signpost', 'w_pine_twin'])},
 }
 ARBOLES = {'oak', 'w_oak_big', 'w_pine_tall', 'w_pine_twin', 'w_willow', 'w_maple_red', 'w_blossom', 'w_birch_gold'}
 GRANDES = {'boulder', 'arch', 'hollowlog', 'log', 'stump', 'w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_rock_moss'}
