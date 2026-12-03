@@ -125,8 +125,8 @@ const MUNDOS = {
   pradera: { nombre: 'Pradera de Valdren', suelo: ['#4f7a3a', '#5a8742', '#476e34'], detalle: '#6c9a4c', props: 'bosque' },
   volcan: { nombre: 'Brecha: Fragua del volcán', suelo: ['#3a2220', '#4a2a24', '#2e1a18'], detalle: '#ff6a2a', props: 'rocas', jefe: 'minotauro' },
   pantano: { nombre: 'Brecha: Pantano podrido', suelo: ['#2f3d2a', '#38492f', '#283523'], detalle: '#8be04e', props: 'charcos', jefe: 'troll' },
-  cripta: { nombre: 'Brecha: Cripta helada', suelo: ['#2a3240', '#323b4c', '#242b37'], detalle: '#7fd8ff', props: 'lapidas', jefe: 'liche' },
-  ruinas: { nombre: 'Brecha: Ruinas de otro tiempo', suelo: ['#25223a', '#2d2946', '#1f1c31'], detalle: '#c79bff', props: 'columnas', jefe: 'caballero' },
+  cripta: { nombre: 'Brecha: Cementerio de los ecos', suelo: ['#2a3240', '#323b4c', '#242b37'], detalle: '#7fd8ff', props: 'lapidas', jefe: 'liche' },
+  ruinas: { nombre: 'Brecha: Ruinas del desierto eterno', suelo: ['#25223a', '#2d2946', '#1f1c31'], detalle: '#c79bff', props: 'columnas', jefe: 'caballero' },
 };
 const ORDEN_BRECHAS = ['volcan', 'pantano', 'cripta', 'ruinas'];
 

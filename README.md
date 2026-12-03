@@ -15,10 +15,11 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   árboles, rocas, ruinas y casas) y cada brecha genera su arena con obstáculos de su mundo (rocas y obsidiana, árboles
   secos y troncos, lápidas y sarcófagos, columnas y muros). Se valida que el 97% del suelo se pueda recorrer.
   Los obstáculos frenan al jugador y a los enemigos; los disparos los atraviesan.
-- **Arte del mundo LPC** (`tools/recursos_mundo.py`, de Source of Tales): suelos de pasto, roca volcánica con lava,
-  lodo con ciénaga, losas de cripta y de ruinas; árboles (pino, roble, otoño, seco), rocas, moái, menhires,
-  columnas con hiedra, lápidas, tumbas, flores, arbustos, hongos y fogatas animadas. Los personajes pasan por detrás
-  de árboles y columnas.
+- **Arte del mundo de PokéBonk** (Charcher, con permiso; `tools/recursos_pokebonk.py`): cada mundo con su suelo,
+  senderos, acantilado en la orilla y sus objetos. Pradera: robles, pinos, sauces, cerezos, arces, abedules, arcos y
+  pilares de ruina con musgo, rocas, troncos, flores y hongos, con senderos que salen del centro. Brechas: volcán con
+  lava, cristales y obsidiana; pantano con sauces y manglares; cementerio con árboles muertos, obeliscos y lápidas;
+  desierto con ruinas, cactus y estatuas. Los personajes pasan por detrás de árboles y rocas.
 - **Efectos KanaWorks** (`tools/vfx_kana.py`, 32 efectos): proyectiles animados, destello del elemento en cada golpe,
   rayos que caen, pilares de roca, aura tóxica, cuchillas de viento, lanza y ola, explosiones de las sinergias,
   carga de los jefes antes de embestir o saltar, rayo al llegar y explosión al morir, portal en remolino,
@@ -55,6 +56,6 @@ Sonido y música (Kenney CC0), más personajes con pasiva propia, mejoras perman
 
 - Sprites: Universal LPC Spritesheet Character Generator y sus autores (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY);
   lista completa en `app/src/main/assets/www/CREDITOS-LPC.md`. Las hojas derivadas se comparten con la misma licencia.
-- Arte del mundo: tiles LPC del repo de Source of Tales; autores y licencias en `app/src/main/assets/www/CREDITOS-MUNDO.md`.
+- Arte del mundo: entornos de PokéBonk (Charcher), con permiso del autor; ver `app/src/main/assets/www/CREDITOS-MUNDO.md`.
 - Efectos: KanaWorks_AI (@KanaWorks_AI), https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx, con permiso del autor.
 - Código del juego: moportor6-art.

@@ -5,25 +5,35 @@
 // Los obstáculos son cápsulas (segmento + radio): chocan el jugador y los enemigos; los disparos los atraviesan.
 const WG = window.WorldGen;
 const G = WG.core.geom;
+// Arte: entornos de PokéBonk (Charcher, con permiso del autor), en assets/mundo/<mundo> (tools/recursos_pokebonk.py).
+// arbol / roca: obstáculos (chocan); deco: objetos chicos sin choque. caminos: senderos con la textura de camino.
 const BIOMAS_BR = {
-  pradera: { rx: 1500, ry: 1100, rugosidad: 0.38, detalle: 1.6, separacion: 135, fuera: '#2a5d86', orilla: '#d9c48c',
-    obstaculos: [{ tipo: 'arbol', peso: 6, color: '#2f5a2a', r: [15, 21], largo: [0, 0] }, { tipo: 'roca', peso: 2, color: '#7b7b74', r: [16, 28], largo: [0, 26] },
-      { tipo: 'ruina', peso: 1, color: '#9a9180', r: [9, 12], largo: [90, 190] }, { tipo: 'casa', peso: 1, color: '#7a4b30', r: [26, 34], largo: [30, 70] }],
-    decoracion: [{ tipo: 'flores', color: '#f2d14b', separacion: 120 }, { tipo: 'arbusto', color: '#3d7334', separacion: 180 }, { tipo: 'hongo', color: '#d9543c', separacion: 320 }] },
-  volcan: { rx: 400, ry: 300, rugosidad: 0.45, detalle: 2, separacion: 85, fuera: '#120606', orilla: '#ff6a2a',
-    obstaculos: [{ tipo: 'roca', peso: 4, color: '#4a2c26', r: [18, 28], largo: [0, 24] }, { tipo: 'obsidiana', peso: 2, color: '#1d1420', r: [9, 12], largo: [50, 110] }],
-    decoracion: [{ tipo: 'brasa', color: '#ff7a2e', separacion: 60 }, { tipo: 'grieta', color: '#ff4a1a', separacion: 110 }] },
-  pantano: { rx: 420, ry: 310, rugosidad: 0.55, detalle: 2.3, separacion: 80, fuera: '#0e1a10', orilla: '#5d7a3c',
-    obstaculos: [{ tipo: 'seco', peso: 4, color: '#3b2f22', r: [14, 18], largo: [0, 0] }, { tipo: 'tronco', peso: 2, color: '#5a4126', r: [10, 13], largo: [60, 120] }],
-    decoracion: [{ tipo: 'charco', color: '#466e32', separacion: 80 }, { tipo: 'junco', color: '#8aa64a', separacion: 55 }] },
-  cripta: { rx: 380, ry: 290, rugosidad: 0.2, detalle: 1.2, separacion: 75, fuera: '#05070c', orilla: '#7fd8ff',
-    obstaculos: [{ tipo: 'lapida', peso: 4, color: '#5d6676', r: [9, 11], largo: [0, 0] }, { tipo: 'sarcofago', peso: 2, color: '#4a5363', r: [12, 14], largo: [36, 56] },
-      { tipo: 'pilar', peso: 1, color: '#6e788a', r: [15, 18], largo: [0, 0] }],
-    decoracion: [{ tipo: 'huesos', color: '#e8e2d0', separacion: 90 }, { tipo: 'vela', color: '#ffd27a', separacion: 140 }] },
-  ruinas: { rx: 420, ry: 300, rugosidad: 0.3, detalle: 1.4, separacion: 90, fuera: '#08060f', orilla: '#c79bff',
-    obstaculos: [{ tipo: 'columna', peso: 3, color: '#3e3760', r: [12, 15], largo: [0, 0] }, { tipo: 'muro', peso: 2, color: '#4a4270', r: [9, 11], largo: [90, 170] }],
-    decoracion: [{ tipo: 'runa', color: '#c79bff', separacion: 100 }, { tipo: 'cristal', color: '#7fe0ff', separacion: 170 }] },
+  pradera: { rx: 1500, ry: 1100, rugosidad: 0.38, detalle: 1.6, separacion: 115, fuera: '#1d3b4a', caminos: 4, deco: 62,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 6, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 2, r: [14, 20] }] },
+  volcan: { rx: 400, ry: 300, rugosidad: 0.45, detalle: 2, separacion: 82, fuera: '#2a0c06', plaza: 95, deco: 58,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 2, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 3, r: [14, 20] }] },
+  pantano: { rx: 420, ry: 310, rugosidad: 0.55, detalle: 2.3, separacion: 80, fuera: '#0e1a10', plaza: 95, deco: 50,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 4, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 2, r: [12, 17] }] },
+  cripta: { rx: 380, ry: 290, rugosidad: 0.2, detalle: 1.2, separacion: 75, fuera: '#07080f', plaza: 90, deco: 52,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 2, r: [12, 15] }, { tipo: 'roca', cat: 'big', peso: 4, r: [12, 16] }] },
+  ruinas: { rx: 420, ry: 300, rugosidad: 0.3, detalle: 1.4, separacion: 88, fuera: '#120a06', plaza: 100, deco: 60,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 3, r: [14, 20] }] },
 };
+const OBJ_CAT = {};   // mundo → categoría → nombres de objetos de su hoja
+for (const [m, d] of Object.entries(window.MUNDO_IDX || {})) {
+  OBJ_CAT[m] = { tree: [], big: [], small: [] };
+  for (const [n, v] of Object.entries(d.objetos)) OBJ_CAT[m][v[4]].push(n);
+}
+// distancia de un punto a una polilínea
+function distCamino(x, y, c) {
+  let d = Infinity;
+  for (let i = 0; i + 1 < c.length; i++) {
+    const [ax, ay] = c[i], [bx, by] = c[i + 1], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+    d = Math.min(d, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+  }
+  return d;
+}
 
 // Genera el mapa de un mundo. libres: puntos que deben quedar despejados (aparición del jugador y del jefe)
 function generarMapa(semilla, id) {
@@ -32,19 +42,49 @@ function generarMapa(semilla, id) {
   const res = WG.core.validate.firstValid(semilla, s => {
     const rng = WG.core.createRng(s);
     const walk = G.roundPoly(WG.core.shapes.island(s + '|isla', { rx: B.rx, ry: B.ry, rugosidad: B.rugosidad, detalle: B.detalle, puntos: 96, suavizado: 3 }));
-    const b = G.polyBounds(walk), libre = (x, y, m) => libres.every(([lx, ly]) => Math.hypot(x - lx, y - ly) > m);
-    const rO = rng.fork('obstaculos'), obst = [];
-    for (const [x, y] of WG.core.poissonDisk(rO, b, B.separacion, (x, y) => G.pointInPoly(x, y, walk) && G.distToPolyEdge(x, y, walk) > 40 && libre(x, y, 110))) {
-      const t = rO.weighted(B.obstaculos), r = Math.round(rO.range(t.r[0], t.r[1])), largo = rO.range(t.largo[0], t.largo[1]), a = rO.range(0, Math.PI);
-      const c = { ax: x - Math.cos(a) * largo / 2, ay: y - Math.sin(a) * largo / 2, bx: x + Math.cos(a) * largo / 2, by: y + Math.sin(a) * largo / 2, r, tipo: t.tipo, color: t.color };
-      if ([[c.ax, c.ay], [c.bx, c.by]].every(([px, py]) => G.pointInPoly(px, py, walk) && G.distToPolyEdge(px, py, walk) > r) && libres.every(([lx, ly]) => !G.capsuleHit(c, lx, ly, 70))) obst.push(c);
+    const b = G.polyBounds(walk);
+    // shortcut: rejilla de 16 px con la distancia a la orilla (negativa fuera): las pruebas de los cientos de miles de
+    // candidatos de poissonDisk miran la celda en vez de recorrer el polígono (error < 23 px, de sobra para adornos)
+    const MC = 32, mw = Math.ceil((b.x1 - b.x0) / MC) + 1, mh = Math.ceil((b.y1 - b.y0) / MC) + 1, mascara = new Float32Array(mw * mh);
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) mascara[j * mw + i] = G.pointInPoly(b.x0 + i * MC, b.y0 + j * MC, walk) ? 999 : -1;
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {   // distancia exacta solo cerca de la orilla
+      if (mascara[j * mw + i] < 0) continue;
+      let borde = false;
+      for (let dj = -3; dj <= 3 && !borde; dj++) for (let di = -3; di <= 3; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= mw || jj >= mh || mascara[jj * mw + ii] < 0) { borde = true; break; } }
+      if (borde) mascara[j * mw + i] = G.distToPolyEdge(b.x0 + i * MC, b.y0 + j * MC, walk);
     }
+    const dentro = (x, y, m) => { const i = Math.round((x - b.x0) / MC), j = Math.round((y - b.y0) / MC); return i >= 0 && j >= 0 && i < mw && j < mh && mascara[j * mw + i] > m; };
+    const libre = (x, y, m) => libres.every(([lx, ly]) => Math.hypot(x - lx, y - ly) > m);
+    // senderos: salen del centro y serpentean hasta la orilla
+    const rC = rng.fork('caminos'), caminos = [];
+    for (let i = 0; i < (B.caminos || 0); i++) {
+      let a = i / B.caminos * 6.28 + rC.range(-0.4, 0.4), x = 0, y = 0;
+      const c = [[0, 0]];
+      for (let k = 0; k < 80 && G.pointInPoly(x, y, walk); k++) { a += rC.range(-0.35, 0.35); x += Math.cos(a) * 60; y += Math.sin(a) * 60; c.push([Math.round(x), Math.round(y)]); }
+      caminos.push(c);
+    }
+    // shortcut: celdas de 32 px a menos de 40 px de un sendero (exacto de sobra para no plantar árboles encima)
+    const celdas = new Set();
+    for (const c of caminos) for (let i = 0; i + 1 < c.length; i++)
+      for (let t = 0; t <= 1; t += 0.25) { const x = c[i][0] + (c[i + 1][0] - c[i][0]) * t, y = c[i][1] + (c[i + 1][1] - c[i][1]) * t;
+        for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) celdas.add((Math.floor(x / 32) + dx) + ',' + (Math.floor(y / 32) + dy)); }
+    const enCamino = (x, y, m) => (celdas.has(Math.floor(x / 32) + ',' + Math.floor(y / 32)) && caminos.some(c => distCamino(x, y, c) < m)) || (B.plaza && Math.hypot(x, y) < B.plaza + m * 0.5);
+    const objs = OBJ_CAT[id] || { tree: [], big: [], small: [] };
+    const rO = rng.fork('obstaculos'), obst = [];
+    for (const [x, y] of WG.core.poissonDisk(rO, b, B.separacion, (x, y) => dentro(x, y, 40) && libre(x, y, 110) && !enCamino(x, y, 34))) {
+      const t = rO.weighted(B.obstaculos), r = Math.round(rO.range(t.r[0], t.r[1])), lista = objs[t.cat];
+      if (!lista.length) continue;
+      obst.push({ ax: x, ay: y, bx: x, by: y, r, tipo: t.tipo, spr: lista[Math.floor(rO.next() * lista.length)] });
+    }
+    const rejO = new Map();   // obstáculos por celda de 64 px: la decoración solo mira los de su celda y las vecinas
+    for (const o of obst) { const k = Math.floor(o.ax / 64) + ',' + Math.floor(o.ay / 64); if (!rejO.has(k)) rejO.set(k, []); rejO.get(k).push(o); }
+    const cercaObst = (x, y, r = 10) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of rejO.get((Math.floor(x / 64) + i) + ',' + (Math.floor(y / 64) + j)) || []) if (G.capsuleHit(o, x, y, r)) return true; return false; };
     const rD = rng.fork('decoracion'), deco = [];
-    for (const d of B.decoracion) for (const [x, y] of WG.core.poissonDisk(rD.fork(d.tipo), b, d.separacion, (x, y) => G.pointInPoly(x, y, walk) && !obst.some(o => G.capsuleHit(o, x, y, 8))))
-      deco.push({ tipo: d.tipo, color: d.color, x: Math.round(x), y: Math.round(y), h: rD.next() });
+    for (const [x, y] of WG.core.poissonDisk(rD, b, B.deco, (x, y) => dentro(x, y, 16) && !cercaObst(x, y) && !enCamino(x, y, 22)))
+      if (objs.small.length) deco.push({ x: Math.round(x), y: Math.round(y), spr: objs.small[Math.floor(rD.next() * objs.small.length)] });
     const check = WG.core.validate.checkReachable({ bounds: b, celda: arena ? 16 : 24, spawn: libres[0], minRatio: 0.97, minArea: G.polyArea(walk) * 0.5,
-      walkable: (x, y) => G.pointInPoly(x, y, walk) && !obst.some(o => G.capsuleHit(o, x, y, 14)) });
-    return { mapa: { id, walk, obst, deco, bounds: b, B, inicio: libres[0], jefe: libres[1] || null }, check };
+      walkable: (x, y) => dentro(x, y, 0) && !cercaObst(x, y, 14) });
+    return { mapa: { id, walk, obst, deco, caminos, bounds: b, B, inicio: libres[0], jefe: libres[1] || null }, check };
   }, 20);
   const m = res.mapa;
   // rejilla de obstáculos para chocar sin recorrerlos todos
@@ -96,67 +136,49 @@ function puntoLibre(x, y, rMin, rMax, intentos = 14) {
   return [o.x, o.y];
 }
 
-// ── Dibujo del mapa (arte LPC de assets/mundo, tools/recursos_mundo.py) ──
+// ── Dibujo del mapa ──
 const MIMG = {};
 const mimg = n => MIMG[n] || (MIMG[n] = Object.assign(new Image(), { src: 'assets/mundo/' + n + '.png' }));
-const SPR_OBST = {
-  arbol: ['pino', 'roble', 'arbol_redondo', 'arbol_chico', 'arbol_redondo'], roca: ['roca_gris1', 'roca_gris2', 'roca_alta', 'pena'],
-  ruina: ['columna_rota', 'roca_gris2', 'columna'], casa: ['muro_roto'], obsidiana: ['menhir'], seco: ['arbol_seco', 'arbol_otono', 'arbol_seco'],
-  tronco: ['tocon'], lapida: ['lapida', 'cruz', 'lapida_redonda', 'cruz_madera', 'lapida_triple'], sarcofago: ['tumba'],
-  pilar: ['columna', 'columna_hiedra'], columna: ['columna_hiedra', 'columna', 'columna_rota'], muro: ['columna', 'columna_hiedra'],
-};
-const SPR_DECO = { flores: ['flor_blanca', 'flores_amarillas', 'flor_roja', 'flores_azules', 'flores_campo'], arbusto: ['arbusto'], hongo: ['hongos'], junco: ['juncos'] };
-const SUELO_IMG = { pradera: ['suelo_pradera', 'suelo_agua', 'suelo_arena'], volcan: ['suelo_volcan', 'suelo_lava', null], pantano: ['suelo_pantano', 'suelo_cienaga', null],
-  cripta: ['suelo_cripta', null, null], ruinas: ['suelo_ruinas', null, null] };
 const PATRONES = {};
 function patron(n) {
-  if (!n) return null;
   if (PATRONES[n]) return PATRONES[n];
   const im = mimg(n);
   return im.complete && im.naturalWidth ? (PATRONES[n] = ctx.createPattern(im, 'repeat')) : null;
 }
-Object.values(SPR_OBST).concat(Object.values(SPR_DECO), Object.values(SUELO_IMG), [['fuego0', 'fuego1', 'fuego2', 'fuego3']]).flat().filter(Boolean).forEach(mimg);
-// Partes dibujables de un obstáculo: un sprite (o varios a lo largo de la cápsula), cada uno con su y para ordenar
+for (const m of Object.keys(window.MUNDO_IDX || {})) ['objetos', 'ground', 'path', 'cliff'].concat(MUNDO_IDX[m].fuera ? ['fuera'] : []).forEach(t => mimg(m + '/' + t));
+function objeto(m, spr, x, y) {
+  const v = MUNDO_IDX[m] && MUNDO_IDX[m].objetos[spr], im = mimg(m + '/objetos');
+  if (!v || !im.complete || !im.naturalWidth) return;
+  ctx.drawImage(im, v[0], v[1], v[2], v[3], Math.round(x - v[2] / 2), Math.round(y - v[3]), v[2], v[3]);
+}
+// Partes dibujables de un obstáculo (se ordenan por y con los personajes: puedes pasar detrás de un árbol)
 function piezas(o) {
-  if (o.piezas) return o.piezas;
-  const lista = SPR_OBST[o.tipo] || ['roca_gris1'], v = Math.abs(Math.floor(o.ax * 7 + o.ay * 13));
-  const largo = Math.hypot(o.bx - o.ax, o.by - o.ay), n = largo > 20 && o.tipo !== 'casa' && o.tipo !== 'sarcofago' ? Math.max(2, Math.round(largo / 26) + 1) : 1;
-  o.piezas = [];
-  for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0.5 : i / (n - 1);
-    o.piezas.push({ obst: o, spr: lista[(v + i) % lista.length], x: o.ax + (o.bx - o.ax) * t, y: o.ay + (o.by - o.ay) * t + o.r * 0.35 });
-  }
-  return o.piezas;
+  return o.piezas || (o.piezas = [{ obst: o, spr: o.spr, x: o.ax, y: o.ay + o.r * 0.4 }]);
 }
 function dibujarPieza(pz) {
-  const im = mimg(pz.spr);
-  if (!im.complete || !im.naturalWidth) return;
-  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(pz.x, pz.y - 2, im.width * 0.32, 5, 0, 0, 6.28); ctx.fill();
-  ctx.drawImage(im, Math.round(pz.x - im.width / 2), Math.round(pz.y - im.height));
+  const v = MUNDO_IDX[J.mapa.id] && MUNDO_IDX[J.mapa.id].objetos[pz.spr];
+  if (!v) return;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pz.x, pz.y - 3, Math.min(v[2] * 0.36, 34), 6, 0, 0, 6.28); ctx.fill();
+  objeto(J.mapa.id, pz.spr, pz.x, pz.y);
 }
 function dibujarMapa() {
-  const m = J.mapa, B = m.B, [pS, pF, pO] = (SUELO_IMG[m.id] || []).map(patron);
+  const m = J.mapa, B = m.B, id = m.id;
+  const pS = patron(id + '/ground'), pC = patron(id + '/path'), pA = patron(id + '/cliff'), pF = MUNDO_IDX[id] && MUNDO_IDX[id].fuera ? patron(id + '/fuera') : null;
   ctx.fillStyle = pF || B.fuera; ctx.fillRect(cam.x - VW / 2 - 8, cam.y - VH / 2 - 8, VW + 16, VH + 16);
+  if (pF) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(cam.x - VW / 2 - 8, cam.y - VH / 2 - 8, VW + 16, VH + 16); }
   ctx.beginPath();
   m.walk.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();
-  ctx.strokeStyle = pO || B.orilla; ctx.lineWidth = m.id === 'pradera' ? 30 : 8;
-  if (m.id !== 'pradera') ctx.globalAlpha = 0.55 + Math.sin(J.tb * 3) * 0.3;
-  ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.fillStyle = pS || sueloDe(m.id); ctx.fill();
-  for (const d of m.deco) if (enPantalla(d.x, d.y, 20)) deco(d);
-}
-function deco(d) {
-  const { x, y, color: c } = d, spr = SPR_DECO[d.tipo];
-  if (spr) { const im = mimg(spr[Math.floor(d.h * spr.length)]); if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height)); return; }
-  ctx.fillStyle = c;
-  switch (d.tipo) {
-    case 'brasa': { const im = mimg('fuego' + (Math.floor(J.tb * 8 + d.h * 4) % 4)); if (im.complete) ctx.drawImage(im, x - 8, y - 32, 16, 32); break; }
-    case 'grieta': ctx.globalAlpha = 0.5 + Math.sin(J.tb * 2 + x) * 0.3; ctx.fillRect(x - 8, y, 16, 1); ctx.fillRect(x - 2, y - 2, 1, 5); ctx.globalAlpha = 1; break;
-    case 'charco': ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(x, y, 16, 6, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; break;
-    case 'huesos': ctx.fillRect(x - 4, y, 8, 2); ctx.fillRect(x - 5, y - 1, 2, 4); break;
-    case 'vela': ctx.fillStyle = '#ddd'; ctx.fillRect(x, y - 5, 2, 5); ctx.fillStyle = c; ctx.globalAlpha = 0.7 + Math.sin(J.tb * 9 + x) * 0.3; ctx.fillRect(x, y - 8, 2, 3); ctx.globalAlpha = 1; break;
-    case 'runa': ctx.globalAlpha = 0.35 + Math.sin(J.tb * 2 + y) * 0.25; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(x - 5, y - 3, 10, 6); ctx.globalAlpha = 1; break;
-    case 'cristal': ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 4, y); ctx.lineTo(x - 4, y); ctx.fill(); break;
+  // acantilado: la mitad de fuera de una banda gruesa con la textura de roca
+  ctx.save(); ctx.translate(0, 14); ctx.strokeStyle = pA || '#555'; ctx.lineWidth = id === 'pradera' ? 56 : 40; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+  ctx.fillStyle = pS || '#3d5a32'; ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.stroke();
+  if (pC) {
+    ctx.save(); ctx.beginPath(); m.walk.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.clip();
+    ctx.strokeStyle = pC; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 44;
+    for (const c of m.caminos) { ctx.beginPath(); c.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+    if (B.plaza) { ctx.fillStyle = pC; ctx.beginPath(); ctx.ellipse(0, 0, B.plaza, B.plaza * 0.8, 0, 0, 6.28); ctx.fill(); }
+    ctx.restore();
   }
+  for (const d of m.deco) if (enPantalla(d.x, d.y, 30)) objeto(id, d.spr, d.x, d.y);
 }

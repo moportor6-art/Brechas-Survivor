@@ -14,8 +14,6 @@ function sueloDe(m) {
   g.globalAlpha = 1;
   return SUELOS[m] = ctx.createPattern(c, 'repeat');
 }
-function brasa(x, y) { ctx.fillStyle = `rgba(255,${100 + Math.sin(J.tb * 4 + x) * 40 | 0},40,.8)`; ctx.fillRect(x + 8, y - 2, 3, 3); }
-function lapida(x, y) { ctx.fillStyle = '#5d6676'; ctx.fillRect(x - 5, y - 14, 10, 14); ctx.fillRect(x - 6, y - 2, 12, 3); ctx.fillStyle = '#3c4350'; ctx.fillRect(x - 1, y - 11, 2, 6); ctx.fillRect(x - 3, y - 9, 6, 2); }
 
 function dibujar() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
