@@ -167,7 +167,7 @@ async function main() {
   // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
   await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
   await shot('9c-graficos');
-  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 16 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 17 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
   await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
   if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
   // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
@@ -429,6 +429,19 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v23)) if (!v) fail.push('v0.23: ' + k);
+  // v0.24: modo vertical (TikTok): la cámara se ajusta al ancho y el HUD baja el bloque izquierdo
+  await page.setViewportSize({ width: 412, height: 915 }); await sleep(300);
+  const v24 = await page.evaluate(async () => {
+    const o = {}; nuevaPartida('caminante'); pantalla(null); await new Promise(r => setTimeout(r, 200));
+    o.vertical = esVertical() && hudDY() > 0 && VH > VW && Math.abs(VW - VISTA_ALTO * 0.85 / (ajustes.zoom || 1)) < 2;
+    const fin = Math.max(...[...document.querySelectorAll('.pantalla')].map(() => 0)); abrirPreparar(); const pie = document.querySelector('.prep-pie').getBoundingClientRect();
+    o.preparar = pie.right <= innerWidth + 1 && getComputedStyle(document.getElementById('prep-volver2')).display === 'none';
+    ajustes.orientacion = 'vertical'; aplicarGraficos(); ajustes.orientacion = 'auto'; aplicarGraficos(); return o;
+  });
+  await shot('18-vertical');
+  await page.setViewportSize({ width: 915, height: 412 }); await sleep(300);
+  if (!(await page.evaluate(() => !esVertical() && hudDY() === 0))) fail.push('no volvió a horizontal');
+  for (const [k, v] of Object.entries(v24)) if (!v) fail.push('v0.24: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

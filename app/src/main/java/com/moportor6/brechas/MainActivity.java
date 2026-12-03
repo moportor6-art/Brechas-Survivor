@@ -3,6 +3,7 @@ package com.moportor6.brechas;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.pm.ActivityInfo;
 import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -168,6 +169,11 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public float currentRefreshRate() { Display d = display(); return d == null ? 60 : d.getRefreshRate(); }
         @JavascriptInterface public void setRefreshRate(final float hz) { runOnUiThread(() -> applyRefreshRate(hz)); }
+        /** Orientación: "auto" (gira con el teléfono), "vertical" u "horizontal" (fijas). */
+        @JavascriptInterface public void setOrientation(final String modo) {
+            runOnUiThread(() -> setRequestedOrientation("vertical".equals(modo) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                : "horizontal".equals(modo) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+        }
         /** "nivel,cargando": p. ej. "18,0" = 18 % sin cargador. */
         @JavascriptInterface public String battery() {
             BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);

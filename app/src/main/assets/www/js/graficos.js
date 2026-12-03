@@ -24,6 +24,7 @@ const fpsMax = () => { const f = +ajustes.fps; return ahorro() ? (f && f < 30 ? 
 let hzPantalla = [];
 try { hzPantalla = NAT && NAT.refreshRates ? String(NAT.refreshRates()).split(',').filter(Boolean).map(Number) : []; } catch (e) { hzPantalla = []; }
 let hzPuesto = -1;
+let oriPuesta = null;
 function aplicarGraficos() {
   if (NAT && NAT.setRefreshRate) {
     const f = fpsMax(), hz = ahorro() ? 60 : f === 0 ? 0 : f <= 60 ? 60 : f;   // 0 = la más alta de la pantalla
@@ -31,6 +32,10 @@ function aplicarGraficos() {
   }
   if (typeof redimensionar === 'function') redimensionar();
   document.documentElement.style.setProperty('--zt', ajustes.texto || 1);
+  if (ajustes.orientacion !== oriPuesta) {   // en la app la fija Android; en el navegador solo se puede en pantalla completa
+    oriPuesta = ajustes.orientacion;
+    try { if (NAT && NAT.setOrientation) NAT.setOrientation(oriPuesta || 'auto'); else if (oriPuesta !== 'auto' && screen.orientation && screen.orientation.lock) screen.orientation.lock(oriPuesta === 'vertical' ? 'portrait' : 'landscape').catch(() => {}); } catch (e) { /* sin bloqueo */ }
+  }
 }
 
 // ── Ventana de Gráficos ──
@@ -41,6 +46,7 @@ const FILAS_GFX = [
   ['res', '🖼️ Resolución', 'Baja dibuja menos píxeles: el arte se ve igual de pixelado, solo los textos quedan menos nítidos.', [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]],
   ['fx', '✨ Partículas', 'Chispas, sangre y polvo de golpes y explosiones.', CAL],
   ['vfx', '💥 Efectos KanaWorks', 'Destellos de golpe y cuántos efectos a la vez. Los ataques se siguen viendo siempre.', CAL],
+  ['orientacion', '📱 Orientación', 'Automática gira con el teléfono (vertical = modo TikTok). En la app también puedes dejarla fija.', [['auto', 'Automática'], ['vertical', 'Vertical'], ['horizontal', 'Horizontal']]],
   ['zoom', '🔍 Zoom de cámara', 'Lejos ves más mundo (personajes más chicos); cerca, al revés.', [[0.8, 'Lejos'], [0.9, 'Algo lejos'], [1, 'Normal'], [1.15, 'Cerca']]],
   ['minimapa', '🗺️ Minimapa', 'Arriba a la derecha: la isla, tú, brechas, cofres, altares y jefes. Se mueve con Editar HUD.', SI_NO],
   ['oscuro', '🌑 Ambiente oscuro', 'Cada mundo con su luz sombría, viñeta, niebla roja que sube con la noche y luces propias (portal, altares, fatuos).', SI_NO],

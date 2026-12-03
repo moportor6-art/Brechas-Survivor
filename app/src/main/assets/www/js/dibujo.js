@@ -216,12 +216,12 @@ function hud() {
     placa(6, 114, 92, 18, '#7a4a2a'); ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left'; ctx.fillStyle = '#ff9f5a'; ctx.fillText('DPS ' + dps, 12, 127);
     hudPiezaFin('dps');
   }
-  if (ajustes.verFps) { hudPieza('fps'); placa(W - 170, 14, 54, 18, '#2a5a2a'); ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#9f9'; ctx.fillText(fpsVisto + ' FPS', W - 143, 27); hudPiezaFin('fps'); }
+  if (ajustes.verFps) { hudPieza('fps'); const vF = esVertical(), fX = vF ? 6 : W - 170, fY = vF ? 138 + hudDY() : 14; placa(fX, fY, 54, 18, '#2a5a2a'); ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#9f9'; ctx.fillText(fpsVisto + ' FPS', fX + 27, fY + 13); hudPiezaFin('fps'); }
   if (ajustes.minimapa) { hudPieza('mapa'); minimapa(); hudPiezaFin('mapa'); }
   const jf = J.jefe;
   if (jf && !jf.muerto) {   // jefe: calavera, nombre, barra con marca de furia a la mitad
     hudPieza('jefe');
-    const w = Math.min(440, W * 0.56), x0 = (W - w) / 2, y0 = 46, fj = Math.max(0, jf.vida / jf.vidaMax);
+    const w = Math.min(440, W * (esVertical() ? 0.9 : 0.56)), x0 = (W - w) / 2, y0 = esVertical() ? 180 : 46, fj = Math.max(0, jf.vida / jf.vidaMax);
     placa(x0 - 6, y0 - 2, w + 12, 30, jf.enfurecido ? '#ff3a3a' : '#8a5a2a');
     pintarIcono('map-boss', x0 - 2, y0, 14);
     ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left'; ctx.fillStyle = jf.enfurecido ? '#ff7a6a' : '#efe6dc'; ctx.fillText(jf.nombre + (jf.enfurecido ? '  · FURIA' : ''), x0 + 15, y0 + 10);

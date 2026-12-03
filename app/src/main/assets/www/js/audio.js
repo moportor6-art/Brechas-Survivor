@@ -5,7 +5,7 @@
 const AJ_KEY = 'brechas.ajustes';
 // gráficos (js/graficos.js): en PC sin límite de FPS por defecto; en el teléfono 60 para cuidar batería
 const ES_PC = typeof window.BRNative === 'undefined' && !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-let ajustes = { sfx: 0.7, mus: 0.5, fps: ES_PC ? 0 : 60, res: 'alta', fx: 'alta', vfx: 'alta', bateria: 'auto', zoom: 1, minimapa: true, consejos: true, oscuro: true, sangre: 'normal', arcanas: true, texto: 1, destellos: true, daltonico: false, apuntado: 'auto', vibrar: true, rapido: false, numeros: true, temblor: true, dps: false, verFps: false };
+let ajustes = { sfx: 0.7, mus: 0.5, fps: ES_PC ? 0 : 60, res: 'alta', fx: 'alta', vfx: 'alta', bateria: 'auto', zoom: 1, minimapa: true, consejos: true, oscuro: true, sangre: 'normal', arcanas: true, orientacion: 'auto', texto: 1, destellos: true, daltonico: false, apuntado: 'auto', vibrar: true, rapido: false, numeros: true, temblor: true, dps: false, verFps: false };
 try { Object.assign(ajustes, JSON.parse(localStorage.getItem(AJ_KEY)) || {}); } catch (e) { /* por defecto */ }
 const guardarAjustes = () => { try { localStorage.setItem(AJ_KEY, JSON.stringify(ajustes)); } catch (e) { /* sin guardado */ } };
 const SONIDOS = ['hit', 'hurt', 'xp', 'levelup', 'chest', 'coin', 'heal', 'boss', 'bossDown', 'rift', 'descend', 'quake', 'fusion', 'gameover', 'click',

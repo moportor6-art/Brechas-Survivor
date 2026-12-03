@@ -5,13 +5,16 @@ const ctx = lienzo.getContext('2d', { alpha: false });
 const VISTA_ALTO = 380;   // cuánto mundo se ve en vertical (en píxeles del mundo); el ancho sale de la pantalla
 let ESC = 1, VW = 640, VH = 360, DPR = 1;
 
+const esVertical = () => innerHeight > innerWidth * 1.05;
+const hudDY = () => (esVertical() ? 34 : 0);   // en vertical el bloque izquierdo del HUD baja para dejar el reloj arriba
 function redimensionar() {
   DPR = Math.min(window.devicePixelRatio || 1, { alta: 2, media: 1.5, baja: 1 }[typeof resolucion === 'function' ? resolucion() : 'alta']);
   lienzo.width = Math.round(innerWidth * DPR);
   lienzo.height = Math.round(innerHeight * DPR);
   const alto = VISTA_ALTO / (typeof ajustes !== 'undefined' && ajustes.zoom || 1);   // zoom de cámara (Gráficos)
-  ESC = lienzo.height / alto;
-  VW = lienzo.width / ESC; VH = alto;
+  // en vertical (modo TikTok) manda el ancho: se ve un 85% de VISTA_ALTO a lo ancho y lo que dé a lo alto
+  ESC = esVertical() ? lienzo.width / (alto * 0.85) : lienzo.height / alto;
+  VW = lienzo.width / ESC; VH = lienzo.height / ESC;
 }
 addEventListener('resize', redimensionar);
 redimensionar();

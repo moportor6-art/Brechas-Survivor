@@ -21,14 +21,14 @@
   const PIEZAS = [
     { id: 'xp', name: 'Barra de experiencia', r: () => [0, 0, W(), 11] },
     { id: 'reloj', name: 'Reloj / brecha', r: () => { const w = ancho(hudTitulo(), J.mundo === 'pradera' ? 'bold 17px monospace' : 'bold 12px monospace') + 26; return [W() / 2 - w / 2, 14, w, 26]; } },
-    { id: 'vida', name: 'Retrato, nivel y vida', r: () => [6, 14, 200 + (J.p.bloqueo || 0) * 11, 42] },
-    { id: 'info', name: 'Bajas, brechas y oro', r: () => [52, 36, 150, 16] },
-    { id: 'habilidades', name: 'Habilidades', r: () => [6, 60, Math.max(1, Object.keys(J.hab).length) * 24 + 4, 24] },
-    { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 86, Math.max(1, Object.keys(J.obj).length + J.rel.size) * 24 + 4, 24] },
-    { id: 'dps', name: 'Daño por segundo', r: () => [6, 114, 92, 18] },
-    { id: 'fps', name: 'Contador de FPS', r: () => [W() - 170, 14, 54, 18] },
+    { id: 'vida', name: 'Retrato, nivel y vida', r: () => [6, 14 + hudDY(), 200 + (J.p.bloqueo || 0) * 11, 42] },
+    { id: 'info', name: 'Bajas, brechas y oro', r: () => [52, 36 + hudDY(), 150, 16] },
+    { id: 'habilidades', name: 'Habilidades', r: () => [6, 60 + hudDY(), Math.max(1, Object.keys(J.hab).length) * 24 + 4, 24] },
+    { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 86 + hudDY(), Math.max(1, Object.keys(J.obj).length + J.rel.size) * 24 + 4, 24] },
+    { id: 'dps', name: 'Daño por segundo', r: () => [6, 114 + hudDY(), 92, 18] },
+    { id: 'fps', name: 'Contador de FPS', r: () => (esVertical() ? [6, 138 + hudDY(), 54, 18] : [W() - 170, 14, 54, 18]) },
     { id: 'mapa', name: 'Minimapa', r: () => { const r = miniRect(); return [r[0] - 4, r[1] - 4, r[2] + 8, r[3] + 8]; } },
-    { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(440, W() * 0.56); return [(W() - w) / 2 - 6, 44, w + 12, 30]; } },
+    { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(440, W() * (esVertical() ? 0.9 : 0.56)); return [(W() - w) / 2 - 6, esVertical() ? 178 : 44, w + 12, 30]; } },
     { id: 'avisos', name: 'Avisos', r: () => { const w = J.aviso ? ancho(J.aviso.t, 'bold 15px monospace') + 40 : W() * 0.5; return [W() / 2 - w / 2, H() * 0.3 - 17, w, 24]; } },
   ];
   const BOTONES = [{ id: 'btn-ult', name: 'Botón ★ definitiva' }, { id: 'btn-ult2', name: 'Botón ★ del jugador 2' }, { id: 'btn-vel', name: 'Botón de velocidad ×1.5' }, { id: 'btn-pausa', name: 'Pausa', noHide: true }];
@@ -39,7 +39,7 @@
   // drawHUD (game.js) marca cada parte con hudPieza(id) … hudPiezaFin(id). Aquí cada pieza cambiada se dibuja
   // con su propio desplazamiento, tamaño, giro y opacidad alrededor del centro de su rectángulo: cada una por
   // separado, así nunca arrastra pedazos de otra aunque sus rectángulos se encimen.
-  const pila = [];
+  const pila = [], BAJAN = new Set(['vida', 'info', 'habilidades', 'objetos', 'dps']);
   // Opacidad de la pieza: el HUD del juego a veces pone ctx.globalAlpha = 1 (retrato, minimapa…). Mientras se
   // dibuja una pieza con opacidad propia, todo lo que se asigne a globalAlpha se multiplica por la de la pieza
   // (y una pieza oculta queda en 0), así nada se "escapa" de la transparencia.
@@ -55,6 +55,7 @@
   window.hudPieza = function (id) {
     const on = J && custom(id);
     ctx.save();
+    if (BAJAN.has(id)) ctx.translate(0, hudDY());   // vertical: el bloque izquierdo baja
     pila.push({ id, on });
     if (!on) return;
     const c = get(id), r = rectOf(byIdP(id));
