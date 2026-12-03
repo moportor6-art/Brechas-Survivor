@@ -34,7 +34,7 @@ const st = {
   cd: () => (1 - nObj('prisa') * OBJETOS.prisa.val - J.bon.cd) * (J.rel.has('reloj_roto') ? 0.8 : 1) * (arc('tiempo_quebrado') ? 0.75 : 1),
   area: () => 1 + nObj('alcance') * OBJETOS.alcance.val + J.bon.area,
   vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1) * (arc('furia_herida') && J.p.vida < J.p.vidaMax / 2 ? 1.2 : 1),
-  crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit,
+  crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit + (evMapa('eclipse') ? 0.2 : 0),
   critX: () => (J.rel.has('lupa') ? 2.5 : 2) + ((PERSONAJES[J.pj] || {}).critX || 0),
   iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)) * (arc('atraccion') ? 3 : 1) * famIman(),
   extra: () => (J.rel.has('ojo_vacio') ? 1 : 0),
@@ -114,6 +114,7 @@ function matar(e) {
   contarBaja(e); sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); eliteMuere(e);
   if (!e.jefe && !e.afijo && Math.random() < 0.006) soltarObjeto(e.x, e.y);   // a veces sueltan algo
   if (!e.jefe) cargarDefinitiva(1 / 45);
+  if (evMapa('oro') && J.mundo === 'pradera') J.monedas.push({ x: e.x, y: e.y, v: 1 });
   if (e.jefe) {
     cam.temblor = 0.5; anillo(e.x, e.y, 120, '#ffd84a', 0.8);
     vfx('fire_impact_03', e.x, e.y - 24, 1.7); vfx('light_column_01', e.x, e.y + 6, 1.4); vfx(E2K[e.def.elem] + '_impact_01', e.x, e.y - 24, 1.5);
@@ -136,7 +137,7 @@ function matar(e) {
 function crearEnemigo(tipo, x, y, opt = {}) {
   const d = ENEMIGOS[tipo], M = MALD(J.maldicion || 0), MO = MODOS[J.modoJuego] || MODOS.normal;
   // la vida crece lineal y, pasados los 10 min, cada vez más rápido (si no, al final todo muere de un golpe)
-  const f = (1 + J.t / 60 * 0.22 + Math.pow(Math.max(0, J.t - 600) / 60, 1.35) * 0.12) * M.vida * MO.vida;
+  const f = (1 + J.t / 60 * 0.22 + Math.pow(Math.max(0, J.t - 600) / 60, 1.35) * 0.12) * M.vida * MO.vida * (evMapa('luna') ? 1.5 : 1);
   const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano * MO.dano, vel: d.vel * azar(0.9, 1.1) * M.vel * (MO.vel || 1),
     xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: (opt.escala || 1) * (d.escala || 1), mov: d.mov, fase: Math.random() * 6.28, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
   e.vidaMax = e.vida;
@@ -300,7 +301,7 @@ function usarHabilidades(dt) {
   const p = J.p;
   for (const id in J.hab) {
     const H = J.hab[id], d = HABILIDADES[id], evo = H.evo ? EVOLUCIONES[id] : null, ex = (evo && evo.extra) || {};
-    const dano = valorHab(id, 'dano') * st.dano() * (evo ? evo.mult : 1), area = st.area();
+    const dano = valorHab(id, 'dano') * st.dano() * (evo ? evo.mult : 1) * multUnion(H), area = st.area();
     if (d.tipo === 'orbita') { orbitas(id, H, dt, dano, area, ex); continue; }
     if (d.tipo === 'aura') { aura(id, H, dt, dano, area * (ex.radio || 1)); continue; }
     H.t -= dt;
@@ -493,7 +494,7 @@ function recoger(dt) {
     const d = Math.hypot(p.x - g.x, p.y - 12 - g.y);
     if (d < im) g.atraida = true;
     if (g.atraida) { g.x += (p.x - g.x) * Math.min(1, dt * 9); g.y += (p.y - 12 - g.y) * Math.min(1, dt * 9); }
-    if (d < 12) { g.ok = true; sonar('xp', { vol: 0.25, min: 35 }); J.xp += g.v * (J.rel.has('corona') ? 1.5 : 1) * (1 + J.bon.xp + nObj('anillo') * OBJETOS.anillo.val + nObj('calavera') * OBJETOS.calavera.val * 0.5 + (arc('atraccion') ? 0.15 : 0) + (arc('pacto_oscuro') ? 0.5 : 0)); }
+    if (d < 12) { g.ok = true; sonar('xp', { vol: 0.25, min: 35 }); J.xp += g.v * (J.rel.has('corona') ? 1.5 : 1) * (evMapa('luna') ? 2 : 1) * (1 + J.bon.xp + nObj('anillo') * OBJETOS.anillo.val + nObj('calavera') * OBJETOS.calavera.val * 0.5 + (arc('atraccion') ? 0.15 : 0) + (arc('pacto_oscuro') ? 0.5 : 0)); }
   }
   J.gemas = J.gemas.filter(g => !g.ok);
   if (J.gemas.length > 400) { const r = J.gemas.splice(0, 100); J.gemas.push({ x: r[0].x, y: r[0].y, v: r.reduce((s, g) => s + g.v, 0) }); }   // se juntan en una grande
@@ -521,6 +522,7 @@ function aplicarOpcion(o) {
   else if (o.tipo === 'rel') { sonar('op_reward'); J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }
   else if (o.tipo === 'cura') { J.p.vidaMax += 10; J.p.vida = J.p.vidaMax; }
   else if (o.tipo === 'limite') aplicarLimite(o.id);
+  else if (o.tipo === 'union') aplicarUnion(o.id);
   const C = perfil.comp;   // compendio: lo descubierto queda para siempre
   if (o.tipo === 'hab') C.hab[o.id] = 1; else if (o.tipo === 'evo') C.evo[o.id] = 1; else if (o.tipo === 'sin') C.sin[[HABILIDADES[o.a].elem, HABILIDADES[o.b].elem].sort().join('+')] = 1;
   anillo(J.p.x, J.p.y, 60, '#ffe27a', 0.5);
@@ -570,6 +572,7 @@ function opcionesRecompensa() {
   for (let i = 0; i < libres.length; i++) for (let k = i + 1; k < libres.length; k++) sin.push({ tipo: 'sin', a: libres[i], b: libres[k] });
   const rel = Object.keys(RELIQUIAS).filter(id => !J.rel.has(id)).map(id => ({ tipo: 'rel', id }));
   const out = [];
+  out.push(...opcionesUnion().slice(0, 1));   // una unión posible va primero
   for (const lista of [evo, sin, rel]) if (lista.length) out.push(lista.splice(Math.floor(Math.random() * lista.length), 1)[0]);
   const resto = [...evo, ...sin, ...rel];
   const cuantas = J.mundo !== 'pradera' && ANOMALIAS[J.anom || 'estable'].riesgo >= 2 ? 4 : 3;
@@ -611,7 +614,7 @@ function paso(dt) {
       J.reyT = J.t + 600; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240), e = crearJefe(jefeFinalDe(), fx, fy); e.mini = true; e.nombre = nombreFinal(); aviso('¡' + nombreFinal() + ' regresa!');
     }
     if (!J.final && J.t >= MODOS[J.modoJuego].dur) { J.final = true; J.portal = null; const [fx, fy] = puntoLibre(p.x, p.y, 200, 240); crearJefe(jefeFinalDe(), fx, fy, true); aviso('¡' + nombreFinal() + '!'); }
-    brechas(dt); eventosPaso(dt); segadoraPaso();
+    brechas(dt); eventosPaso(dt); segadoraPaso(); eventosMapaPaso(dt);
   } else enBrecha(dt);
   llenarRejilla(J.enem);
   moverEnemigos(dt * ritmoEnemigos());

@@ -26,6 +26,7 @@ function carta(o) {
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
   if (o.tipo === 'tienda') return cartaTienda(o);
+  if (o.tipo === 'union') { const u = UNIONES[o.id]; return { color: '#ffd84a', color2: '#ff6a2a', titulo: 'Unión: ' + u.nombre, sub: HABILIDADES[u.a].nombre + ' + ' + HABILIDADES[u.b].nombre, txt: u.desc }; }
   if (o.tipo === 'limite') return { color: '#ff9a3a', titulo: 'Límite superado', sub: LIMITE.find(l => l.id === o.id).t, txt: 'Todo está al máximo: esta mejora se puede repetir sin fin.' };
   if (o.tipo === 'arcana') return { color: '#b06cff', titulo: ARCANAS[o.id].nombre, sub: 'Arcana', txt: ARCANAS[o.id].desc };
   if (o.tipo === 'rel') return { color: '#d8c8a8', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
@@ -96,7 +97,7 @@ function alPausar() {
   J.modo = 'pausa'; sonar('pause'); guardarPartida();
   const linea = (t, v, ic) => `<li>${ic ? `<img class="li-ico" src="${urlIcono(ic)}" alt="">` : ''}<b>${esc(t)}</b> ${esc(v)}</li>`;
   let h = '';
-  for (const id in J.hab) h += linea(J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre, J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel, ICONO_HAB[id]);
+  for (const id in J.hab) h += linea(J.hab[id].union || (J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre), J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel, ICONO_HAB[id]);
   for (const id in J.obj) h += linea(OBJETOS[id].nombre, 'Nv ' + J.obj[id], ICONO_OBJ[id]);
   for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre, 'e-twin');
   for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc, ICONO_REL[id]);

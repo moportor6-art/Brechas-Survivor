@@ -284,3 +284,43 @@ const LORE = {
   carnicero: 'Atendía el mercado del pueblo. Sigue atendiendo.', madre_babas: 'Todas las babas vuelven a ella.', gargola: 'Cuidaba la Torre desde el techo; ahora la Torre es suya.',
   coloso: 'Los huesos del campanario se juntaron en uno solo.', ojo_abismo: 'Lo que mira desde el fondo de la brecha.', sepulturero: 'Cavó todas las tumbas del Camposanto. Le falta la tuya.',
 };
+
+// ─── v0.23: uniones de armas y eventos de mapa ───
+// Unión (como en VS): dos armas evolucionadas se funden. La segunda deja libre su hueco y la primera pega ×2.2.
+const UNIONES = [
+  { a: 'hacha', b: 'cruz', nombre: 'Juicio de acero', desc: 'El Hacha absorbe a la Cruz: ×2.2 de daño y un hueco de arma libre.' },
+  { a: 'relampago', b: 'haz', nombre: 'Tormenta lunar', desc: 'El Relámpago absorbe al Haz: ×2.2 de daño y un hueco de arma libre.' },
+  { a: 'agua_bendita', b: 'espinas', nombre: 'Campo consagrado', desc: 'El Agua bendita absorbe a las Espinas: ×2.2 de daño y un hueco de arma libre.' },
+  { a: 'latigo', b: 'drenar', nombre: 'Látigo sanguinario', desc: 'El Látigo absorbe a los Colmillos: ×2.2 de daño y un hueco de arma libre.' },
+  { a: 'granada', b: 'grimorio', nombre: 'Biblioteca en llamas', desc: 'La Granada absorbe al Grimorio: ×2.2 de daño y un hueco de arma libre.' },
+];
+const opcionesUnion = () => UNIONES.map((u, i) => ({ u, i })).filter(({ u }) => J.hab[u.a] && J.hab[u.b] && J.hab[u.a].evo && J.hab[u.b].evo && !J.hab[u.a].union
+  && !sinergiaDe(u.a) && !sinergiaDe(u.b)).map(({ i }) => ({ tipo: 'union', id: i }));
+function aplicarUnion(i) {
+  const u = UNIONES[i]; delete J.hab[u.b]; J.hab[u.a].union = u.nombre;
+  J.stats.uniones = (J.stats.uniones || 0) + 1; (perfil.comp.union = perfil.comp.union || {})[i] = 1;
+  sonar('fusion'); sonar('op_evolve'); vfx('light_column_01', J.p.x, J.p.y, 1.4); texto(J.p.x, J.p.y - 70, 'Unión: ' + u.nombre, '#ffd84a', true); vibrar(200, 1);
+}
+const multUnion = H => (H.union ? 2.2 : 1);
+
+// Eventos de mapa: desde el minuto 4, cada ~5 min, unos segundos con reglas distintas y mejor botín (solo en el mapa).
+const EVENTOS_MAPA = {
+  luna: { nombre: 'Luna de sangre', dur: 60, aviso: 'Luna de sangre: enemigos +50% vida, el doble de experiencia', color: 'rgba(120,0,10,0.22)' },
+  eclipse: { nombre: 'Eclipse', dur: 45, aviso: 'Eclipse: no ves lejos, pero tus críticos +20% y ellos más lentos', color: null },
+  oro: { nombre: 'Lluvia de oro', dur: 30, aviso: 'Lluvia de oro: cada enemigo suelta una moneda', color: 'rgba(255,200,40,0.08)' },
+};
+const evMapa = k => !!J && !!J.evMapa && J.evMapa.id === k;
+function eventosMapaPaso(dt) {
+  if (J.mundo !== 'pradera' || J.final) { return; }
+  if (J.evMapa) { if ((J.evMapa.t -= dt) <= 0) { aviso(EVENTOS_MAPA[J.evMapa.id].nombre + ' terminó'); J.evMapa = null; } return; }
+  if (J.evMapaT === undefined) J.evMapaT = 240;
+  if (J.t < J.evMapaT) return;
+  const id = elegir(Object.keys(EVENTOS_MAPA)); J.evMapa = { id, t: EVENTOS_MAPA[id].dur }; J.evMapaT = J.t + EVENTOS_MAPA[id].dur + azar(240, 330);
+  aviso(EVENTOS_MAPA[id].aviso); sonar(id === 'oro' ? 'op_reward' : 'toll'); vibrar(150, 0.6);
+  J.stats.eventosMapa = (J.stats.eventosMapa || 0) + 1;
+}
+function dibujarEventoMapa() {   // tinte de pantalla (va después de dibujar el mundo, en coordenadas de pantalla)
+  if (!J || !J.evMapa) return;
+  const c = EVENTOS_MAPA[J.evMapa.id].color; if (!c) return;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = c; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+}

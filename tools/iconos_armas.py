@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Iconos propios (32 px) de las 10 armas de la v0.15, dibujados con las mismas herramientas que los monstruos
+(tools/monstruos.py: formas con luz de arriba a la izquierda, contorno de 1 px, rampas de 3 tonos) y pasados por
+PixelHand (github.com/SirLichDevCraft/PixelHand, MIT), que valida la paleta y exporta el PNG.
+Uso: python3 tools/iconos_armas.py <carpeta de PixelHand> <assets/iconos>"""
+import json, math, os, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from monstruos import lienzo, sombrear, contorno, pon, elipse, poligono, linea, rampa
+
+def frasco(g, agua):
+    sombrear(g, lambda x, y: elipse(16, 20, 9, 9)(x, y) or (13 <= x <= 18 and 6 <= y <= 12), 16, 18, 9, 11, 'bBC')
+    sombrear(g, lambda x, y: elipse(16, 21, 7, 7)(x, y) and y >= 18, 16, 21, 7, 5, agua)
+    sombrear(g, lambda x, y: 12 <= x <= 19 and 4 <= y <= 6, 15, 5, 4, 2, 'wWW')   # corcho
+
+def agua_bendita():
+    g = lienzo(); frasco(g, 'aAA'); contorno(g)
+    pon(g, [(16, y) for y in range(15, 25)] + [(x, 18) for x in range(13, 20)], 'W'); pon(g, [(12, 15), (12, 16), (13, 14)], 'L')
+    return g
+
+def latigo():
+    g = lienzo()
+    pts = [(6 + 22 * t + 3 * math.sin(t * 9), 26 - 18 * t + 5 * math.sin(t * 6)) for t in [i / 40 for i in range(41)]]
+    for i in range(len(pts) - 1): linea(g, round(pts[i][0]), round(pts[i][1]), round(pts[i + 1][0]), round(pts[i + 1][1]), 'B' if i % 6 else 'C', 2 if i < 28 else 1)
+    linea(g, 3, 29, 7, 25, 'W', 3)   # mango
+    contorno(g); pon(g, [(28, 7), (29, 6)], 'a')
+    return g
+
+def hacha():
+    g = lienzo()
+    linea(g, 7, 28, 22, 7, 'W', 3)
+    sombrear(g, poligono([(16, 5), (28, 3), (30, 14), (23, 18), (19, 11)]), 24, 9, 7, 8, 'bBC')
+    contorno(g); pon(g, [(27, 5), (28, 7), (29, 9)], 'L'); pon(g, [(24, 15), (22, 16)], 'a')   # sangre en el filo
+    return g
+
+def cruz():
+    g = lienzo()
+    sombrear(g, lambda x, y: (13 <= x <= 18 and 3 <= y <= 29) or (6 <= x <= 25 and 9 <= y <= 14), 16, 14, 10, 13, 'bBC')
+    contorno(g); pon(g, [(15, 11), (16, 12), (15, 12), (16, 11)], 'a'); pon(g, [(14, 5), (14, 6), (8, 11)], 'L')
+    return g
+
+def grimorio():
+    g = lienzo()
+    sombrear(g, lambda x, y: 6 <= x <= 25 and 5 <= y <= 27, 15, 14, 10, 12, 'bBC')
+    pon(g, [(x, y) for x in range(22, 26) for y in range(6, 27)], 'W')   # hojas
+    contorno(g)
+    for a in range(5):   # pentáculo de acento
+        t = a * 2 * math.pi / 5 - math.pi / 2; t2 = (a + 2) * 2 * math.pi / 5 - math.pi / 2
+        linea(g, round(14 + 6 * math.cos(t)), round(16 + 6 * math.sin(t)), round(14 + 6 * math.cos(t2)), round(16 + 6 * math.sin(t2)), 'A')
+    pon(g, [(14, 16)], 'r')
+    return g
+
+def relampago():
+    g = lienzo()
+    sombrear(g, poligono([(19, 2), (8, 17), (15, 17), (11, 30), (25, 12), (17, 12), (22, 2)]), 16, 14, 8, 14, 'bBC')
+    contorno(g); pon(g, [(18, 4), (17, 6), (16, 8)], 'L')
+    return g
+
+def drenar():
+    g = lienzo()
+    for cx in (10, 21):
+        sombrear(g, poligono([(cx - 4, 4), (cx + 4, 4), (cx + 1, 22), (cx, 24)]), cx, 10, 4, 10, 'wWW')
+    contorno(g)
+    sombrear(g, lambda x, y: elipse(16, 26, 3, 3)(x, y) or (y >= 21 and abs(x - 16) <= (y - 21) * 0.7), 16, 25, 3, 4, 'aAA')   # gota
+    pon(g, [(15, 25)], 'L')
+    return g
+
+def granada():
+    g = lienzo(); frasco(g, 'aAA'); contorno(g)
+    for i, (x, y) in enumerate([(18, 3), (19, 2), (20, 1), (21, 2)]): pon(g, [(x, y)], 'r' if i % 2 else 'L')   # mecha encendida
+    pon(g, [(13, 20), (18, 23), (15, 24)], 'C'); pon(g, [(12, 16), (12, 17)], 'L')
+    return g
+
+def espinas():
+    g = lienzo()
+    for bx, h in ((8, 14), (16, 22), (24, 16)):
+        sombrear(g, poligono([(bx - 5, 28), (bx + 5, 28), (bx, 28 - h)]), bx, 22, 5, h / 2, 'bBC')
+    contorno(g)
+    pon(g, [(16, 7), (16, 8), (8, 15), (24, 13)], 'a')   # puntas ensangrentadas
+    pon(g, [(x, 29) for x in range(3, 30)], 'o')
+    return g
+
+def haz():
+    g = lienzo()
+    sombrear(g, lambda x, y: elipse(13, 12, 9, 9)(x, y) and not elipse(17, 9, 8, 8)(x, y), 13, 12, 9, 9, 'bBC')   # luna
+    for i in range(14): pon(g, [(14 + i, 18 + i), (15 + i, 18 + i), (14 + i, 19 + i)], 'A' if i % 3 else 'a')   # rayo
+    contorno(g); pon(g, [(7, 9), (7, 10), (8, 8)], 'L')
+    return g
+
+# nombre: (diseño, cuerpo, acento, brillo)
+ICONOS = {
+    'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
+    'w-latigo': (latigo, '#9a2430', '#e04a4a', '#ffd0c8'),
+    'w-hacha': (hacha, '#8a9098', '#a01818', '#ffffff'),
+    'w-cruz': (cruz, '#b8bcc8', '#c02030', '#ffffff'),
+    'w-grimorio': (grimorio, '#5a2a6a', '#e0b040', '#ffe8b0'),
+    'w-rayo': (relampago, '#e0b828', '#3a6ac0', '#fff8c8'),
+    'w-colmillos': (drenar, '#7a6a8a', '#b01828', '#ffd0d0'),
+    'w-granada': (granada, '#7a8a6a', '#58b030', '#fff0a0'),
+    'w-espinas': (espinas, '#6a6470', '#b01828', '#e8e0f0'),
+    'w-haz': (haz, '#c8c4e0', '#8a7ae8', '#ffffff'),
+}
+
+def main():
+    ph, sal = sys.argv[1], sys.argv[2]
+    trabajo = '/tmp/iconos_ph'; os.makedirs(trabajo, exist_ok=True)
+    leyenda = {'b': 'cuerpo.0', 'B': 'cuerpo.1', 'C': 'cuerpo.2', 'a': 'acento.0', 'A': 'acento.1', 'L': 'luz.0',
+               'W': 'hueso.1', 'w': 'hueso.0', 'r': 'ojo', 'o': 'tinta', 'h': 'suelo'}
+    pedido = [{'id': n.replace('-', '_'), 'n': 32, 'cuadros': [[''.join(f) for f in fn()]], 'leyenda': leyenda,
+               'ramps': {'cuerpo': rampa(c), 'acento': rampa(a)[:2], 'luz': [l], 'hueso': ['#b8ae9a', '#e4dccc']},
+               'single': {'tinta': '#1a1424', 'ojo': '#ff3a3a', 'suelo': '#00000055'}} for n, (fn, c, a, l) in ICONOS.items()]
+    json.dump(pedido, open(f'{trabajo}/pedido.json', 'w'))
+    r = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'monstruos_ph.cjs'), ph, trabajo], capture_output=True, text=True)
+    if r.returncode: sys.exit(r.stderr[-3000:])
+    for nombre, pngs in json.loads(r.stdout).items():
+        shutil.copy(pngs[0], os.path.join(sal, nombre.replace('_', '-') + '.png'))
+    print(len(ICONOS), 'iconos')
+
+if __name__ == '__main__': main()

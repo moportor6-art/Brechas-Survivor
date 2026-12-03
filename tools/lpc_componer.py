@@ -110,6 +110,11 @@ def con_traje(items, cambios):
         return cambios.get(v, v) if isinstance(v, str) else v
     # el color de la piel no cambia (la primera pieza es el cuerpo)
     return [items[0]] + [(d, v if d.startswith('head/') else c(v)) for d, v in items[1:]]   # ni la cabeza ni los ojos
+# trajes de los personajes secretos (v0.23): el Liche y el Carnicero cambian colores; Osario se viste
+TRAJES['liche'] = [{'purple': 'red'}, {'purple': 'green'}]
+TRAJES['carnicero'] = [{'white': 'maroon', 'walnut': 'black'}, {'white': 'black', 'walnut': 'charcoal', 'charcoal': 'navy'}]
+PJ['esqueleto_t1'] = ('male', PJ['esqueleto'][1] + [('torso/cape/cape_tattered.json', 'maroon'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'black')])
+PJ['esqueleto_t2'] = ('male', PJ['esqueleto'][1] + [('torso/armour/torso_armour_plate.json', 'iron'), ('headwear/helmets/helmets/hat_helmet_barbuta.json', 'iron')])
 for _pj, _ts in TRAJES.items():
     for _i, _c in enumerate(_ts, 1): PJ[f'{_pj}_t{_i}'] = (PJ[_pj][0], con_traje(PJ[_pj][1], _c))
 

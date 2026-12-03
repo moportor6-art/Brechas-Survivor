@@ -2,7 +2,7 @@
 // ─── Música: pistas hechas por los autores de PokéDive y del port de PokéBonk (JayElDragon), con su permiso ───
 // Dos <audio> que se cruzan suave (1 s). Cada mundo tiene la suya; los jefes de la pradera (altar, invasores) y el
 // Rey de las brechas tienen la propia. En la pausa baja el volumen; con la app en segundo plano se calla.
-const PISTAS_MUNDO = { volcan: 'volcan', pantano: 'pantano', glaciar: 'glaciar', cripta: 'cripta', cueva: 'cueva', santuario: 'santuario', ruinas: 'ruinas', eco: 'eco', campanario: 'cripta', abismo: 'volcan' };
+const PISTAS_MUNDO = { volcan: 'volcan', pantano: 'pantano', glaciar: 'glaciar', cripta: 'cripta', cueva: 'cueva', santuario: 'santuario', ruinas: 'ruinas', eco: 'eco', campanario: 'campanario', abismo: 'abismo' };
 const reproductores = [new Audio(), new Audio()];
 for (const a of reproductores) { a.preload = 'auto'; a.volume = 0; }
 let pistaActual = '', activo = 0, musicaLista = false, silencioApp = false, praderaN = 0;
@@ -11,9 +11,9 @@ function pistaQueToca() {
   if (J.modo === 'fin') return J.gano ? 'victoria' : 'menu';
   if (J.jefe && J.jefe.final && !J.jefe.muerto) return 'jefe_final';
   if (J.mundo !== 'pradera') return PISTAS_MUNDO[J.mundo] || 'jefe';
-  if (J.jefe && !J.jefe.muerto) return 'jefe';
-  if (J.mapa && J.mapa.id === 'camposanto') return 'cripta';
-  if (J.mapa && J.mapa.id === 'torre') return 'ruinas';   // la torre suena a ruinas   // el camposanto suena a cripta
+  if (J.jefe && !J.jefe.muerto) return /^(gargola|coloso|ojo_abismo|sepulturero)$/.test(J.jefe.tipo) ? 'jefe2' : 'jefe';   // los jefes nuevos tienen la suya
+  if (J.mapa && J.mapa.id === 'camposanto') return 'cripta';   // el camposanto suena a cripta
+  if (J.mapa && J.mapa.id === 'torre') return 'torre';
   return praderaN % 2 ? 'pradera2' : 'pradera';
 }
 function ponerPista(n) {

@@ -12,7 +12,7 @@ function elegirAnomalia() {
 }
 const anom = k => J.mundo !== 'pradera' && J.anom === k;
 // multiplicador de tiempo para enemigos dentro de la brecha
-const ritmoEnemigos = () => (anom('tiempo') ? 0.6 : anom('frenesi') ? 1.35 : 1);
+const ritmoEnemigos = () => (anom('tiempo') ? 0.6 : anom('frenesi') ? 1.35 : 1) * (evMapa('eclipse') ? 0.8 : 1);
 function anomaliaEnJefe(e) {
   if (!anom('colosal')) return;
   e.vida *= 1.7; e.vidaMax = e.vida; e.dano *= 1.25; e.escala *= 1.15; e.radio *= 1.15;
@@ -38,9 +38,9 @@ function premioAnomalia() {
   if (A.riesgo >= 3) J.stats.anomalias = (J.stats.anomalias || 0) + 1;
 }
 function dibujarOscuridad() {
-  if (!anom('oscuridad')) return;
-  const p = J.p, g = ctx.createRadialGradient(p.x, p.y - 14, 60, p.x, p.y - 14, 190);
-  g.addColorStop(0, 'rgba(5,4,12,0)'); g.addColorStop(1, 'rgba(5,4,12,0.96)');
+  const ec = evMapa('eclipse'); if (!anom('oscuridad') && !ec) return;
+  const p = J.p, g = ctx.createRadialGradient(p.x, p.y - 14, 60, p.x, p.y - 14, ec ? 230 : 190);
+  g.addColorStop(0, 'rgba(5,4,12,0)'); g.addColorStop(1, ec ? 'rgba(5,4,12,0.88)' : 'rgba(5,4,12,0.96)');
   ctx.fillStyle = g; ctx.fillRect(p.x - 3000, p.y - 3000, 6000, 6000);
 }
 

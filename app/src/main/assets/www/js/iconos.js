@@ -7,7 +7,7 @@ const ICONO_HAB = {
   bola_fuego: 'streak', esquirla: 'c-crystal', cadena: 'weather', nube: 'u-venom', cuchillas: 'c-feather', pilar: 'map-rock', lanza: 'l-star',
   murcielagos: 'l-dragon', ola: 'c-shell', tajo: 'r-scythe', meteoro: 'r-meteor', escudo: 'r-aegis', flecha: 'target', esqueletos: 'map-boss',
   torbellino: 'e-cyclone', dagas: 'c-fang', enredadera: 'st-root', cancion: 'e-whistle',
-  agua_bendita: 'u-dew', latigo: 'r-crimson', hacha: 'c-ember', cruz: 'r-lantern', grimorio: 'research', relampago: 'u-storm', drenar: 'u-claw', granada: 'r-comet', espinas: 'e-swarm', haz: 'st-sleep',
+  agua_bendita: 'w-agua', latigo: 'w-latigo', hacha: 'w-hacha', cruz: 'w-cruz', grimorio: 'w-grimorio', relampago: 'w-rayo', drenar: 'w-colmillos', granada: 'w-granada', espinas: 'w-espinas', haz: 'w-haz',
 };
 const ICONO_OBJ = { fuerza: 'c-knuckle', prisa: 'u-hourglass', alcance: 'research', botas: 'dash', corazon: 'st-charm', iman: 'c-lodestone', suerte: 'u-clover', armadura: 'st-shield',
   vela: 'vela', pergamino: 'mission', anillo: 'c-amber', calavera: 'maldicion', capa: 'u-mask', colmillo: 'c-fang' };
@@ -19,6 +19,6 @@ const ICONO_LOGRO = { primera: 'exp-flag', k500: 'map-boss', k3000: 'map-boss', 
 const IMG_ICONO = {};
 const imgIcono = n => IMG_ICONO[n] || (IMG_ICONO[n] = Object.assign(new Image(), { src: 'assets/iconos/' + n + '.png' }));
 const urlIcono = n => 'assets/iconos/' + n + '.png';
-const iconoDe = o => (o.tipo === 'tienda' ? o.ico : o.tipo === 'limite' ? LIMITE.find(l => l.id === o.id).ico : o.tipo === 'arcana' ? ARCANAS[o.id].ico : o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
+const iconoDe = o => (o.tipo === 'union' ? ICONO_HAB[UNIONES[o.id].a] : o.tipo === 'tienda' ? o.ico : o.tipo === 'limite' ? LIMITE.find(l => l.id === o.id).ico : o.tipo === 'arcana' ? ARCANAS[o.id].ico : o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
 // dibuja un icono en el lienzo (si todavía no cargó, no dibuja nada)
 function pintarIcono(n, x, y, s, g = ctx) { const im = imgIcono(n); if (im.complete && im.naturalWidth) g.drawImage(im, x, y, s, s); return im.complete && im.naturalWidth; }

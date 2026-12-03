@@ -52,6 +52,8 @@ const LOGROS = [
   { id: 'reto_horda', txt: 'Gana el reto «Horda»', ok: s => s.reto_horda >= 1, oro: 300 },
   { id: 'reto_cristal', txt: 'Gana el reto «Cuerpo de cristal»', ok: s => s.reto_cristal >= 1, oro: 500 },
   { id: 'sepulturero', txt: 'Vence al Sepulturero en el Camposanto', ok: s => s.victoriaCamposanto >= 1, oro: 400 },
+  { id: 'union', txt: 'Une dos armas evolucionadas', ok: s => s.uniones >= 1, oro: 200 },
+  { id: 'eventos5', txt: 'Sobrevive a 5 eventos de mapa (total)', ok: s => s.eventosMapa >= 5, oro: 150 },
   { id: 'comp', txt: 'Descubre 12 sinergias en el compendio', ok: () => Object.keys(perfil.comp.sin).length >= 12, oro: 200 },
 ];
 // misiones diarias: 3 al día (las mismas todo el día); se cumplen en una sola partida
@@ -105,6 +107,7 @@ function cerrarPartida(gano) {
   s.partidas++; s.kills += J.kills; s.brechas += J.brechas; s.cofres += J.stats.cofres; s.santuarios += J.stats.santuarios; s.desafios += J.stats.desafios;
   s.evos += J.stats.evos || 0; s.sinergias += J.stats.sinergias || 0;
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
+  s.uniones = (s.uniones || 0) + (J.stats.uniones || 0); s.eventosMapa = (s.eventosMapa || 0) + (J.stats.eventosMapa || 0);
   s.ataudes += J.stats.ataudes || 0; s.diarios += J.diario ? 1 : 0; s.segadoras += J.segadoras || 0; s.compras += J.compras || 0;
   if (gano && J.reto) s['reto_' + J.reto] = (s['reto_' + J.reto] || 0) + 1;
   if (gano && J.mapa.id === 'torre') s.victoriaTorre++; if (gano && J.mapa.id === 'camposanto') s.victoriaCamposanto++;
@@ -178,7 +181,7 @@ const trajeDe = pj => perfil.trajes[pj] || pj;
 function pantallaTrajes() {
   let h = '';
   for (const pj in PERSONAJES) {
-    if (PERSONAJES[pj].secreto) continue;   // los secretos no tienen trajes
+    if (PERSONAJES[pj].secreto && !desbloqueado(pj)) continue;   // los secretos, solo cuando ya los liberaste
     h += `<div class="traje-fila"><b>${esc(PERSONAJES[pj].nombre)}</b>` + TRAJES.map(t => {
       const hoja = pj + t.suf, tiene = !t.precio || perfil.trajesComprados.includes(hoja), puesto = trajeDe(pj) === hoja;
       return `<button class="carta traje${puesto ? ' puesto' : ''}" data-h="${hoja}" data-p="${t.precio}"${!tiene && perfil.oro < t.precio ? ' disabled' : ''}>

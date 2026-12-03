@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.23
+- Uniones de armas: dos armas evolucionadas se funden (Juicio de acero, Tormenta lunar, Campo consagrado, Látigo sanguinario, Biblioteca en llamas): ×2.2 de daño y un hueco libre.
+- Eventos de mapa desde el minuto 4: Luna de sangre, Eclipse y Lluvia de oro.
+- Íconos propios para las 10 armas nuevas, dibujados y validados con PixelHand (tools/iconos_armas.py).
+- Música nueva: la Torre, el Campanario, el Abismo y los jefes nuevos tienen su propia pista (de PokéDive y JayElDragon, con permiso).
+- Trajes para los personajes secretos (Osario encapuchado y caballero, Liche rojo y verde, Carnicero ensangrentado y negro).
+
 ## v0.22
 - Respaldo del progreso (Opciones → Respaldo): un código con perfil, ajustes, récords y la partida en curso para copiar o descargar, y pegarlo para recuperarlo.
 - Historial de las últimas 20 partidas (personaje, mapa, modo, reto, tiempo, nivel, bajas y las 3 armas con más daño).

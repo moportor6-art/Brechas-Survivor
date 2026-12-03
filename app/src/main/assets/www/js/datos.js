@@ -66,7 +66,7 @@ const HABILIDADES = {
     dano: [22, 28, 35, 43, 53], cd: [1.6, 1.5, 1.4, 1.3, 1.15], n: [1, 1, 2, 2, 3] },
   cruz: { nombre: 'Cruz de plata', elem: 'luz', tipo: 'boomerang', cruz: true, desc: 'Va hacia el enemigo más cercano y vuelve, atravesando.',
     dano: [14, 18, 22, 27, 33], cd: [1.4, 1.3, 1.2, 1.1, 1.0], n: [1, 1, 2, 2, 3], vel: 260 },
-  grimorio: { nombre: 'Grimorio errante', elem: 'sombra', tipo: 'orbita', icono_orb: 'research', desc: 'Páginas que giran lejos de ti.',
+  grimorio: { nombre: 'Grimorio errante', elem: 'sombra', tipo: 'orbita', icono_orb: 'w-grimorio', desc: 'Páginas que giran lejos de ti.',
     dano: [10, 13, 16, 20, 25], cd: [0.5, 0.48, 0.45, 0.42, 0.4], n: [1, 2, 2, 3, 4], radio: 72 },
   relampago: { nombre: 'Anillo del relámpago', elem: 'rayo', tipo: 'rayo_azar', desc: 'Rayos caen sobre enemigos al azar de la pantalla.',
     dano: [18, 23, 29, 36, 45], cd: [1.8, 1.7, 1.55, 1.4, 1.25], n: [2, 2, 3, 3, 4], radio: 30 },

@@ -415,6 +415,20 @@ async function main() {
   });
   await shot('17-respaldo');
   for (const [k, v] of Object.entries(v22)) if (!v) fail.push('v0.22: ' + k);
+  // v0.23: uniones, eventos de mapa, música nueva, trajes secretos e iconos propios
+  const v23 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    J.hab.hacha = { nivel: 5, t: 0, evo: true }; J.hab.cruz = { nivel: 5, t: 0, evo: true }; const ops = opcionesRecompensa(); o.unionSale = ops[0].tipo === 'union';
+    aplicarOpcion(ops[0]); o.union = !J.hab.cruz && J.hab.hacha.union === 'Juicio de acero';
+    J.t = 241; await new Promise(r => setTimeout(r, 200)); o.evento = !!J.evMapa;
+    J.evMapa = { id: 'luna', t: 30 }; const e = crearEnemigo('zombi', J.p.x + 300, J.p.y); J.evMapa = null; const e2 = crearEnemigo('zombi', J.p.x + 300, J.p.y); o.luna = e.vidaMax > e2.vidaMax * 1.4;
+    J.evMapa = { id: 'oro', t: 30 }; const m0 = J.monedas.length; e2.vida = 1; golpear(e2, 99, 'fuego'); o.oro = J.monedas.length > m0;
+    o.iconos = ICONO_HAB.hacha === 'w-hacha' && ICONO_HAB.haz === 'w-haz';
+    const r = await fetch('assets/musica/torre.ogg'); o.musica = r.ok;
+    perfil.stats.ataud_liche = 1; pantallaTrajes(); o.trajes = !!document.querySelector('.traje[data-h="liche_t1"]'); delete perfil.stats.ataud_liche;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v23)) if (!v) fail.push('v0.23: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

@@ -7,6 +7,8 @@ Convertidas a OGG para la app.
 |---|---|
 | menu.ogg, pradera.ogg, volcan.ogg, pantano.ogg, glaciar.ogg, cripta.ogg, cueva.ogg, santuario.ogg, ruinas.ogg, eco.ogg, jefe.ogg, jefe_final.ogg, victoria.ogg | PokéDive (repo Pokedive-native-android, web/assets/music) |
 | pradera2.ogg | Port de PokéBonk / poke-survivor de JayElDragon (mus_village) |
+| torre.ogg (storm), campanario.ogg (ruins) | PokéDive (web/assets/music) |
+| abismo.ogg (mus_cave), jefe2.ogg (mus_judgment) | Port de PokéBonk / poke-survivor de JayElDragon |
 
 ## Cristales y monedas
 
