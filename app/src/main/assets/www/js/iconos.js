@@ -19,4 +19,4 @@ const imgIcono = n => IMG_ICONO[n] || (IMG_ICONO[n] = Object.assign(new Image(),
 const urlIcono = n => 'assets/iconos/' + n + '.png';
 const iconoDe = o => (o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
 // dibuja un icono en el lienzo (si todavía no cargó, no dibuja nada)
-function pintarIcono(n, x, y, s) { const im = imgIcono(n); if (im.complete && im.naturalWidth) ctx.drawImage(im, x, y, s, s); }
+function pintarIcono(n, x, y, s, g = ctx) { const im = imgIcono(n); if (im.complete && im.naturalWidth) g.drawImage(im, x, y, s, s); return im.complete && im.naturalWidth; }

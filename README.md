@@ -108,6 +108,14 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   el HUD, las cartas, la pausa, el compendio y el menú. Datos del HUD (nivel, bajas, brechas, oro) con icono.
 - Estados sobre los enemigos (quemado, envenenado, ralentizado, atrapado) y cofre con tesoro en vez de cajas de colores.
 
+## v0.9.3 — rendimiento y efectos
+
+- El suelo (isla, caminos, adornos y sombras) se pinta una vez en trozos de 512 px y se copia: antes se redibujaba
+  entero en cada cuadro. Sin `ctx.filter` (en Android es lentísimo): destellos y tintes con hojas precalculadas.
+- HUD, números de daño y avisos en caché; efectos sin save/restore. En la prueba: ~31 ms → ~16 ms por cuadro.
+- Efectos KanaWorks más cortos (golpes 0.5 s en vez de 2.1 s) y con desvanecido; partículas redondas con brillo que
+  caen y se apagan; brillos de cristales suaves. Arreglado: el personaje caminando hacia arriba se veía de frente.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

@@ -89,7 +89,8 @@ function curar(v) { J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); }
 function texto(x, y, t, color, grande) { if (J.textos.length < 120) J.textos.push({ x, y, t, color, grande, v: 0.8 }); }
 function particulas(x, y, color, n, vel = 80) {
   n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidadFx()]);
-  for (let i = 0; i < n && J.parts.length < 500; i++) { const a = Math.random() * 6.28, v = azar(vel * 0.3, vel); J.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: azar(0.3, 0.7), color, r: azar(1, 2.5) }); }
+  const tope = { alta: 320, media: 180, baja: 80 }[calidadFx()];
+  for (let i = 0; i < n && J.parts.length < tope; i++) { const a = Math.random() * 6.28, v = azar(vel * 0.3, vel), vida = azar(0.25, 0.55); J.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, v: vida, v0: vida, color, r: azar(1, 2.2) }); }
 }
 function anillo(x, y, r, color, v = 0.35) { J.marcas.push({ tipo: 'anillo', x, y, r, color, v, max: v }); }
 function rayoVisual(a, b, color) { J.marcas.push({ tipo: 'linea', x: a.x, y: a.y - 14, x2: b.x, y2: b.y - 14, color, v: 0.18, max: 0.18 }); }
@@ -588,7 +589,8 @@ function paso(dt) {
   if (J.cofre && J.mundo === 'pradera' && J.modo === 'juego' && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
   for (const t of J.textos) { t.v -= dt; t.y -= 26 * dt; }
   J.textos = J.textos.filter(t => t.v > 0);
-  for (const q of J.parts) { q.v -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; }
+  const fr = Math.pow(0.92, dt * 60);   // mismo frenado a 30, 60 o 120 fps
+  for (const q of J.parts) { q.v -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= fr; q.vy = q.vy * fr + 90 * dt; }
   J.parts = J.parts.filter(q => q.v > 0);
   for (const m of J.marcas) m.v -= dt;
   J.marcas = J.marcas.filter(m => m.v > 0);

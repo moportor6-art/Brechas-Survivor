@@ -17,8 +17,7 @@ function sueloDe(m) {
 
 function dibujar() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0b0a14'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-  if (!J) return;
+  if (!J) { ctx.fillStyle = '#0b0a14'; ctx.fillRect(0, 0, lienzo.width, lienzo.height); return; }   // en partida el suelo cubre toda la pantalla
   aMundo();
   dibujarMapa();   // suelo, orilla, decoración y obstáculos generados (mundo.js)
   for (const k of J.marcas) if (k.tipo === 'zona') { ctx.fillStyle = k.color; ctx.globalAlpha = 0.25 + 0.25 * (1 - k.v / k.max); ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r, k.r * 0.7, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
@@ -43,18 +42,18 @@ function dibujar() {
     if (e.obst) { dibujarPieza(e); continue; }
     if (e.cosa) { dibujarCosa(e.cosa); continue; }
     if (e.p2) { dibujarP2(e.p2); continue; }
-    if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); ctx.filter = 'drop-shadow(0 0 3px #9a5cff)'; dibujarPJ('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85); ctx.filter = 'none'; ctx.globalAlpha = 1; continue; }
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1), 0, 0, 6.28); ctx.fill();
+    if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); dibujarPJTinte('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85, '#9a5cff', 0.35); ctx.globalAlpha = 1; continue; }
+    sombra(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1));
     if (e === J.p) {
       if (J.p.inv > 0 && Math.floor(J.tb * 20) % 2) continue;
       const anda = direccion()[0] || direccion()[1];
       dibujarPJ(J.hoja || J.pj, e.x, e.y, e.dir, anda ? 1 + Math.floor(e.paso) % 8 : 0);
     } else {
-      if (e.flash > 0) ctx.filter = 'brightness(2.5)';
-      else if (e.inmune > 0) ctx.filter = 'hue-rotate(170deg) brightness(1.5) drop-shadow(0 0 4px #9fd8ff)';
-      else if (e.eco) { ctx.filter = 'grayscale(1) brightness(1.35) drop-shadow(0 0 4px #9ab8ff)'; ctx.globalAlpha = 0.82; }
-      dibujarPJ(e.hoja, e.x, e.y, e.dir, 1 + Math.floor(e.paso) % 8, e.escala);
-      ctx.filter = 'none'; ctx.globalAlpha = 1;
+      const cu = 1 + Math.floor(e.paso) % 8;
+      if (e.flash > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#ffffff', 0.5);   // golpe: destello blanco
+      else if (e.inmune > 0) dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#9fd8ff', 0.55);
+      else if (e.eco) { ctx.globalAlpha = 0.82; dibujarPJTinte(e.hoja, e.x, e.y, e.dir, cu, e.escala, '#c8d6ff', 0.55); ctx.globalAlpha = 1; }
+      else dibujarPJ(e.hoja, e.x, e.y, e.dir, cu, e.escala);
       // estados sobre la cabeza: quemado, envenenado, ralentizado, atrapado
       const est = [];
       if (e.quema && e.quema.t > 0) est.push('st-burn'); if (e.veneno && e.veneno.t > 0) est.push('st-poison');
@@ -72,12 +71,16 @@ function dibujar() {
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
   dibujarOscuridad();
-  for (const q of J.parts) { ctx.globalAlpha = Math.min(1, q.v * 2); ctx.fillStyle = q.color; ctx.fillRect(q.x, q.y, q.r, q.r); }
+  ctx.imageSmoothingEnabled = true;
+  for (const q of J.parts) {   // chispas: brillo redondo que se achica y se apaga (antes, cuadritos de un color)
+    const f = Math.min(1, q.v / q.v0), r = q.r * (0.5 + f * 0.9);
+    ctx.globalAlpha = Math.min(1, f * 1.6); ctx.drawImage(brillo(q.color), q.x - r * 2, q.y - r * 2, r * 4, r * 4);
+  }
   ctx.globalAlpha = 1;
-  ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  for (const t of J.textos) {
-    ctx.font = (t.grande ? 'bold 13px' : 'bold 9px') + ' monospace'; ctx.globalAlpha = Math.min(1, t.v * 3);
-    ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.t, t.x, t.y);
+  ctx.imageSmoothingEnabled = false;
+  for (const t of J.textos) {   // números y avisos: cada texto distinto se pinta una vez y luego se copia
+    const im = imagenTexto(t.t, t.color, t.grande); ctx.globalAlpha = Math.min(1, t.v * 3);
+    ctx.drawImage(im, t.x - im.w / 2, t.y - im.h + 3, im.w, im.h);
   }
   ctx.globalAlpha = 1;
   etiquetaCosa();
@@ -133,10 +136,14 @@ function hud() {
   const tt = hudTitulo();
   ctx.strokeText(tt, W / 2, 28); ctx.fillText(tt, W / 2, 28);
   hudPiezaFin('reloj'); hudPieza('info');
-  ctx.textAlign = 'left'; ctx.font = 'bold 12px monospace'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-  let ix = 10;   // nivel, bajas, brechas y oro, cada uno con su icono
-  for (const [n, v] of hudDatos()) { if (n === 'moneda') { const im = imgObj('moneda'); if (im.complete && im.naturalWidth) ctx.drawImage(im, ix, 15, 13, 13); } else pintarIcono(n, ix - 1, 13, 15);
-    ix += 15; ctx.strokeText(v, ix, 26); ctx.fillText(v, ix, 26); ix += ctx.measureText(v).width + 9; }
+  const datos = hudDatos(), cI = hudCache('info', datos.map(d => d[1]).join(), 300, 20, g => {   // nivel, bajas, brechas y oro, cada uno con su icono
+    g.textAlign = 'left'; g.font = 'bold 12px monospace'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 4; g.lineJoin = 'round';
+    let ix = 1, ok = true;
+    for (const [n, v] of datos) { if (n === 'moneda') { const im = imgObj('moneda'); if (im.complete && im.naturalWidth) g.drawImage(im, ix, 2, 13, 13); else ok = false; } else ok = pintarIcono(n, ix - 1, 0, 15, g) && ok;
+      ix += 15; g.strokeText(v, ix, 13); g.fillStyle = '#fff'; g.fillText(v, ix, 13); ix += g.measureText(v).width + 9; }
+    return ok;
+  });
+  ctx.drawImage(cI, 9, 13, 300, 20);
   hudPiezaFin('info'); hudPieza('vida');
   // vida
   ctx.fillStyle = '#3a0d14'; ctx.fillRect(10, 34, 140, 9); ctx.fillStyle = '#e8384f'; ctx.fillRect(10, 34, 140 * Math.max(0, p.vida / p.vidaMax), 9);
@@ -144,12 +151,15 @@ function hud() {
   for (let i = 0; i < (p.bloqueo || 0); i++) { ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(160 + i * 12, 38, 5, 0, 6.28); ctx.fill(); }
   hudPiezaFin('vida'); hudPieza('habilidades');
   // habilidades y objetos
-  let x = 10;
-  for (const id in J.hab) { icono(x, 48, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id), ICONO_HAB[id]); x += 22; }
+  const habs = Object.keys(J.hab), fH = habs.map(id => id + J.hab[id].nivel + J.hab[id].evo + !!sinergiaDe(id)).join();
+  const cH = hudCache('hab', fH, habs.length * 22 + 2, 22, g => { let ok = true, x = 0; for (const id of habs) { ok = icono(x, 0, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id), ICONO_HAB[id], g) && ok; x += 22; } return ok; });
+  if (habs.length) ctx.drawImage(cH, 10, 48, cH.w, 22);
   hudPiezaFin('habilidades'); hudPieza('objetos');
-  x = 10;
-  for (const id in J.obj) { icono(x, 70, '#8a8aa6', J.obj[id], false, ICONO_OBJ[id]); x += 22; }
-  for (const id of J.rel) { icono(x, 70, '#c79bff', '', false, ICONO_REL[id]); x += 22; }
+  const objs = Object.keys(J.obj), rels = [...J.rel], fO = objs.map(id => id + J.obj[id]).join() + '|' + rels.join();
+  const cO = hudCache('obj', fO, (objs.length + rels.length) * 22 + 2, 22, g => { let ok = true, x = 0;
+    for (const id of objs) { ok = icono(x, 0, '#8a8aa6', J.obj[id], false, ICONO_OBJ[id], g) && ok; x += 22; }
+    for (const id of rels) { ok = icono(x, 0, '#c79bff', '', false, ICONO_REL[id], g) && ok; x += 22; } return ok; });
+  if (objs.length + rels.length) ctx.drawImage(cO, 10, 70, cO.w, 22);
   hudPiezaFin('objetos');
   if (ajustes.dps && J.dpsLog) {
     hudPieza('dps');   // daño por segundo de los últimos 5 s
@@ -181,11 +191,27 @@ function hud() {
   }
 }
 // casilla del HUD: fondo con el color, el icono propio y el nivel abajo a la derecha (★ = evolucionada)
-function icono(x, y, c, t, marco, img) {
-  ctx.fillStyle = '#000a'; ctx.fillRect(x, y, 20, 20); ctx.fillStyle = c; ctx.globalAlpha = 0.45; ctx.fillRect(x + 1, y + 1, 18, 18); ctx.globalAlpha = 1;
-  if (img) pintarIcono(img, x + 1, y + 1, 18);
-  if (marco) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, 18, 18); }
-  if (t !== '' && t != null) { ctx.font = 'bold 9px monospace'; ctx.textAlign = 'right'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(t, x + 20, y + 20); ctx.fillStyle = t === '★' ? '#ffd84a' : '#fff'; ctx.fillText(t, x + 20, y + 20); }
+function icono(x, y, c, t, marco, img, g = ctx) {
+  g.fillStyle = '#000a'; g.fillRect(x, y, 20, 20); g.fillStyle = c; g.globalAlpha = 0.45; g.fillRect(x + 1, y + 1, 18, 18); g.globalAlpha = 1;
+  let ok = true; if (img) ok = pintarIcono(img, x + 1, y + 1, 18, g);
+  if (marco) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, 18, 18); }
+  if (t !== '' && t != null) { g.font = 'bold 9px monospace'; g.textAlign = 'right'; g.strokeStyle = '#000'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeText(t, x + 20, y + 20); g.fillStyle = t === '★' ? '#ffd84a' : '#fff'; g.fillText(t, x + 20, y + 20); }
+  return ok;
+}
+// ── Partes del HUD que cambian poco: se pintan en una imagen aparte y se copian mientras no cambien ──
+// (texto con contorno e iconos cada cuadro era lo más caro del HUD)
+const HUD_CACHE = {};
+function hudCache(clave, firma, w, h, pintar) {
+  let c = HUD_CACHE[clave];
+  const esc = DPR;
+  if (!c || c.firma !== firma || c.esc !== esc || c.w !== w) {
+    c = c || document.createElement('canvas');
+    c.width = Math.ceil(w * esc); c.height = Math.ceil(h * esc); c.w = w; c.esc = esc;
+    const g = c.getContext('2d'); g.setTransform(esc, 0, 0, esc, 0, 0); g.clearRect(0, 0, w, h);
+    c.firma = pintar(g) === false ? null : firma;   // si un icono aún no cargó, se vuelve a pintar el próximo cuadro
+    HUD_CACHE[clave] = c;
+  }
+  return c;
 }
 function flecha(o, txt, c) {
   const sx = (o.x - cam.x) * ESC / DPR + innerWidth / 2, sy = (o.y - cam.y) * ESC / DPR + innerHeight / 2;
@@ -202,6 +228,21 @@ const reloj = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 // ── Minimapa: la isla se pinta una vez por mapa; encima, cosas, brecha, cofre, jefe y tú ──
 const MINI = 112;
 const miniRect = () => [innerWidth - MINI - 12, 58, MINI, MINI];
+// texto con contorno cacheado (a la escala de la pantalla para que se vea nítido); se guardan los últimos 300
+const TEXTOS_IMG = new Map();
+function imagenTexto(t, color, grande) {
+  const k = t + '|' + color + '|' + (grande ? 1 : 0) + '|' + ESC.toFixed(2);
+  let c = TEXTOS_IMG.get(k);
+  if (c) return c;
+  const f = (grande ? 'bold 13px' : 'bold 9px') + ' monospace', s = Math.max(1, ESC);
+  c = document.createElement('canvas'); const g = c.getContext('2d'); g.font = f;
+  c.w = Math.ceil(g.measureText(t).width + 6); c.h = grande ? 18 : 13;
+  c.width = Math.ceil(c.w * s); c.height = Math.ceil(c.h * s);
+  g.scale(s, s); g.font = f; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.lineWidth = 3;
+  g.strokeText(t, c.w / 2, c.h - 4); g.fillStyle = color; g.fillText(t, c.w / 2, c.h - 4);
+  TEXTOS_IMG.set(k, c); if (TEXTOS_IMG.size > 300) TEXTOS_IMG.delete(TEXTOS_IMG.keys().next().value);
+  return c;
+}
 function minimapa() {
   const m = J.mapa, b = m.bounds, [x0, y0, w, h] = miniRect(), e = Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0));
   const ox = x0 + (w - (b.x1 - b.x0) * e) / 2, oy = y0 + (h - (b.y1 - b.y0) * e) / 2, P = (x, y) => [ox + (x - b.x0) * e, oy + (y - b.y0) * e];
@@ -237,13 +278,14 @@ const imgObj = n => IMG_OBJ[n] || (IMG_OBJ[n] = Object.assign(new Image(), { src
 const GEMA = v => (v >= 30 ? ['gema_oro', '#ffd84a', 1.15] : v >= 10 ? ['gema_rosa', '#ff5c8a', 1] : v >= 3 ? ['gema_verde', '#6cff8f', 0.85] : ['gema_azul', '#6fd0ff', 0.7]);
 function dibujarGemas() {
   const t = J.tb;
+  ctx.imageSmoothingEnabled = true;   // brillos suaves (el cristal es pixel art pero chico: se ve igual)
   for (const g of J.gemas) {
     if (!enPantalla(g.x, g.y, 12)) continue;
     const [n, color, s] = GEMA(g.v), im = imgObj(n), bob = Math.sin(t * 4 + g.x * 0.7) * 1.5, w = 14 * s, h = 16 * s;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(g.x, g.y + 3, 3.5 * s, 1.5 * s, 0, 0, 6.28); ctx.fill();   // sombra
-    ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 5 + g.y); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(g.x, g.y - 5 + bob, 6 * s, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;   // brillo
+    ctx.globalAlpha = 0.45 + 0.15 * Math.sin(t * 5 + g.y); const b = 9 * s; ctx.drawImage(brillo(color), g.x - b, g.y - 3 - b, b * 2, b * 2); ctx.globalAlpha = 1;   // brillo en el suelo
     if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(g.x - w / 2), Math.round(g.y - h + 2 + bob), w, h);
     else { ctx.fillStyle = color; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 3, 4, 6); }
     if (((t * 2 + g.x * 0.13) % 3) < 0.12) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(g.x + 2 * s), Math.round(g.y - h + 4 + bob), 1, 3); ctx.fillRect(Math.round(g.x + 1 * s), Math.round(g.y - h + 5 + bob), 3, 1); }   // destello
   }
+  ctx.imageSmoothingEnabled = false;
 }

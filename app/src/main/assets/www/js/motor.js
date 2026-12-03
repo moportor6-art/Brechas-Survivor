@@ -82,10 +82,42 @@ function dirDe(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'izq' : 
 function dibujarPJ(nombre, x, y, dir, cuadro, escala = 1, herido = false) {
   const im = hoja(nombre);
   if (!im.complete || !im.naturalWidth) return;
-  const fila = herido ? 4 : FILA_DIR[dir] || 2, c = herido ? Math.min(5, cuadro) : cuadro % 9;
+  const fila = herido ? 4 : FILA_DIR[dir] ?? 2, c = herido ? Math.min(5, cuadro) : cuadro % 9;
   const t = 64 * escala;
   ctx.drawImage(im, c * 64, fila * 64, 64, 64, Math.round(x - t / 2), Math.round(y - t * 0.92), Math.round(t), Math.round(t));
 }
+
+// ── Sprites cacheados (rendimiento) ──
+// Nada de ctx.filter en el juego: en Android cada filtro (brightness, drop-shadow…) obliga a dibujar fuera de la GPU y
+// era lo que tumbaba los FPS cuando muchos enemigos parpadeaban al recibir golpes. En su lugar, la hoja ya teñida se
+// prepara una vez y se pinta encima con transparencia.
+const TINTES = {};
+function hojaTinte(n, color) {
+  const k = n + color, im = hoja(n);
+  if (TINTES[k]) return TINTES[k];
+  if (!im.complete || !im.naturalWidth) return null;
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  return (TINTES[k] = c);
+}
+// personaje con un tinte encima (golpe = blanco, aliado = violeta, inmune = celeste, eco = azul pálido)
+function dibujarPJTinte(nombre, x, y, dir, cuadro, escala, color, a) {
+  dibujarPJ(nombre, x, y, dir, cuadro, escala);
+  const t = hojaTinte(nombre, color); if (!t) return;
+  const fila = FILA_DIR[dir] ?? 2, c = cuadro % 9, s = 64 * escala, a0 = ctx.globalAlpha;
+  ctx.globalAlpha = a0 * a; ctx.drawImage(t, c * 64, fila * 64, 64, 64, Math.round(x - s / 2), Math.round(y - s * 0.92), Math.round(s), Math.round(s)); ctx.globalAlpha = a0;
+}
+// brillo redondo y suave de un color (partículas, cristales); sombra ovalada en el suelo
+const BRILLOS = {};
+function brillo(color) {
+  if (BRILLOS[color]) return BRILLOS[color];
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.fillStyle = color; const h = /^#[0-9a-f]{6}$/i.test(g.fillStyle) ? g.fillStyle : '#ffffff';   // el navegador lo deja como #rrggbb
+  r.addColorStop(0, '#ffffff'); r.addColorStop(0.18, h); r.addColorStop(0.5, h + '66'); r.addColorStop(1, h + '00');
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32); return (BRILLOS[color] = c);
+}
+const SOMBRA = (() => { const c = document.createElement('canvas'); c.width = 40; c.height = 16; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(20, 8, 19, 7, 0, 0, 6.28); g.fill(); return c; })();
+const sombra = (x, y, rx, ry) => ctx.drawImage(SOMBRA, x - rx, y - ry, rx * 2, ry * 2);
 
 // ── Cámara ──
 const cam = { x: 0, y: 0, temblor: 0 };

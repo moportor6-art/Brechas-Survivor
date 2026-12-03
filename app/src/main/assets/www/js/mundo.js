@@ -153,39 +153,69 @@ function patron(n) {
   return im.complete && im.naturalWidth ? (PATRONES[n] = ctx.createPattern(im, 'repeat')) : null;
 }
 for (const m of Object.keys(window.MUNDO_IDX || {}).filter(k => k[0] !== '_')) ['objetos', 'ground', 'path', 'cliff'].concat(MUNDO_IDX[m].fuera ? ['fuera'] : []).forEach(t => mimg(m + '/' + t));
-function objeto(m, spr, x, y) {
+function objeto(m, spr, x, y, g = ctx) {
   const v = MUNDO_IDX[m] && MUNDO_IDX[m].objetos[spr], im = mimg(m + '/objetos');
   if (!v || !im.complete || !im.naturalWidth) return;
-  ctx.drawImage(im, v[0], v[1], v[2], v[3], Math.round(x - v[2] / 2), Math.round(y - v[3]), v[2], v[3]);
+  g.drawImage(im, v[0], v[1], v[2], v[3], Math.round(x - v[2] / 2), Math.round(y - v[3]), v[2], v[3]);
 }
 // Partes dibujables de un obstáculo (se ordenan por y con los personajes: puedes pasar detrás de un árbol)
 function piezas(o) {
   return o.piezas || (o.piezas = [{ obst: o, spr: o.spr, x: o.ax, y: o.ay + o.r * 0.4 }]);
 }
-function dibujarPieza(pz) {
-  const v = MUNDO_IDX[J.mapa.id] && MUNDO_IDX[J.mapa.id].objetos[pz.spr];
-  if (!v) return;
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pz.x, pz.y - 3, Math.min(v[2] * 0.36, 34), 6, 0, 0, 6.28); ctx.fill();
+function dibujarPieza(pz) {   // la sombra ya está pintada en el trozo del suelo
   objeto(J.mapa.id, pz.spr, pz.x, pz.y);
 }
-function dibujarMapa() {
-  const m = J.mapa, B = m.B, id = m.id;
-  const pS = patron(id + '/ground'), pC = patron(id + '/path'), pA = patron(id + '/cliff'), pF = MUNDO_IDX[id] && MUNDO_IDX[id].fuera ? patron(id + '/fuera') : null;
-  ctx.fillStyle = pF || B.fuera; ctx.fillRect(cam.x - VW / 2 - 8, cam.y - VH / 2 - 8, VW + 16, VH + 16);
-  if (pF) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(cam.x - VW / 2 - 8, cam.y - VH / 2 - 8, VW + 16, VH + 16); }
-  ctx.beginPath();
-  m.walk.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
+// ── Suelo por trozos ──
+// Todo lo que no se mueve (agua de fuera, acantilado, suelo, caminos, decoración y sombras de los obstáculos) se
+// pinta una sola vez en trozos de 512 px del mundo y después cada cuadro solo copia los 4-6 trozos que se ven.
+// Antes se volvían a trazar el polígono de la isla, los caminos y ~500 adornos en cada cuadro (lo más caro del juego).
+const TROZO = 512, MAX_TROZOS = 40;
+function imgsListas(id) { return ['ground', 'path', 'cliff', 'objetos'].concat(MUNDO_IDX[id] && MUNDO_IDX[id].fuera ? ['fuera'] : []).every(t => { const im = mimg(id + '/' + t); return im.complete && im.naturalWidth; }); }
+function pintarSuelo(g, m, x0, y0, w, h) {
+  const B = m.B, id = m.id, pat = t => { const im = mimg(id + '/' + t); return im.complete && im.naturalWidth ? g.createPattern(im, 'repeat') : null; };
+  const pS = pat('ground'), pC = pat('path'), pA = pat('cliff'), pF = MUNDO_IDX[id] && MUNDO_IDX[id].fuera ? pat('fuera') : null;
+  g.fillStyle = pF || B.fuera; g.fillRect(x0, y0, w, h);
+  if (pF) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0, y0, w, h); }
+  g.beginPath();
+  m.walk.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath();
   // acantilado: la mitad de fuera de una banda gruesa con la textura de roca
-  ctx.save(); ctx.translate(0, 14); ctx.strokeStyle = pA || '#555'; ctx.lineWidth = id === 'pradera' ? 56 : 40; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
-  ctx.fillStyle = pS || '#3d5a32'; ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.stroke();
+  g.save(); g.translate(0, 14); g.strokeStyle = pA || '#555'; g.lineWidth = id === 'pradera' ? 56 : 40; g.lineJoin = 'round'; g.stroke(); g.restore();
+  g.fillStyle = pS || '#3d5a32'; g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.stroke();
   if (pC) {
-    ctx.save(); ctx.beginPath(); m.walk.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.clip();
-    ctx.strokeStyle = pC; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 44;
-    for (const c of m.caminos) { ctx.beginPath(); c.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
-    if (B.plaza) { ctx.fillStyle = pC; ctx.beginPath(); ctx.ellipse(0, 0, B.plaza, B.plaza * 0.8, 0, 0, 6.28); ctx.fill(); }
-    ctx.restore();
+    g.save(); g.beginPath(); m.walk.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.clip();
+    g.strokeStyle = pC; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 44;
+    for (const c of m.caminos) { g.beginPath(); c.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+    if (B.plaza) { g.fillStyle = pC; g.beginPath(); g.ellipse(0, 0, B.plaza, B.plaza * 0.8, 0, 0, 6.28); g.fill(); }
+    g.restore();
   }
-  for (const d of m.deco) if (enPantalla(d.x, d.y, 30)) objeto(id, d.spr, d.x, d.y);
+  const dentro = (x, y, mx, my) => x > x0 - mx && x < x0 + w + mx && y > y0 - my && y < y0 + h + my;
+  for (const d of m.deco) if (dentro(d.x, d.y, 80, 160)) objeto(id, d.spr, d.x, d.y, g);
+  for (const o of m.obst) {   // sombras de árboles y rocas (el árbol en sí se dibuja ordenado con los personajes)
+    const v = MUNDO_IDX[id] && MUNDO_IDX[id].objetos[o.spr], pz = piezas(o)[0];
+    if (v && dentro(pz.x, pz.y, 40, 10)) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(pz.x, pz.y - 3, Math.min(v[2] * 0.36, 34), 6, 0, 0, 6.28); g.fill(); }
+  }
+}
+function trozo(m, i, j) {
+  const k = i + ',' + j;
+  if (!m.trozos) m.trozos = new Map();
+  let c = m.trozos.get(k);
+  if (c) { m.trozos.delete(k); m.trozos.set(k, c); return c; }   // el más usado queda al final (LRU)
+  if (!imgsListas(m.id)) return null;
+  c = document.createElement('canvas'); c.width = c.height = TROZO + 2;   // 1 px de más por lado: sin costuras entre trozos
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(1 - i * TROZO, 1 - j * TROZO);
+  pintarSuelo(g, m, i * TROZO - 1, j * TROZO - 1, TROZO + 2, TROZO + 2);
+  m.trozos.set(k, c);
+  if (m.trozos.size > MAX_TROZOS) m.trozos.delete(m.trozos.keys().next().value);
+  return c;
+}
+function dibujarMapa() {
+  const m = J.mapa, x0 = cam.x - VW / 2 - 8, y0 = cam.y - VH / 2 - 8, x1 = x0 + VW + 16, y1 = y0 + VH + 16;
+  let falta = false;
+  for (let j = Math.floor(y0 / TROZO); j <= Math.floor(y1 / TROZO); j++) for (let i = Math.floor(x0 / TROZO); i <= Math.floor(x1 / TROZO); i++) {
+    const c = trozo(m, i, j);
+    if (c) ctx.drawImage(c, i * TROZO - 1, j * TROZO - 1); else falta = true;
+  }
+  if (falta) pintarSuelo(ctx, m, x0, y0, x1 - x0, y1 - y0);   // las imágenes aún cargan: como antes, directo
 }

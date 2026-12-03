@@ -50,7 +50,7 @@ function romperObstaculos(e) {
   if (!lista) return;
   for (const o of lista.slice()) {
     if (Math.hypot(o.ax - e.x, o.ay - e.y) > o.r + e.radio) continue;
-    m.obst.splice(m.obst.indexOf(o), 1);
+    m.obst.splice(m.obst.indexOf(o), 1); m.trozos = null;   // la sombra estaba pintada en el suelo: se vuelve a pintar
     for (const l of m.rej.values()) { const i = l.indexOf(o); if (i >= 0) l.splice(i, 1); }
     vfx('rock_impact_03', o.ax, o.ay - 16, 1.2); particulas(o.ax, o.ay - 10, o.tipo === 'arbol' ? '#4f7a3a' : '#9a8f80', 16, 130);
     sonar('break', { vol: 0.7, min: 60 }); cam.temblor = Math.max(cam.temblor, 0.2);
