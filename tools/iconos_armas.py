@@ -86,6 +86,71 @@ def haz():
     contorno(g); pon(g, [(7, 9), (7, 10), (8, 8)], 'L')
     return g
 
+# v0.26: armas de clase
+def martillo():
+    g = lienzo(); linea(g, 6, 28, 18, 14, 'W', 3)
+    sombrear(g, poligono([(14, 6), (26, 2), (30, 12), (18, 16)]), 22, 9, 8, 7, 'bBC')
+    contorno(g); pon(g, [(22, 7), (23, 8), (24, 9)], 'L'); pon(g, [(5, 29), (6, 30)], 'a')
+    return g
+
+def cuerno():
+    g = lienzo()
+    sombrear(g, lambda x, y: elipse(14, 20, 11, 8)(x, y) and not elipse(10, 26, 9, 7)(x, y) and x > 3, 14, 18, 11, 8, 'bBC')
+    sombrear(g, elipse(25, 14, 4, 6), 25, 14, 4, 6, 'wWW')   # boca del cuerno
+    contorno(g)
+    for i, (x, y) in enumerate([(29, 6), (30, 9), (31, 13)]): pon(g, [(x, y)], 'a')   # ondas del rugido
+    return g
+
+def lluvia():
+    g = lienzo()
+    for bx, by in ((6, 4), (14, 9), (22, 3)):
+        linea(g, bx, by, bx + 7, by + 16, 'W', 1)
+        sombrear(g, poligono([(bx + 5, by + 15), (bx + 10, by + 15), (bx + 8, by + 21)]), bx + 8, by + 17, 3, 3, 'bBC')
+        pon(g, [(bx - 1, by - 1), (bx + 1, by - 1)], 'a')   # plumas
+    contorno(g)
+    return g
+
+def calavera():
+    g = lienzo()
+    sombrear(g, lambda x, y: elipse(16, 13, 10, 10)(x, y) or (10 <= x <= 22 and 20 <= y <= 26), 16, 15, 10, 12, 'wWW')
+    contorno(g)
+    for ex in (11, 18): pon(g, [(ex + i, 12 + j) for i in range(3) for j in range(4)], 'o'); pon(g, [(ex + 1, 13)], 'a')
+    pon(g, [(15, 18), (16, 17), (17, 18)], 'o'); pon(g, [(x, 24) for x in range(11, 22)], 'o'); pon(g, [(x, 24) for x in range(12, 22, 2)], 'W')
+    pon(g, [(27, 6), (28, 9), (29, 12)], 'A')   # aullido
+    return g
+
+def avispa():
+    g = lienzo()
+    sombrear(g, lambda x, y: elipse(17, 18, 9, 6)(x, y), 17, 18, 9, 6, 'bBC')
+    for x in (13, 17, 21): pon(g, [(x, y) for y in range(12, 25)], 'o')   # rayas
+    sombrear(g, elipse(7, 16, 4, 4), 7, 16, 4, 4, 'bBC')
+    sombrear(g, lambda x, y: elipse(14, 8, 5, 4)(x, y) or elipse(21, 8, 5, 4)(x, y), 17, 8, 8, 4, 'wWW')   # alas
+    contorno(g); pon(g, [(27, 18), (28, 18), (29, 19)], 'a'); pon(g, [(6, 15)], 'r')
+    return g
+
+def nota():
+    g = lienzo()
+    sombrear(g, elipse(10, 24, 6, 5), 10, 24, 6, 5, 'bBC'); sombrear(g, elipse(23, 21, 6, 5), 23, 21, 6, 5, 'bBC')
+    pon(g, [(15, y) for y in range(5, 24)] + [(16, y) for y in range(5, 24)] + [(28, y) for y in range(3, 21)] + [(29, y) for y in range(3, 21)], 'B')
+    linea(g, 15, 5, 29, 3, 'B', 3)
+    contorno(g); pon(g, [(20, 10), (22, 12), (21, 14), (23, 16)], 'A')   # chispa
+    return g
+
+def humo():
+    g = lienzo()
+    sombrear(g, elipse(14, 21, 9, 9), 14, 21, 9, 9, 'bBC')
+    sombrear(g, lambda x, y: elipse(23, 9, 6, 5)(x, y) or elipse(27, 5, 4, 3)(x, y), 24, 7, 6, 5, 'aAA')   # humo
+    contorno(g); linea(g, 18, 13, 21, 10, 'W', 1); pon(g, [(9, 17), (10, 16)], 'L')
+    return g
+
+def copo():
+    g = lienzo()
+    for k in range(6):
+        t = k * math.pi / 3; linea(g, 16, 16, round(16 + 13 * math.cos(t)), round(16 + 13 * math.sin(t)), 'B', 2)
+        linea(g, round(16 + 8 * math.cos(t)), round(16 + 8 * math.sin(t)), round(16 + 11 * math.cos(t + 0.5)), round(16 + 11 * math.sin(t + 0.5)), 'C', 1)
+    contorno(g); pon(g, [(16, 16), (15, 16), (16, 15)], 'L')
+    return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -98,6 +163,14 @@ ICONOS = {
     'w-granada': (granada, '#7a8a6a', '#58b030', '#fff0a0'),
     'w-espinas': (espinas, '#6a6470', '#b01828', '#e8e0f0'),
     'w-haz': (haz, '#c8c4e0', '#8a7ae8', '#ffffff'),
+    'w-martillo': (martillo, '#c8a848', '#ffe890', '#ffffff'),
+    'w-cuerno': (cuerno, '#a08868', '#c04020', '#fff0d0'),
+    'w-lluvia': (lluvia, '#8a9098', '#c03030', '#ffffff'),
+    'w-calavera': (calavera, '#b8ae9a', '#9a3ad8', '#ffffff'),
+    'w-avispa': (avispa, '#d8a828', '#58b030', '#ffffff'),
+    'w-acorde': (nota, '#4a6ac8', '#ffe040', '#ffffff'),
+    'w-humo': (humo, '#3a3a48', '#78a860', '#e0e0f0'),
+    'w-nova': (copo, '#7ab8e8', '#ffffff', '#ffffff'),
 }
 
 def main():

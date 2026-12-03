@@ -32,6 +32,25 @@ const ARMAS = {
       J.proy.push({ id, x: p.x, y: p.y - 24, vx, vy: azar(-360, -300), grav: 720, v: 1.7, dano, elem: d.elem, perfora: 99, tam: (ex.grande ? 9 : 6) * Math.sqrt(area), radio: 0, tocados: new Set(), hacha: true, giro: (vx > 0 ? 1 : -1) * 14 });
     }
   },
+  golpe(id, H, d, n, dano, area, ex, p) {   // armas de clase: golpe de zona en ti, en el más cercano o al azar
+    const r = valorHab(id, 'radio') * area * (ex.radio || 1), centros = [];
+    if (d.blanco === 'yo') centros.push(p);
+    else {
+      const vivos = d.blanco === 'cercano' ? J.enem.filter(e => !e.muerto && !e.brasero && Math.hypot(e.x - p.x, e.y - p.y) < 320).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)) : enPantallaVivos();
+      for (let i = 0; i < n && vivos.length; i++) centros.push(d.blanco === 'cercano' ? vivos.shift() : vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0]);
+      if (!centros.length) { H.t = 0.25; return; }
+    }
+    const una = () => { for (const c of centros) {
+      const x = c.x, y = c.y;
+      vfx(d.vfxG, x, y + (d.blanco === 'yo' ? 0 : 4), r / (d.blanco === 'yo' ? 60 : 40)); if (d.blanco === 'yo') anillo(x, y, r, ELEMENTOS[d.elem].color, 0.35);
+      cerca(x, y - 10, r, e => { golpear(e, dano, d.elem, id); if (e.jefe) return;
+        if (d.aturde) e.aturdido = Math.max(e.aturdido || 0, d.aturde * (ex.aturde || 1));
+        if (d.lento) e.lento = Math.max(e.lento || 0, d.lento * (ex.lento || 1));
+        if (d.empuja) empujar(e, d.empuja); });
+    } };
+    una(); if (ex.repite) for (let k = 1; k < ex.repite; k++) J.retrasos.push({ t: k * 0.35, fn: una });
+    if (d.esquiva) p.inv = Math.max(p.inv, d.esquiva * (ex.esquiva || 1));
+  },
   rayo_azar(id, H, d, n, dano, area, ex, p) {   // anillo del relámpago
     const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area * (ex.radio || 1);
     for (let i = 0; i < n && vivos.length; i++) {

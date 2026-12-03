@@ -445,6 +445,26 @@ async function main() {
   await page.setViewportSize({ width: 915, height: 412 }); await sleep(300);
   if (!(await page.evaluate(() => !esVertical() && hudDY() === 0))) fail.push('no volvió a horizontal');
   for (const [k, v] of Object.entries(v24)) if (!v) fail.push('v0.24: ' + k);
+  // v0.26: identidad de clase (cada personaje aprende lo suyo) y 8 armas de clase nuevas
+  const v26 = await page.evaluate(async () => {
+    const o = {};
+    o.pools = Object.entries(CLASES).every(([pj, l]) => PERSONAJES[pj] && l.length >= 7 && l.every(h => HABILIDADES[h] && !HABILIDADES[h].propia));
+    o.todasSeAprenden = Object.keys(HABILIDADES).every(h => HABILIDADES[h].propia || Object.values(CLASES).some(l => l.includes(h)));
+    nuevaPartida('maga'); const ofrecidas = new Set(); for (let i = 0; i < 60; i++) for (const x of opcionesNivel()) if (x.tipo === 'hab') ofrecidas.add(x.id);
+    o.maga = [...ofrecidas].every(h => h === 'meteoro' || CLASES.maga.includes(h)) && !ofrecidas.has('lluvia_flechas') && !ofrecidas.has('martillo_sagrado');
+    const nuevas = ['martillo_sagrado', 'grito_guerra', 'lluvia_flechas', 'calavera_aullante', 'enjambre', 'acorde', 'bomba_humo', 'nova_helada'];
+    const sinDano = [];
+    for (const h of nuevas) {   // cada una sola contra un grupo
+      nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab = { [h]: { nivel: 5, t: 0, evo: true } };
+      for (let i = 0; i < 12; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 90); crearEnemigo('zombi', x, y, { vidaX: 20 }); }
+      await new Promise(r => setTimeout(r, 1500)); if (!(J.danoPor[h] > 0)) sinDano.push(h + ':' + J.modo + ':' + J.enem.length);
+    }
+    o.nuevasPegan = sinDano.join(',') || true;
+    o.iconos = nuevas.every(h => ICONO_HAB[h] && EVOLUCIONES[h]);
+    abrirPreparar(); o.preparar = document.querySelectorAll('.aprende-ico img').length >= 7;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v26)) if (v !== true) fail.push('v0.26: ' + k + ' ' + v);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

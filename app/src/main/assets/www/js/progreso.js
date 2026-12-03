@@ -167,7 +167,8 @@ function pantallaCompendio() {
   $('compendio-lista').innerHTML =
     sec('Enemigos', Object.keys(ENEMIGOS).map(id => ({ ok: C.enem[id], t: NOMBRES_ENEM[id] || id, hoja: ENEMIGOS[id].hoja, n: C.enem[id] + ' derrotados' + (C.enem[id] && LORE[id] ? ' · ' + LORE[id] : '') }))) +
     sec('Jefes', Object.keys(JEFES).filter(id => id !== 'eco').map(id => ({ ok: C.enem[id], t: JEFES[id].nombre, hoja: JEFES[id].hoja, n: C.enem[id] + ' veces' + (C.enem[id] && LORE[id] ? ' · ' + LORE[id] : '') }))) +
-    sec('Armas y habilidades', Object.keys(HABILIDADES).map(id => ({ ok: C.hab[id], t: HABILIDADES[id].nombre, n: ELEMENTOS[HABILIDADES[id].elem].nombre, ico: ICONO_HAB[id] }))) +
+    sec('Armas y habilidades', Object.keys(HABILIDADES).map(id => ({ ok: C.hab[id], t: HABILIDADES[id].nombre, ico: ICONO_HAB[id],
+      n: ELEMENTOS[HABILIDADES[id].elem].nombre + ' · ' + (HABILIDADES[id].propia ? 'propia de ' + PERSONAJES[HABILIDADES[id].propia].nombre : 'la aprenden: ' + Object.keys(CLASES).filter(pj => CLASES[pj].includes(id)).map(pj => PERSONAJES[pj].nombre).join(', ')) }))) +
     sec('Pasivos', Object.keys(OBJETOS).map(id => ({ ok: C.obj && C.obj[id], t: OBJETOS[id].nombre, n: OBJETOS[id].txt(OBJETOS[id].val), ico: ICONO_OBJ[id] }))) +
     sec('Arcanas', Object.keys(ARCANAS).map(id => ({ ok: (C.arcanas || {})[id], t: ARCANAS[id].nombre, n: ARCANAS[id].desc, ico: ARCANAS[id].ico }))) +
     sec('Evoluciones', Object.keys(EVOLUCIONES).map(id => ({ ok: C.evo[id], t: EVOLUCIONES[id].nombre, n: HABILIDADES[id].nombre, ico: ICONO_HAB[id] }))) +

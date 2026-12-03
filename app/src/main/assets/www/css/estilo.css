@@ -176,3 +176,4 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 }
 #btn-zoom { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 112px; width: 46px; height: 40px; border-radius: 10px; border: 2px solid #fff5; background: #0007; color: #fff; font: 800 13px monospace; display: none; line-height: 1; }
 #btn-zoom small { display: block; font-size: 9px; opacity: .8; }
+.linea.aprende { flex-wrap: wrap; } .aprende-ico { display: flex; flex-wrap: wrap; gap: 3px; } .aprende-ico img { width: 22px; height: 22px; image-rendering: pixelated; }

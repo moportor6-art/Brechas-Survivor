@@ -35,7 +35,7 @@ const HABILIDADES = {
   lanza: { nombre: 'Lanza de luz', elem: 'luz', tipo: 'lanza', desc: 'Atraviesa en línea hacia donde caminas.',
     dano: [18, 23, 29, 36, 45], cd: [1.5, 1.4, 1.25, 1.1, 0.95], largo: [160, 180, 200, 230, 260] },
   murcielagos: { nombre: 'Murciélagos de sombra', elem: 'sombra', tipo: 'buscador', desc: 'Persiguen enemigos y te curan.',
-    dano: [15, 19, 24, 30, 37], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 2, 2, 3, 4], vel: 190 },   // v0.21: +40% (era la más floja)
+    dano: [19, 25, 31, 39, 48], cd: [1.6, 1.5, 1.35, 1.2, 1.05], n: [1, 2, 2, 3, 4], vel: 190 },   // v0.21 +40% y v0.26 +30% (seguía floja)
   ola: { nombre: 'Ola', elem: 'agua', tipo: 'ola', desc: 'Barre en cono hacia donde caminas.',
     dano: [12, 15, 19, 24, 30], cd: [1.8, 1.7, 1.55, 1.4, 1.2], radio: [90, 100, 112, 124, 140] },
   // habilidades propias: cada personaje nace con la suya y solo él puede subirla
@@ -78,7 +78,40 @@ const HABILIDADES = {
     dano: [7, 9, 11, 14, 17], cd: [1.6, 1.5, 1.4, 1.3, 1.2], radio: [26, 28, 30, 33, 36], dur: 5 },
   haz: { nombre: 'Rayo lunar', elem: 'luz', tipo: 'haz', desc: 'Un haz de luz gira a tu alrededor un momento.',
     dano: [8, 10, 13, 16, 20], cd: [4.5, 4.2, 3.9, 3.6, 3.2], largo: [120, 130, 140, 152, 166], dur: 2.2 },
+  // v0.26: armas de clase (cada personaje solo aprende las que le cuadran; ver CLASES). tipo 'golpe' = armas.js
+  martillo_sagrado: { nombre: 'Martillo sagrado', elem: 'luz', tipo: 'golpe', blanco: 'cercano', vfxG: 'light_column_01', aturde: 0.6, desc: 'Un martillo de luz cae sobre el enemigo más cercano y aturde a los de alrededor.',
+    dano: [20, 26, 32, 40, 49], cd: [2.2, 2.05, 1.9, 1.75, 1.6], n: [1, 1, 2, 2, 3], radio: [40, 44, 48, 52, 58] },
+  grito_guerra: { nombre: 'Grito de guerra', elem: 'roca', tipo: 'golpe', blanco: 'yo', vfxG: 'rock_impact_03', empuja: 26, desc: 'Ruges y la onda golpea y aparta a todo lo que te rodea.',
+    dano: [16, 20, 25, 31, 38], cd: [3, 2.8, 2.6, 2.4, 2.2], radio: [80, 88, 96, 106, 118] },
+  lluvia_flechas: { nombre: 'Lluvia de flechas', elem: 'viento', tipo: 'golpe', blanco: 'azar', vfxG: 'wind_impact_03', desc: 'Andanadas de flechas caen sobre enemigos al azar.',
+    dano: [14, 18, 22, 27, 33], cd: [1.9, 1.8, 1.65, 1.5, 1.35], n: [2, 3, 3, 4, 5], radio: [30, 32, 34, 36, 40] },
+  calavera_aullante: { nombre: 'Calavera aullante', elem: 'sombra', tipo: 'proyectil', desc: 'Una calavera que grita, atraviesa y estalla en sombras.',
+    dano: [18, 23, 28, 34, 42], cd: [1.5, 1.4, 1.3, 1.2, 1.1], n: [1, 1, 2, 2, 3], vel: 210, radio: 26, perfora: 1 },
+  enjambre: { nombre: 'Enjambre venenoso', elem: 'veneno', tipo: 'buscador', desc: 'Avispas que persiguen enemigos y los envenenan.',
+    dano: [14, 18, 22, 27, 34], cd: [1.4, 1.3, 1.2, 1.1, 1.0], n: [2, 3, 3, 4, 5], vel: 210 },   // +60% tras la simulación
+  acorde: { nombre: 'Acorde atronador', elem: 'rayo', tipo: 'golpe', blanco: 'yo', vfxG: 'thunder_aura_01', lento: 1, desc: 'Un acorde que electrocuta y frena a todo lo cercano.',
+    dano: [14, 18, 22, 27, 33], cd: [2.6, 2.4, 2.2, 2.0, 1.8], radio: [90, 98, 106, 116, 128] },
+  bomba_humo: { nombre: 'Bomba de humo', elem: 'veneno', tipo: 'golpe', blanco: 'yo', vfxG: 'poison_aura_01', lento: 1.5, esquiva: 0.6, desc: 'Sueltas humo tóxico: envenena, frena y te vuelve intocable un instante.',
+    dano: [10, 13, 16, 20, 25], cd: [4, 3.7, 3.4, 3.1, 2.8], radio: [70, 76, 82, 90, 100] },
+  nova_helada: { nombre: 'Nova helada', elem: 'hielo', tipo: 'golpe', blanco: 'yo', vfxG: 'ice_aura_01', lento: 2, desc: 'Una explosión de hielo a tu alrededor que congela el paso.',
+    dano: [18, 23, 29, 36, 44], cd: [3.2, 3, 2.8, 2.6, 2.4], radio: [85, 92, 100, 110, 122] },
 };
+// Qué puede aprender cada personaje (además de su habilidad propia): identidad de clase.
+const CLASES = {
+  caminante: ['cuchillas', 'lanza', 'hacha', 'cruz', 'latigo', 'espinas', 'granada', 'agua_bendita', 'martillo_sagrado', 'bola_fuego', 'pilar'],
+  maga: ['bola_fuego', 'esquirla', 'cadena', 'relampago', 'haz', 'grimorio', 'nube', 'ola', 'nova_helada', 'pilar'],
+  caballera: ['martillo_sagrado', 'lanza', 'cruz', 'agua_bendita', 'haz', 'hacha', 'pilar', 'espinas', 'grito_guerra'],
+  cazadora: ['lluvia_flechas', 'cuchillas', 'espinas', 'granada', 'hacha', 'lanza', 'latigo', 'enjambre'],
+  nigromante: ['calavera_aullante', 'murcielagos', 'drenar', 'grimorio', 'latigo', 'nube', 'esquirla', 'espinas'],
+  barbaro: ['grito_guerra', 'hacha', 'pilar', 'espinas', 'granada', 'latigo', 'lanza'],
+  picaro: ['bomba_humo', 'cuchillas', 'espinas', 'granada', 'latigo', 'drenar', 'nube', 'cruz', 'enjambre'],
+  druida: ['enjambre', 'ola', 'nube', 'espinas', 'pilar', 'relampago', 'esquirla', 'haz'],
+  bardo: ['acorde', 'cadena', 'relampago', 'cuchillas', 'haz', 'lanza', 'cruz', 'ola'],
+  esqueleto: ['calavera_aullante', 'hacha', 'espinas', 'latigo', 'drenar', 'murcielagos', 'grito_guerra', 'lanza'],
+  liche: ['calavera_aullante', 'murcielagos', 'drenar', 'esquirla', 'nova_helada', 'haz', 'nube', 'cadena'],
+  carnicero: ['grito_guerra', 'latigo', 'espinas', 'granada', 'drenar', 'pilar', 'bomba_humo', 'lanza'],
+};
+const aprende = (pj, id) => !CLASES[pj] || CLASES[pj].includes(id);
 
 // Objetos normales (al subir de nivel). Valor por nivel 1..5.
 const OBJETOS = {
@@ -130,6 +163,14 @@ const EVOLUCIONES = {
   granada: { obj: 'alcance', nombre: 'Artillería del infierno', desc: 'Cada frasco estalla tres veces.', mult: 1.6, extra: { repite: 3 } },
   espinas: { obj: 'capa', nombre: 'Campo de púas', desc: 'Púas más grandes y que duran el doble.', mult: 1.7, extra: { radio: 1.5, dur: 2 } },
   haz: { obj: 'calavera', nombre: 'Ojo del abismo', desc: 'Dos haces opuestos, más largos.', mult: 1.7, extra: { doble: true, largo: 1.3 } },
+  martillo_sagrado: { obj: 'armadura', nombre: 'Juicio celestial', desc: 'Caen más martillos, más grandes, y aturden el doble.', mult: 1.7, extra: { n: 2, radio: 1.3, aturde: 2 } },
+  grito_guerra: { obj: 'fuerza', nombre: 'Rugido del titán', desc: 'La onda es enorme y retumba dos veces.', mult: 1.7, extra: { radio: 1.3, repite: 2 } },
+  lluvia_flechas: { obj: 'botas', nombre: 'Cielo de acero', desc: 'El doble de andanadas.', mult: 1.6, extra: { n: 4 } },
+  calavera_aullante: { obj: 'calavera', nombre: 'Coro de los condenados', desc: 'Más calaveras, que atraviesan a todos.', mult: 1.7, extra: { n: 2, perfora: 5 } },
+  enjambre: { obj: 'iman', nombre: 'Colmena furiosa', desc: 'Un enjambre enorme que no deja de picar.', mult: 1.6, extra: { n: 4 } },
+  acorde: { obj: 'pergamino', nombre: 'Sinfonía de la tormenta', desc: 'El acorde suena dos veces y llega más lejos.', mult: 1.7, extra: { radio: 1.25, repite: 2 } },
+  bomba_humo: { obj: 'capa', nombre: 'Velo de sombras', desc: 'Humo más grande y más tiempo intocable.', mult: 1.7, extra: { radio: 1.3, esquiva: 2 } },
+  nova_helada: { obj: 'alcance', nombre: 'Invierno eterno', desc: 'Una nova enorme que congela casi del todo.', mult: 1.7, extra: { radio: 1.3, lento: 2 } },
 };
 
 // Sinergias: dos habilidades se funden (se ganan en las brechas). Cada golpe de una aplica el elemento de la otra,

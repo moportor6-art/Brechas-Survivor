@@ -187,6 +187,11 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.26
+- Identidad de clase: cada personaje solo aprende las armas que le cuadran (lista en `CLASES`, js/datos.js). La maga, magia; la cazadora, armas de cazador; el nigromante, sombra y huesos; etc. Se ve en Preparar («Puede aprender») y en el compendio («la aprenden: …»).
+- 8 armas de clase nuevas con evolución, ícono PixelHand y sonido: Martillo sagrado, Grito de guerra, Lluvia de flechas, Calavera aullante, Enjambre venenoso, Acorde atronador, Bomba de humo y Nova helada.
+- Balance tras simulación: Martillo −15%, Calavera −10%, Enjambre +60%, Murciélagos de sombra +30%.
+
 ## v0.25
 - Botón de cámara 🔍 en el HUD (se mueve con Editar HUD): cada toque aleja un paso (Cerca → Normal → Algo lejos → Lejos → Muy lejos) y vuelve a empezar.
 - La distancia se guarda aparte para horizontal y para vertical (en vertical empieza en «Lejos»); también en Gráficos → Cámara en horizontal / en vertical.

@@ -85,6 +85,7 @@ function pintarPreparar() {
     <div class="linea"><img src="${urlIcono(ICONO_HAB[P.habilidad])}" alt=""><span><b>${esc(H.nombre)}</b> · ${esc(H.desc)}</span></div>
     <div class="linea"><img src="${urlIcono('blessing')}" alt=""><span><b>Pasiva</b> · ${esc(P.desc)}</span></div>
     <div class="linea"><img src="${urlIcono('l-star')}" alt=""><span><b>★ ${esc(D.nombre)}</b> · ${esc(D.desc)}</span></div>
+    <div class="linea aprende"><span><b>Puede aprender:</b></span><span class="aprende-ico">${(CLASES[sel] || []).map(h => `<img src="${urlIcono(ICONO_HAB[h])}" alt="" title="${esc(HABILIDADES[h].nombre)}">`).join('')}</span></div>
     ${ab ? '' : `<div class="linea bloq"><img src="${urlIcono('lock')}" alt=""><span>${esc(P.req.txt)}${P.secreto ? '' : ' — o cómpralo'}</span></div>`}`;
   $('prep-extra').innerHTML = `<button class="btn gris chico${modoCoop ? ' activo' : ''}" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>`
     + botonFamiliar() + botonReto()

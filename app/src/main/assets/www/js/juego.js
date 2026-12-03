@@ -507,7 +507,7 @@ function recoger(dt) {
 function opcionesNivel() {
   const ops = [];
   const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
-  for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && !(reto('solo_arma') && !J.hab[id]) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
+  for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && !(reto('solo_arma') && !J.hab[id]) && (J.hab[id] || HABILIDADES[id].propia || aprende(J.pj, id)) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
   for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);
