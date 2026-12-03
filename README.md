@@ -123,6 +123,15 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   escarcha y ojo errante (flotan translúcidos) y seta andante. Cada brecha tiene ahora sus esbirros propios.
 - Jefes y élites con aura de su elemento bajo los pies.
 
+## v0.10 — tono oscuro y sangre
+
+- Ambiente oscuro: cada mundo con su luz sombría (un relleno en modo multiplicar), viñeta, niebla roja que sube con
+  la noche y la Maldición, y luces propias (jugador, portal, altares, fatuos, jefes, proyectiles). Los efectos brillan encima.
+- Sangre: gotas al golpear y al morir y manchas que quedan en el suelo (se estampan en los trozos ya pintados: cero
+  coste por cuadro). Roja, negra, verde o morada según el enemigo; esqueletos y espectros sueltan polvo. Ajustes:
+  Normal / Reducida / Sin sangre, y Ambiente oscuro sí/no, en Gráficos.
+- Interfaz en negro, vino y hueso.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

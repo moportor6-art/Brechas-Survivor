@@ -68,6 +68,7 @@ function dibujar() {
     }
   }
   // ataques
+  ambiente();   // tono oscuro y luces (ambiente.js); los ataques y efectos se dibujan encima, brillando
   for (const hs of J.coop && J.p2 && !J.p2.caido ? [J.hab, J.p2.hab] : [J.hab]) for (const id in hs) if (hs[id].pos) for (const [x, y, a] of hs[id].pos)
     if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.42 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
   for (const q of J.proy) if (q.flecha) flecha(q.x, q.y, Math.atan2(q.vy, q.vx));
@@ -80,7 +81,9 @@ function dibujar() {
   ctx.imageSmoothingEnabled = true;
   for (const q of J.parts) {   // chispas: brillo redondo que se achica y se apaga (antes, cuadritos de un color)
     const f = Math.min(1, q.v / q.v0), r = q.r * (0.5 + f * 0.9);
-    ctx.globalAlpha = Math.min(1, f * 1.6); ctx.drawImage(brillo(q.color), q.x - r * 2, q.y - r * 2, r * 4, r * 4);
+    ctx.globalAlpha = Math.min(1, f * 1.6);
+    if (q.gota) ctx.drawImage(gota(q.color), q.x - r * 1.4, q.y - r * 1.4, r * 2.8, r * 2.8);   // sangre: sin brillo
+    else ctx.drawImage(brillo(q.color), q.x - r * 2, q.y - r * 2, r * 4, r * 4);
   }
   ctx.globalAlpha = 1;
   ctx.imageSmoothingEnabled = false;

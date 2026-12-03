@@ -22,7 +22,7 @@ function carta(o) {
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
-  if (o.tipo === 'rel') return { color: '#c79bff', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
+  if (o.tipo === 'rel') return { color: '#d8c8a8', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
 }
 function mostrarCartas(titulo, ops, alElegir) {

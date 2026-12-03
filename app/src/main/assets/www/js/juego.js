@@ -54,7 +54,7 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (crit) dano *= st.critX();
   if (e.jefe && elem === 'luz') dano *= 1.3;
   dano = Math.max(1, Math.round(dano));
-  e.vida -= dano; e.flash = 0.08;
+  e.vida -= dano; e.flash = 0.08; sangreGolpe(e);
   if (ajustes.numeros) texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
   if (ajustes.dps) { J.dpsLog = J.dpsLog || []; J.dpsLog.push([J.tb, dano]); }
   if (!opt.sinEfecto) {
@@ -99,10 +99,10 @@ function matar(e) {
   e.muerto = true; J.kills++;
   if (J.pj === 'nigromante' && J.kills % 20 === 0) { curar(8); if (J.bon.dano < 0.4) J.bon.dano += 0.01; vfx('dark_impact_01', J.p.x, J.p.y - 20, 0.6); }
   sonar(e.jefe ? 'bossDown' : 'op_enemydie', { vol: e.jefe ? 1 : 0.28, min: e.jefe ? 0 : 70 });
-  particulas(e.x, e.y - 14, e.jefe ? '#ffd84a' : '#c33', e.jefe ? 40 : 6);
+  if (e.jefe) particulas(e.x, e.y - 14, '#ffd84a', 40);   // la sangre de los normales sale de sangreMuerte()
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
   if (!e.eco) perfil.comp.enem[e.tipo] = (perfil.comp.enem[e.tipo] || 0) + 1;   // compendio
-  explotarAlMorir(e); levantarMuerto(e); if (!e.jefe) cargarDefinitiva(1 / 45);
+  sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); if (!e.jefe) cargarDefinitiva(1 / 45);
   if (e.jefe) {
     cam.temblor = 0.5; anillo(e.x, e.y, 120, '#ffd84a', 0.8);
     vfx('fire_impact_03', e.x, e.y - 24, 1.7); vfx('light_column_01', e.x, e.y + 6, 1.4); vfx(E2K[e.def.elem] + '_impact_01', e.x, e.y - 24, 1.5);

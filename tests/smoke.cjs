@@ -166,7 +166,7 @@ async function main() {
   // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
   await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
   await shot('9c-graficos');
-  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 11 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 13 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
   await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
   if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
   // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
@@ -248,7 +248,15 @@ async function main() {
   });
   if (co.some(x => !x)) fail.push('cooperativo: ' + co + ' ' + await page.evaluate(() => JSON.stringify([J.modo, J.p2.caido, J.p2.reviveT, J.p.vida])));
   await shot('12-coop');
-  await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false }); guardarAjustes(); alMenu(); });
+  // sangre y ambiente oscuro: matar deja manchas en el suelo
+  const sg = await page.evaluate(async () => {
+    ajustes.sangre = 'normal'; ajustes.oscuro = true; nuevaPartida('barbaro'); pantalla(null); await new Promise(r => setTimeout(r, 300));
+    const e = crearEnemigo('zombi', J.p.x + 20, J.p.y); matar(e); await new Promise(r => setTimeout(r, 100));
+    return [...J.mapa.trozos.values()].some(c => c.manchas > 0) && J.parts.some(q => q.gota);
+  });
+  if (!sg) fail.push('la sangre no dejó manchas');
+  await shot('13-sangre');
+  await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false, oscuro: true, sangre: 'normal' }); guardarAjustes(); alMenu(); });
   const back = await page.evaluate(() => window.psBack());
   if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
   await b.close(); srv.close();

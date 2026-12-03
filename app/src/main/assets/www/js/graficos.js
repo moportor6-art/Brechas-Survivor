@@ -42,6 +42,8 @@ const FILAS_GFX = [
   ['vfx', '💥 Efectos KanaWorks', 'Destellos de golpe y cuántos efectos a la vez. Los ataques se siguen viendo siempre.', CAL],
   ['zoom', '🔍 Zoom de cámara', 'Lejos ves más mundo (personajes más chicos); cerca, al revés.', [[0.8, 'Lejos'], [0.9, 'Algo lejos'], [1, 'Normal'], [1.15, 'Cerca']]],
   ['minimapa', '🗺️ Minimapa', 'Arriba a la derecha: la isla, tú, brechas, cofres, altares y jefes. Se mueve con Editar HUD.', SI_NO],
+  ['oscuro', '🌑 Ambiente oscuro', 'Cada mundo con su luz sombría, viñeta, niebla roja que sube con la noche y luces propias (portal, altares, fatuos).', SI_NO],
+  ['sangre', '🩸 Sangre', 'Gotas al golpear y matar, y manchas que quedan en el suelo. Reducida: mucho menos. Sin sangre: solo polvo.', [['normal', 'Normal'], ['reducida', 'Reducida'], ['no', 'Sin sangre']]],
   ['temblor', '📳 Temblor de cámara', 'Al recibir golpes, con los jefes y las explosiones.', SI_NO],
   ['numeros', '🔢 Números de daño', 'Los avisos se siguen viendo.', SI_NO],
   ['dps', '⚔️ Daño por segundo', 'Tu daño de los últimos 5 segundos, debajo de las habilidades.', SI_NO],
