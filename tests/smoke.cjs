@@ -522,7 +522,7 @@ async function main() {
     const fallan = [];
     for (const k of ex) {
       const pj = OBJETOS[k].exclusivo; nuevaPartida(pj); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.obj[k] = 5; J.hab[PERSONAJES[pj].habilidad].nivel = 5;
-      for (let i = 0; i < 10; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 110); crearEnemigo(i % 3 ? 'zombi' : 'orco', x, y, { vidaX: 20 }); }
+      for (let i = 0; i < 10; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 110); const e = crearEnemigo(i % 3 ? 'zombi' : 'orco', x, y, { vidaX: 20 }); e.escudo = 0; }
       J.p.bloqueo = 1; tocarJugador({ dano: 5, x: J.p.x + 10, y: J.p.y }); J.p.inv = 0;
       await new Promise(r => setTimeout(r, 1300));
       if (k === 'espiritu_animal' && !J.lobo) fallan.push(k);
