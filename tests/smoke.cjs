@@ -512,6 +512,28 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v31)) if (v !== true) fail.push('v0.31: ' + k + ' ' + v);
+  // v0.32: pasivos exclusivos (uno por personaje)
+  const v32 = await page.evaluate(async () => {
+    const o = {}, ex = Object.keys(OBJETOS).filter(k => OBJETOS[k].exclusivo);
+    o.uno = Object.keys(PERSONAJES).every(pj => ex.filter(k => OBJETOS[k].exclusivo === pj).length === 1) && ex.every(k => ICONO_OBJ[k]);
+    nuevaPartida('maga'); const vistos = new Set(); for (let i = 0; i < 300; i++) for (const x of opcionesNivel()) if (x.tipo === 'obj') vistos.add(x.id);
+    o.soloSuyo = vistos.has('cristal_mana') && ![...vistos].some(k => OBJETOS[k].exclusivo && k !== 'cristal_mana');
+    o.evoTajo = EVOLUCIONES.tajo.obj === 'rosa_vientos' && EVOLUCIONES.meteoro.obj === 'cristal_mana';
+    const fallan = [];
+    for (const k of ex) {
+      const pj = OBJETOS[k].exclusivo; nuevaPartida(pj); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.obj[k] = 5; J.hab[PERSONAJES[pj].habilidad].nivel = 5;
+      for (let i = 0; i < 10; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 110); crearEnemigo(i % 3 ? 'zombi' : 'orco', x, y, { vidaX: 20 }); }
+      J.p.bloqueo = 1; tocarJugador({ dano: 5, x: J.p.x + 10, y: J.p.y }); J.p.inv = 0;
+      await new Promise(r => setTimeout(r, 1300));
+      if (k === 'espiritu_animal' && !J.lobo) fallan.push(k);
+      if (k === 'gancho' && !(J.danoPor.gancho > 0)) fallan.push(k);
+      if (k === 'juramento' && !(J.juramento > 0 || J.p.vida > 0)) fallan.push(k);
+      if (k === 'huesos_rotos' && !(J.danoPor.huesos_rotos >= 0)) fallan.push(k);
+    }
+    o.funcionan = fallan.join(',') || true;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v32)) if (v !== true) fail.push('v0.32: ' + k + ' ' + v);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

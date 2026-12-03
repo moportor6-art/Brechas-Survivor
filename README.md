@@ -187,6 +187,11 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.32
+- Pasivos exclusivos (js/exclusivos.js): cada personaje tiene uno que solo le sale a él (carta dorada «✦ Exclusivo de…», ícono PixelHand propio). En las clases con habilidad propia, además es lo que la evoluciona.
+  - Caminante: Rosa de los vientos (caminar carga el tajo) · Maga: Cristal de maná (hechizos dobles) · Caballera: Juramento (bloquear cura y da daño) · Cazadora: Ojo de halcón (daño a lo lejano y presa marcada) · Nigromante: Filacteria (más esqueletos que explotan) · Bárbaro: Sed de sangre (más daño y velocidad con poca vida) · Pícaro: Sombra furtiva (crítico seguro tras no recibir daño) · Druida: Raíces profundas (quieto regeneras y aguantas) · Bardo: Estribillo (recargas rápidas cada 5 s) · Monje: Chi interior (las esquivas cargan una ráfaga doble) · Alquimista: Piedra filosofal (oro o cristales extra, charcos más largos) · Chamán: Espíritu animal (un lobo espiritual) · Inquisidora: Sello de condena (los que arden reciben más daño) · Osario: Huesos rotos (astillas al recibir daño) · Liche: Pacto de almas (+daño cada 50 bajas) · Carnicero: Gancho (atrapa y aturde al enemigo grande).
+- Se ven en Preparar y en el compendio. El ataúd secreto ahora siempre encuentra sitio.
+
 ## v0.31
 - Daño al entorno (js/entorno.js): el suelo queda quemado, agrietado, escarchado, con ácido, chamuscado o manchado según el elemento; árboles y rocas se sacuden, sueltan hojas o piedras, arden y se rompen (tocón quemado o escombro). Lo hacen el Meteorito, el Frasco de fuego, el Pilar y el Golpe sísmico, la Embestida, el Martillo, la Nova, los rayos, las explosiones, las erupciones de las sinergias y los saltos de los jefes. Se apaga en Gráficos → Ambiente.
 - 4 clases nuevas (hojas LPC con 2 trajes cada una), cada una con habilidad propia, definitiva, pasiva, lista de armas y misión para desbloquearla (o comprarla):

@@ -14,7 +14,9 @@ const ICONO_HAB = {
   rafaga_punos: 'w-puno', frasco_acido: 'w-acido', totem: 'w-totem', ballesta: 'w-ballesta',
 };
 const ICONO_OBJ = { fuerza: 'c-knuckle', prisa: 'u-hourglass', alcance: 'research', botas: 'dash', corazon: 'st-charm', iman: 'c-lodestone', suerte: 'u-clover', armadura: 'st-shield',
-  vela: 'vela', pergamino: 'mission', anillo: 'c-amber', calavera: 'maldicion', capa: 'u-mask', colmillo: 'c-fang' };
+  vela: 'vela', pergamino: 'mission', anillo: 'c-amber', calavera: 'maldicion', capa: 'u-mask', colmillo: 'c-fang',
+  rosa_vientos: 'x-rosa', cristal_mana: 'x-cristal', juramento: 'x-juramento', ojo_halcon: 'x-ojo', filacteria: 'x-filacteria', sed_sangre: 'x-sed', sombra_furtiva: 'x-sombra', raices: 'x-raices',
+  estribillo: 'x-laud', chi: 'x-chi', piedra_filosofal: 'x-piedra', espiritu_animal: 'x-lobo', sello_condena: 'x-sello', huesos_rotos: 'x-hueso', pacto_almas: 'x-alma', gancho: 'x-gancho' };
 const ICONO_REL = { corazon_brecha: 'rift', ojo_vacio: 'l-abyss', reloj_roto: 'l-clock', caliz: 'l-chalice', corona: 'e-crown', prisma: 'e-prism', espejo: 'u-mirror', ancla: 'u-scale', lupa: 'r-lens' };
 const ICONO_MEJ = { vigor: 'st-charm', poder: 'c-knuckle', celeridad: 'dash', sabiduria: 'research', fortuna: 'treasure', atraccion: 'c-lodestone', presteza: 'u-hourglass', segunda_vida: 'vela' };
 const ICONO_LOGRO = { primera: 'exp-flag', k500: 'map-boss', k3000: 'map-boss', k15000: 'map-boss', brecha1: 'map-portal', brecha10: 'map-portal', t5: 'u-hourglass', t10: 'u-hourglass',

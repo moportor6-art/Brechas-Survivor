@@ -77,9 +77,9 @@ const ATAUDES = { pradera: 'esqueleto', camposanto: 'liche', torre: 'carnicero' 
 function ponerAtaud(out) {
   const pj = ATAUDES[J.mapa.id], b = J.mapa.bounds;
   if (!pj || desbloqueado(pj) || J.diario) return;
-  for (let i = 0; i < 400; i++) {
-    const x = azar(b.x0, b.x1), y = azar(b.y0, b.y1);
-    if (!libreEn(x, y, 30) || Math.hypot(x - J.mapa.inicio[0], y - J.mapa.inicio[1]) < 900 || out.some(o => Math.hypot(o.x - x, o.y - y) < 160)) continue;
+  for (let i = 0; i < 1500; i++) {   // lejos del inicio; si cuesta encontrar sitio, se acepta algo más cerca
+    const x = azar(b.x0, b.x1), y = azar(b.y0, b.y1), lejos = i < 800 ? 900 : 550;
+    if (!libreEn(x, y, 30) || Math.hypot(x - J.mapa.inicio[0], y - J.mapa.inicio[1]) < lejos || out.some(o => Math.hypot(o.x - x, o.y - y) < 160)) continue;
     out.push({ tipo: 'ataud', x: Math.round(x), y: Math.round(y), usado: false, prog: 0, t: 0, pj }); return;
   }
 }

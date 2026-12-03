@@ -2,7 +2,7 @@
 // ─── Armas nuevas (v0.15): charco, látigo, hacha, rayos al azar, drenar, granada, trampa y haz ───
 // usarHabilidades() (juego.js) llama a ARMAS[d.tipo] cuando el tipo no es de los de siempre; lo que dura en el suelo
 // (charcos, púas, haces) vive en J.zonas y se mueve en armasPaso() y se dibuja en dibujarZonas().
-const dur = (d, ex) => (d.dur || 1) * (1 + nObj('vela') * OBJETOS.vela.val + ((PERSONAJES[J.pj] || {}).durX || 0)) * (ex.dur || 1);
+const dur = (d, ex) => (d.dur || 1) * (1 + nObj('vela') * OBJETOS.vela.val + ((PERSONAJES[J.pj] || {}).durX || 0) + exDur()) * (ex.dur || 1);
 const ARMAS = {
   charco(id, H, d, n, dano, area, ex, p) {   // agua bendita: frascos a enemigos al azar de la pantalla
     const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area;
@@ -322,6 +322,12 @@ const PROY_DIBUJO = {
     ctx.fillStyle = '#1a1424'; ctx.fillRect(-3.5, -2.5, 2.5, 2.5); ctx.fillRect(1, -2.5, 2.5, 2.5); ctx.fillRect(-0.5, 1, 1, 1.5);
     ctx.fillStyle = '#c070ff'; ctx.fillRect(-3, -2, 1, 1); ctx.fillRect(1.5, -2, 1, 1);
     ctx.fillStyle = '#1a1424'; for (let x = -3; x <= 2; x += 2) ctx.fillRect(x, 4, 1, 2);
+    ctx.restore();
+  },
+  huesos_rotos(q) {   // astilla de hueso girando (Osario)
+    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 16 + q.tam); ctx.scale(1.5, 1.5);
+    ctx.fillStyle = '#1a1424'; ctx.fillRect(-5, -1.6, 10, 3.2); ctx.fillStyle = '#e8e0cc'; ctx.fillRect(-4.5, -1, 9, 2);
+    ctx.beginPath(); ctx.arc(-4.5, -1, 1.6, 0, 6.28); ctx.arc(-4.5, 1, 1.6, 0, 6.28); ctx.arc(4.5, -1, 1.6, 0, 6.28); ctx.arc(4.5, 1, 1.6, 0, 6.28); ctx.fill();
     ctx.restore();
   },
   corte_viento(q) {   // media luna de viento que vuela

@@ -111,7 +111,7 @@ function eliteMuere(e) {
 // ── Daño por arma (tabla al terminar) ──
 function contarDano(e, dano, id) { J.danoPor = J.danoPor || {}; const k = id || 'otros'; J.danoPor[k] = (J.danoPor[k] || 0) + Math.min(dano, Math.max(0, e.vida + dano)); e.ultId = k; }
 function contarBaja(e) { J.killsPor = J.killsPor || {}; const k = e.ultId || 'otros'; J.killsPor[k] = (J.killsPor[k] || 0) + 1; }
-const NOMBRE_FUENTE = { fam: 'Familiar', ult: 'Definitiva', bomba: 'Bomba de sangre', otros: 'Sinergias y otros' };
+const NOMBRE_FUENTE = { gancho: 'Gancho', espiritu_animal: 'Lobo espiritual', filacteria: 'Filacteria', huesos_rotos: 'Huesos rotos', fam: 'Familiar', ult: 'Definitiva', bomba: 'Bomba de sangre', otros: 'Sinergias y otros' };
 function tablaDano() {
   const D = J.danoPor || {}, K = J.killsPor || {}, filas = Object.keys(D).sort((a, b) => D[b] - D[a]);
   if (!filas.length) return '';

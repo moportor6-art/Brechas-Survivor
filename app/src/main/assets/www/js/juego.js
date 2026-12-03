@@ -31,10 +31,10 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
 // ── Estadísticas del jugador (objetos y reliquias) ──
 const nObj = k => J.obj[k] || 0;
 const st = {
-  dano: () => 1 + nObj('fuerza') * OBJETOS.fuerza.val + J.bon.dano + arcanaDano(),
-  cd: () => (1 - nObj('prisa') * OBJETOS.prisa.val - J.bon.cd) * (J.rel.has('reloj_roto') ? 0.8 : 1) * (arc('tiempo_quebrado') ? 0.75 : 1),
+  dano: () => 1 + nObj('fuerza') * OBJETOS.fuerza.val + J.bon.dano + arcanaDano() + exDano(),
+  cd: () => (1 - nObj('prisa') * OBJETOS.prisa.val - J.bon.cd) * (J.rel.has('reloj_roto') ? 0.8 : 1) * (arc('tiempo_quebrado') ? 0.75 : 1) * exCd(),
   area: () => 1 + nObj('alcance') * OBJETOS.alcance.val + J.bon.area,
-  vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1) * (arc('furia_herida') && J.p.vida < J.p.vidaMax / 2 ? 1.2 : 1),
+  vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel + exVel()) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1) * (arc('furia_herida') && J.p.vida < J.p.vidaMax / 2 ? 1.2 : 1),
   crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit + (evMapa('eclipse') ? 0.2 : 0),
   critX: () => (J.rel.has('lupa') ? 2.5 : 2) + ((PERSONAJES[J.pj] || {}).critX || 0),
   iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)) * (arc('atraccion') ? 3 : 1) * famIman(),
@@ -55,9 +55,10 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (e.jefe && (PERSONAJES[J.pj] || {}).danoJefe) dano *= 1 + PERSONAJES[J.pj].danoJefe;   // Inquisidora
   const s = id && sinergiaDe(id);
   if (s) dano *= 1.3;
+  const [mx, critSeguro] = id ? golpeExclusivo(e) : [1, false]; dano *= mx;
   let critP = st.crit() + (elem === 'luz' ? 0.1 : 0);
-  const crit = Math.random() < critP;
-  if (crit) dano *= st.critX();
+  const crit = critSeguro || Math.random() < critP;
+  if (crit) { dano *= st.critX(); if (id) trasCritico(e); }
   if (e.jefe && elem === 'luz') dano *= 1.3;
   dano = Math.max(1, Math.round(dano));
   contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e);
@@ -111,7 +112,7 @@ function matar(e) {
   if (e.jefe) particulas(e.x, e.y - 14, '#ffd84a', 40);   // la sangre de los normales sale de sangreMuerte()
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
   if (nObj('colmillo') && Math.random() < nObj('colmillo') * OBJETOS.colmillo.val) curar(2);
-  arcanaMuerte();
+  arcanaMuerte(); alMatar(e);
   if (!e.eco) perfil.comp.enem[e.tipo] = (perfil.comp.enem[e.tipo] || 0) + 1;   // compendio
   contarBaja(e); sangreMuerte(e); explotarAlMorir(e); levantarMuerto(e); eliteMuere(e);
   if (!e.jefe && !e.afijo && Math.random() < 0.006) soltarObjeto(e.x, e.y);   // a veces sueltan algo
@@ -200,11 +201,11 @@ function tocarJugador(e) {
   const p = J.p;
   if (J.rel.has('ancla') && !e.jefe && e.vida !== undefined) empujar(e, 24);
   if (p.inv > 0) return;
-  if ((PERSONAJES[J.pj] || {}).esquiva && Math.random() < PERSONAJES[J.pj].esquiva) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#ffe8c0'); return; }   // Monje
-  if (nObj('capa') && Math.random() < nObj('capa') * OBJETOS.capa.val) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#bfe8ff'); return; }   // capa sombría
-  if (p.bloqueo > 0) { p.bloqueo--; p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
-  const d = Math.max(1, e.dano * (arc('tiempo_quebrado') ? 1.2 : 1) - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
-  p.vida -= d; p.inv = 0.5; cam.temblor = 0.15; sonar('hurt', { vol: 0.7 }); vibrar(40, 0.4);
+  if ((PERSONAJES[J.pj] || {}).esquiva && Math.random() < PERSONAJES[J.pj].esquiva) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#ffe8c0'); alEsquivar(); return; }   // Monje
+  if (nObj('capa') && Math.random() < nObj('capa') * OBJETOS.capa.val) { alEsquivar(); p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#bfe8ff'); return; }   // capa sombría
+  if (p.bloqueo > 0) { p.bloqueo--; alBloquear(); p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
+  const d = Math.max(1, e.dano * (arc('tiempo_quebrado') ? 1.2 : 1) - nObj('armadura') * OBJETOS.armadura.val - J.armBase - exArmadura());
+  p.vida -= d; p.inv = 0.5; cam.temblor = 0.15; sonar('hurt', { vol: 0.7 }); vibrar(40, 0.4); alRecibirDano();
   texto(p.x, p.y - 44, '-' + Math.round(d), '#ff5a5a');
   if (((ENEMIGOS[e.tipo] || {}).roba || e.roba) && e.vidaMax) e.vida = Math.min(e.vidaMax, e.vida + d * 2);   // el vampiro se cura al morder
   if (J.rel.has('espejo') && e.vida !== undefined && !e.muerto) golpear(e, d * 0.5, 'luz', null, { sinEfecto: true });
@@ -304,15 +305,16 @@ function usarHabilidades(dt) {
   const p = J.p;
   for (const id in J.hab) {
     const H = J.hab[id], d = HABILIDADES[id], evo = H.evo ? EVOLUCIONES[id] : null, ex = (evo && evo.extra) || {};
-    const dano = valorHab(id, 'dano') * st.dano() * (evo ? evo.mult : 1) * multUnion(H), area = st.area();
+    let dano = valorHab(id, 'dano') * st.dano() * (evo ? evo.mult : 1) * multUnion(H); const area = st.area();
     if (d.tipo === 'orbita') { orbitas(id, H, dt, dano, area, ex); continue; }
     if (d.tipo === 'aura') { aura(id, H, dt, dano, area * (ex.radio || 1)); continue; }
     H.t -= dt;
     if (H.t > 0) continue;
     H.t = valorHab(id, 'cd') * st.cd() * (J.balada > 0 ? 0.6 : 1);
     if (arc('eco_arcano') && Math.random() < 0.25) H.t = 0.18;   // Eco arcano: se repite enseguida
+    dano *= multExclusivo(id); alLanzar(id, H);   // pasivos exclusivos (exclusivos.js)
     sonar(SONIDO_HAB[id] || { cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock', tajo: 'op_slash', escudo: 'shot_fairy', flecha: 'shot_flying', invocar: 'shot_dark', torbellino: 'op_slash', meteoro: 'shot_beam', boomerang: 'shot_poison', enredadera: 'shot_water', cancion: 'op_thunder' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
-    const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0) + (d.n ? st.cantidad() : 0);
+    const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (id === 'esqueletos' ? nEx('filacteria') : 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0) + (d.n ? st.cantidad() : 0);
     if (ARMAS[d.tipo]) { ARMAS[d.tipo](id, H, d, n, dano, area, ex, p); continue; }   // armas nuevas (armas.js)
     if (d.tipo === 'proyectil') {
       const obj = apuntar(p, 340); if (!obj) { H.t = 0.2; continue; }
@@ -452,7 +454,7 @@ function aliados(dt) {
     const tx = e ? e.x : J.p.x + 30, ty = e ? e.y : J.p.y + 10, dx = tx - a.x, dy = ty - a.y, l = Math.hypot(dx, dy) || 1;
     if (l > 18) { a.x += dx / l * 118 * dt; a.y += dy / l * 118 * dt; a.paso += 118 * dt / 9; a.dir = dirDe(dx, dy); enSuelo(a, 8); }
     else if (e && a.t <= 0) { a.t = 0.6; golpear(e, a.dano, 'sombra', a.id); if (a.evo) curar(0.5); }
-    if (a.v <= 0) vfx('dark_impact_01', a.x, a.y - 20, 0.5);
+    if (a.v <= 0) { vfx('dark_impact_01', a.x, a.y - 20, 0.5); alDeshacerseEsqueleto(a); }
   }
   J.aliados = J.aliados.filter(a => a.v > 0);
 }
@@ -509,7 +511,7 @@ function opcionesNivel() {
   const ops = [];
   const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
   for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && !(reto('solo_arma') && !J.hab[id]) && (J.hab[id] || HABILIDADES[id].propia || aprende(J.pj, id)) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
-  for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
+  for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (!OBJETOS[id].exclusivo || OBJETOS[id].exclusivo === J.pj) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);
   if (!out.length) out.push(...opcionesLimite());   // todo al máximo: Límite superado (extras.js)
@@ -621,7 +623,7 @@ function paso(dt) {
   moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
-  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt);
+  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt); exclusivosPaso(dt);
   if (J.coop) coopPaso(dt);
   aliados(dt);
   for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();

@@ -21,7 +21,9 @@ function carta(o) {
   if (o.tipo === 'pj') { const P = PERSONAJES[o.id], H = HABILIDADES[P.habilidad], abierto = desbloqueado(o.id);
     return { color: abierto ? ELEMENTOS[H.elem].color : '#6b6680', titulo: (abierto ? '' : '🔒 ') + (abierto || !P.secreto ? P.nombre : '???'), retrato: o.id,
       sub: abierto ? `${P.vida} de vida · ${H.nombre}` : P.secreto ? P.req.txt : `${P.req.txt} o ${P.precio} oro`, txt: H.desc + ' ' + P.desc, retrato: trajeDe(o.id) }; }
-  if (o.tipo === 'obj') { const n = J.obj[o.id] || 0, d = OBJETOS[o.id]; return { color: '#8a8aa6', titulo: d.nombre, sub: n ? `Nivel ${n} → ${n + 1}` : 'Nuevo', txt: d.txt(d.val * (n + 1)) }; }
+  if (o.tipo === 'obj') { const n = J.obj[o.id] || 0, d = OBJETOS[o.id];
+    if (d.exclusivo) return { color: '#e0b030', color2: '#b06cff', titulo: '✦ ' + d.nombre, sub: `Exclusivo de ${PERSONAJES[d.exclusivo].nombre} · ` + (n ? `Nivel ${n} → ${n + 1}` : 'Nuevo'), txt: d.txt(d.val * (n + 1)) };
+    return { color: '#8a8aa6', titulo: d.nombre, sub: n ? `Nivel ${n} → ${n + 1}` : 'Nuevo', txt: d.txt(d.val * (n + 1)) }; }
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s: ' + FORMA_TXT[formaSinergia(hab(o.a).elem, hab(o.b).elem)] + '.' };

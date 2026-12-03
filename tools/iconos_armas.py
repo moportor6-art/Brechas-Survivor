@@ -239,6 +239,65 @@ def ballesta_ic():
     contorno(g); pon(g, [(28, 15), (29, 16), (28, 17)], 'a'); pon(g, [(30, 16)], 'A')   # punta en llamas
     return g
 
+# v0.32: pasivos exclusivos
+def rosa():
+    g = lienzo()
+    sombrear(g, poligono([(16, 2), (19, 13), (30, 16), (19, 19), (16, 30), (13, 19), (2, 16), (13, 13)]), 16, 16, 12, 12, 'bBC')
+    contorno(g); sombrear(g, elipse(16, 16, 3, 3), 16, 16, 3, 3, 'aAA'); pon(g, [(16, 4), (16, 5)], 'L'); return g
+def cristal():
+    g = lienzo(); sombrear(g, poligono([(16, 2), (24, 10), (21, 28), (11, 28), (8, 10)]), 16, 15, 8, 13, 'bBC')
+    contorno(g); linea(g, 16, 3, 16, 27, 'C', 1); pon(g, [(12, 9), (13, 8)], 'L'); return g
+def juramento_ic():
+    g = lienzo(); sombrear(g, lambda x, y: 6 <= x <= 25 and 4 <= y <= 26, 15, 15, 10, 11, 'wWW')
+    for y in (9, 13, 17): linea(g, 9, y, 22, y, 'b', 1)
+    sombrear(g, elipse(20, 24, 5, 5), 20, 24, 5, 5, 'aAA'); contorno(g); return g
+def ojo_ic():
+    g = lienzo(); sombrear(g, lambda x, y: elipse(16, 16, 13, 7)(x, y), 16, 16, 13, 7, 'wWW')
+    sombrear(g, elipse(16, 16, 5, 5), 16, 16, 5, 5, 'bBC'); contorno(g); pon(g, [(16, 16), (15, 16)], 'o'); pon(g, [(14, 14)], 'L'); return g
+def filacteria_ic():
+    g = lienzo(); sombrear(g, lambda x, y: 8 <= x <= 23 and 10 <= y <= 26, 15, 18, 8, 8, 'bBC')
+    sombrear(g, poligono([(16, 2), (21, 9), (16, 14), (11, 9)]), 16, 8, 5, 6, 'aAA'); contorno(g); pon(g, [(15, 18), (16, 18), (15, 20), (16, 20)], 'L'); return g
+def gota():
+    g = lienzo(); sombrear(g, lambda x, y: elipse(16, 21, 9, 9)(x, y) or (y >= 5 and y < 16 and abs(x - 16) <= (y - 4) * 0.75), 16, 17, 9, 12, 'bBC')
+    contorno(g); pon(g, [(12, 18), (12, 19), (13, 17)], 'L'); return g
+def mascara():
+    g = lienzo(); sombrear(g, lambda x, y: elipse(16, 15, 12, 9)(x, y) and y < 21, 16, 15, 12, 9, 'bBC')
+    for ex in (10, 19): pon(g, [(ex + i, 13 + j) for i in range(4) for j in range(2)], 'o')
+    contorno(g); linea(g, 22, 22, 29, 29, 'W', 2); return g
+def raices_ic():
+    g = lienzo(); sombrear(g, lambda x, y: 13 <= x <= 18 and 3 <= y <= 18, 15, 10, 3, 8, 'bBC')
+    for x0, x1 in ((15, 5), (16, 27), (15, 11), (16, 21)): linea(g, x0, 18, x1, 28, 'B', 2)
+    contorno(g); sombrear(g, elipse(16, 5, 6, 3), 16, 5, 6, 3, 'aAA'); return g
+def laud():
+    g = lienzo(); sombrear(g, elipse(12, 21, 8, 8), 12, 21, 8, 8, 'bBC'); linea(g, 16, 17, 27, 5, 'B', 3)
+    contorno(g); sombrear(g, elipse(12, 21, 3, 3), 12, 21, 3, 3, 'oo' + 'o')
+    for i in range(3): linea(g, 9 + i, 22, 25 + i, 6, 'W', 1)
+    return g
+def chi_ic():
+    g = lienzo(); sombrear(g, elipse(16, 16, 12, 12), 16, 16, 12, 12, 'aAA')
+    sombrear(g, lambda x, y: elipse(16, 16, 12, 12)(x, y) and (x > 16 if not elipse(16, 10, 6, 6)(x, y) else False) or elipse(16, 22, 6, 6)(x, y) and not elipse(16, 10, 6, 6)(x, y), 18, 16, 6, 12, 'bBC')
+    contorno(g); pon(g, [(16, 10)], 'b'); pon(g, [(16, 22)], 'A'); return g
+def piedra():
+    g = lienzo(); sombrear(g, poligono([(16, 4), (26, 10), (27, 22), (16, 29), (5, 22), (6, 10)]), 16, 16, 11, 12, 'bBC')
+    contorno(g); linea(g, 16, 5, 16, 28, 'C', 1); linea(g, 6, 11, 26, 21, 'a', 1); pon(g, [(11, 9), (12, 8)], 'L'); return g
+def lobo_ic():
+    g = lienzo(); sombrear(g, poligono([(4, 6), (10, 12), (16, 10), (22, 12), (28, 6), (26, 18), (20, 26), (12, 26), (6, 18)]), 16, 16, 12, 11, 'bBC')
+    contorno(g); pon(g, [(11, 16), (12, 16), (20, 16), (21, 16)], 'A'); pon(g, [(15, 22), (16, 22), (17, 22)], 'o'); return g
+def sello():
+    g = lienzo(); sombrear(g, elipse(16, 17, 11, 11), 16, 17, 11, 11, 'bBC'); contorno(g)
+    pon(g, [(16, y) for y in range(11, 24)] + [(x, 15) for x in range(11, 22)], 'A'); return g
+def hueso():
+    g = lienzo(); linea(g, 8, 24, 24, 8, 'W', 4)
+    for cx, cy in ((7, 22), (10, 26), (22, 6), (26, 10)): sombrear(g, elipse(cx, cy, 3, 3), cx, cy, 3, 3, 'wWW')
+    contorno(g); return g
+def alma():
+    g = lienzo(); sombrear(g, lambda x, y: elipse(16, 20, 8, 8)(x, y) or (y >= 4 and y < 16 and abs(x - 16 - (y - 10) * 0.3) <= (y - 3) * 0.55), 16, 16, 8, 12, 'aAA')
+    contorno(g); pon(g, [(13, 19), (19, 19)], 'o'); pon(g, [(16, 23)], 'o'); return g
+def gancho_ic():
+    g = lienzo(); linea(g, 16, 2, 16, 14, 'W', 2)
+    sombrear(g, lambda x, y: elipse(16, 21, 8, 8)(x, y) and not elipse(16, 21, 5, 5)(x, y) and not (x > 16 and y < 21), 16, 21, 8, 8, 'bBC')
+    sombrear(g, poligono([(8, 19), (8, 13), (11, 17)]), 9, 16, 2, 3, 'bBC'); contorno(g); pon(g, [(13, 27), (11, 25)], 'a'); return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -276,6 +335,22 @@ ICONOS = {
     'w-acido': (frasco_verde, '#8a96a8', '#58c030', '#ffffff'),
     'w-totem': (totem_ic, '#8a6040', '#58a0e0', '#9fe8ff'),
     'w-ballesta': (ballesta_ic, '#7a5230', '#ff7a2a', '#ffe0a0'),
+    'x-rosa': (rosa, '#c8c4b8', '#3a88d8', '#ffffff'),
+    'x-cristal': (cristal, '#5a9ae8', '#ffffff', '#e8f4ff'),
+    'x-juramento': (juramento_ic, '#8a7050', '#c02030', '#ffffff'),
+    'x-ojo': (ojo_ic, '#c8a040', '#ffffff', '#ffffff'),
+    'x-filacteria': (filacteria_ic, '#5a4a6a', '#40e0a0', '#e0fff0'),
+    'x-sed': (gota, '#b01828', '#ff6a6a', '#ffd0d0'),
+    'x-sombra': (mascara, '#3a3448', '#8a6aa0', '#c8c0e0'),
+    'x-raices': (raices_ic, '#6a4a2a', '#58b030', '#c8f0a0'),
+    'x-laud': (laud, '#b08850', '#e0d0a0', '#fff0c0'),
+    'x-chi': (chi_ic, '#2a2a38', '#f0e8d8', '#ffffff'),
+    'x-piedra': (piedra, '#c02040', '#ffd040', '#ffd0e0'),
+    'x-lobo': (lobo_ic, '#7ab8e8', '#ffffff', '#e8f8ff'),
+    'x-sello': (sello, '#b02020', '#ffd84a', '#ffd0c0'),
+    'x-hueso': (hueso, '#b8ae9a', '#ffffff', '#ffffff'),
+    'x-alma': (alma, '#7a3ad8', '#c090ff', '#f0e0ff'),
+    'x-gancho': (gancho_ic, '#8a8a98', '#a01818', '#ffffff'),
 }
 
 def main():
