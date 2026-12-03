@@ -163,10 +163,28 @@ async function main() {
   await shot('9-mejoras');
   await page.evaluate(() => { pantallaLogros(); }); await shot('9b-logros');
   if (!(await page.evaluate(() => document.querySelectorAll('#logros-lista li').length >= 15))) fail.push('faltan logros o misiones');
-  await page.evaluate(() => { menu(); opciones(); document.querySelectorAll('#op-ajustes select').forEach(s => { s.selectedIndex = s.options.length - 1; s.onchange(); }); });
-  await shot('9c-opciones');
-  await page.evaluate(() => { menu(); nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
-  await page.evaluate(() => { ajustes.calidad = 'alta'; ajustes.fps = 60; ajustes.bateria = 'auto'; guardarAjustes(); alMenu(); });
+  // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
+  await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
+  await shot('9c-graficos');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 9 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
+  if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
+  // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
+  await page.evaluate(() => { alPausar(); EditorHUD.abrir(); });
+  const rv = await page.evaluate(() => EditorHUD.rects().find(r => r[0] === 'vida')[1]);
+  await page.mouse.move(rv[0] + 30, rv[1] + 8); await page.mouse.down(); await page.mouse.move(rv[0] + 230, rv[1] + 108, { steps: 6 }); await page.mouse.up();
+  await shot('9d-editarhud');
+  const hudOk = await page.evaluate(() => { const c = EditorHUD.cfg.vida; EditorHUD.cerrar(); return !!c && c.x > 100 && c.y > 50 && J.modo === 'pausa' && document.getElementById('pausa').style.display === 'flex'; });
+  if (!hudOk) fail.push('el editor del HUD no movió la vida');
+  await page.evaluate(() => { seguir(); }); await sleep(600); await shot('9e-hud-movido');
+  // la embestida del Jabalí rompe obstáculos
+  const roto = await page.evaluate(async () => {
+    const o = J.mapa.obst[0], n = J.mapa.obst.length; J.enem = [];
+    const e = crearJefe('jabali_ancestral', o.ax, o.ay); e.ia = { fase: 'cargar', t: 0.5, patron: 'embestida', vx: 0, vy: 0, rep: 1 };
+    await new Promise(r => setTimeout(r, 300)); return J.mapa.obst.length < n;
+  });
+  if (!roto) fail.push('la embestida no rompió el obstáculo');
+  await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false }); guardarAjustes(); alMenu(); });
   const back = await page.evaluate(() => window.psBack());
   if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
   await b.close(); srv.close();

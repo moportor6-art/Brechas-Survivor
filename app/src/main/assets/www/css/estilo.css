@@ -27,7 +27,6 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 .oro { color: #ffd84a; font-weight: 700; opacity: 1; }
 #logros-lista { list-style: none; padding: 0; margin: 0; max-width: 620px; width: 100%; }
 #logros-lista li { margin: 4px 0; } #logros-lista li.hecho { opacity: .55; } #logros-lista h3 { color: #c79bff; margin: 10px 0 4px; }
-#op-ajustes { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 6px 18px; }
 .ajuste select { font: inherit; padding: 4px 6px; border-radius: 8px; background: #1b1530; color: #fff; border: 1px solid #c79bff; }
 .ajuste { justify-content: space-between; }
 #btn-ult { position: fixed; right: calc(18px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%; display: none;
@@ -38,3 +37,10 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 #compendio-lista h3 { color: #c79bff; margin: 12px 0 6px; } .comp { display: flex; flex-wrap: wrap; gap: 6px; }
 .comp > div { background: #1b1530; border: 1px solid #fff2; border-radius: 8px; padding: 4px 8px; font-size: 13px; min-width: 110px; text-align: center; }
 .comp > div.no { opacity: .35; } .comp .mini { width: 48px; height: 48px; margin: 0 auto; background-size: 432px 240px; background-position: -48px -96px; image-rendering: pixelated; filter: drop-shadow(0 0 1px #fff4); }
+#graficos { overflow-y: auto; justify-content: flex-start; padding-top: 3vh; }
+#gfx-lista { max-width: 760px; width: 100%; }
+.gfx-fila { display: flex; align-items: center; gap: 12px; padding: 8px 2px; border-bottom: 1px solid #fff2; }
+.gfx-lbl { flex: 1; text-align: left; } .gfx-lbl b { display: block; } .gfx-lbl small { opacity: .7; font-size: 12px; }
+.gfx-seg { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 58%; }
+.gfx-op { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 2px solid #fff4; background: #1b1530; color: #fff; cursor: pointer; }
+.gfx-op.on { border-color: #ffd84a; color: #ffd84a; } .gfx-on { color: #9dff5c; font-weight: 700; }

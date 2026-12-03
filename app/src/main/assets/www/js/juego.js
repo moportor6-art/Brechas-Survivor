@@ -87,7 +87,7 @@ function empujar(e, f) { const dx = e.x - J.p.x, dy = e.y - J.p.y, l = Math.hypo
 function curar(v) { J.p.vida = Math.min(J.p.vidaMax, J.p.vida + v); }
 function texto(x, y, t, color, grande) { if (J.textos.length < 120) J.textos.push({ x, y, t, color, grande, v: 0.8 }); }
 function particulas(x, y, color, n, vel = 80) {
-  n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidad()]);
+  n = Math.round(n * { alta: 1, media: 0.5, baja: 0.2 }[calidadFx()]);
   for (let i = 0; i < n && J.parts.length < 500; i++) { const a = Math.random() * 6.28, v = azar(vel * 0.3, vel); J.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: azar(0.3, 0.7), color, r: azar(1, 2.5) }); }
 }
 function anillo(x, y, r, color, v = 0.35) { J.marcas.push({ tipo: 'anillo', x, y, r, color, v, max: v }); }
@@ -242,6 +242,7 @@ function iaJefe(e, dt) {
   } else if (ia.fase === 'cargar') {
     e.x += ia.vx * e.vel * 5 * dt; e.y += ia.vy * e.vel * 5 * dt; e.paso += 2; e.dir = dirDe(ia.vx, ia.vy);
     if (Math.random() < 0.5) particulas(e.x, e.y, '#c9a36b', 1, 30);
+    if (ia.patron === 'embestida') romperObstaculos(e);
     if (ia.t <= 0) {
       if (ia.rep > 1) { ia.rep--; const ex = p.x - e.x, ey = p.y - e.y, el = Math.hypot(ex, ey) || 1; Object.assign(ia, { fase: 'aviso', t: 0.35, vx: ex / el, vy: ey / el }); }
       else Object.assign(ia, { fase: 'andar', t: 2.2, rep: 0 });

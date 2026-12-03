@@ -44,6 +44,19 @@ function dibujarOscuridad() {
   ctx.fillStyle = g; ctx.fillRect(p.x - 3000, p.y - 3000, 6000, 6000);
 }
 
+// ── Embestida del Jabalí ancestral: rompe árboles y rocas a su paso ──
+function romperObstaculos(e) {
+  const m = J.mapa, lista = m.rej.get(Math.floor(e.x / 128) + ',' + Math.floor(e.y / 128));
+  if (!lista) return;
+  for (const o of lista.slice()) {
+    if (Math.hypot(o.ax - e.x, o.ay - e.y) > o.r + e.radio) continue;
+    m.obst.splice(m.obst.indexOf(o), 1);
+    for (const l of m.rej.values()) { const i = l.indexOf(o); if (i >= 0) l.splice(i, 1); }
+    vfx('rock_impact_03', o.ax, o.ay - 16, 1.2); particulas(o.ax, o.ay - 10, o.tipo === 'arbol' ? '#4f7a3a' : '#9a8f80', 16, 130);
+    sonar('break', { vol: 0.7, min: 60 }); cam.temblor = Math.max(cam.temblor, 0.2);
+  }
+}
+
 // ── Brecha ignorada: se desborda y su mundo invade la pradera ──
 function invasion(m) {
   const M = MUNDOS[m], n = 8 + 3 * J.brechas;

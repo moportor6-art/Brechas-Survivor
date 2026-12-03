@@ -27,15 +27,16 @@
   <div class="pantalla" id="cartas"><h2 id="cartas-titulo"></h2><div id="cartas-lista"></div></div>
   <div class="pantalla" id="pausa">
     <h2>Pausa</h2><ul id="pausa-lista"></ul>
-    <button class="btn" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-salir">Salir al menú</button>
+    <button class="btn" id="btn-seguir">Seguir</button><button class="btn gris" id="btn-p-gfx">⚙️ Gráficos</button><button class="btn gris" id="btn-p-hud">✏️ Editar HUD</button><button class="btn gris" id="btn-salir">Salir al menú</button>
   </div>
   <div class="pantalla" id="fin"><h2 id="fin-titulo"></h2><p class="sub" id="fin-datos"></p><button class="btn" id="btn-fin">Volver al menú</button></div>
   <div class="pantalla" id="mejoras"><h2>Mejoras permanentes</h2><p class="sub oro" id="mejoras-oro"></p><div id="mejoras-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="logros"><h2>Logros y misiones</h2><ul id="logros-lista"></ul><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="compendio"><h2>Compendio</h2><div id="compendio-lista"></div><button class="btn gris btn-volver">Volver</button></div>
+  <div class="pantalla" id="graficos"><h2>Gráficos</h2><div id="gfx-lista"></div><button class="btn gris" id="btn-gfx-volver">Volver</button></div>
   <div class="pantalla" id="opciones">
     <h2>Opciones</h2><p class="sub" id="op-version"></p>
-    <div id="op-ajustes"></div>
+    <button class="btn" id="btn-op-gfx">⚙️ Gráficos</button>
     <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
     <div id="op-upd"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
     <button class="btn gris" id="btn-op-volver">Volver</button>
@@ -44,6 +45,7 @@
   <script src="js/datos.js"></script>
   <script src="js/motor.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/graficos.js"></script>
   <script src="js/worldgen.js"></script>
   <script src="js/mundo-indice.js"></script>
   <script src="js/mundo.js"></script>
@@ -53,6 +55,7 @@
   <script src="js/especiales.js"></script>
   <script src="js/dibujo.js"></script>
   <script src="js/interactivos.js"></script>
+  <script src="js/editarhud.js"></script>
   <script src="js/progreso.js"></script>
   <script src="js/ui.js"></script>
 </body>

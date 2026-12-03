@@ -109,6 +109,8 @@ function opciones() {
 window.psBack = function () {
   if (J && J.modo === 'juego') { alPausar(); return 'ok'; }
   if (J && J.modo === 'pausa') { seguir(); return 'ok'; }
+  if (window.EditorHUD && EditorHUD.abierto) { EditorHUD.cerrar(); return 'ok'; }
+  if ($('graficos').style.display === 'flex') { cerrarGraficos(); return 'ok'; }
   if (['opciones', 'mejoras', 'logros', 'compendio'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
   if ($('menu').style.display === 'flex') return 'exit';
   if (J && J.modo === 'fin') { alMenu(); return 'ok'; }
@@ -116,23 +118,10 @@ window.psBack = function () {
 };
 window.juegoSilencio = function (s) { if (s && J && J.modo === 'juego') alPausar(); };
 
-// ajustes de gráficos y pantalla (como el menú de gráficos del port de DBZ)
-const AJUSTES_UI = [
-  ['fps', 'Límite de FPS', [[30, '30'], [60, '60'], [90, '90'], [120, '120'], [0, 'Sin límite']]],
-  ['calidad', 'Calidad de efectos', [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]],
-  ['bateria', 'Modo batería', [['auto', 'Automático (20%)'], ['si', 'Siempre'], ['no', 'Nunca']]],
-  ['numeros', 'Números de daño', [[true, 'Sí'], [false, 'No']]],
-  ['temblor', 'Temblor de cámara', [[true, 'Sí'], [false, 'No']]],
-  ['dps', 'Daño por segundo en vivo', [[false, 'No'], [true, 'Sí']]],
-  ['verFps', 'Mostrar FPS', [[false, 'No'], [true, 'Sí']]],
-];
-for (const [k, txt, ops] of AJUSTES_UI) {
-  const l = document.createElement('label'); l.className = 'ajuste';
-  l.innerHTML = `${txt} <select>${ops.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
-  const sel = l.querySelector('select'); sel.value = String(ajustes[k]);
-  sel.onchange = () => { const v = sel.value; ajustes[k] = v === 'true' ? true : v === 'false' ? false : (isNaN(+v) ? v : +v); guardarAjustes(); redimensionar(); };
-  $('op-ajustes').appendChild(l);
-}
+$('btn-op-gfx').onclick = () => pantallaGraficos('opciones');
+$('btn-p-gfx').onclick = () => pantallaGraficos('pausa');
+$('btn-gfx-volver').onclick = cerrarGraficos;
+$('btn-p-hud').onclick = () => EditorHUD.abrir();
 $('op-sfx').value = Math.round(ajustes.sfx * 100); $('op-sfx-v').textContent = $('op-sfx').value + '%';
 $('op-sfx').oninput = e => { volumen(e.target.value / 100); $('op-sfx-v').textContent = e.target.value + '%'; };
 $('op-sfx').onchange = () => sonar('xp', { min: 0 });
@@ -154,13 +143,21 @@ $('btn-fin').onclick = alMenu;
 
 // ── Bucle ──
 let ultimo = performance.now();
-let fpsVisto = 0, cuadros = 0, segFps = 0;
+// Límite de FPS (como el port de DBZ): se acumula el tiempo y se dibuja cuando toca, con media vuelta de pantalla de
+// margen; así en monitores de 75/100/144 Hz el tope de 60 da 60 parejos. La lógica usa el tiempo real: misma velocidad.
+let fpsVisto = 0, cuadros = 0, segFps = 0, prevRaf = 0, acum = 0, rafDt = 16.7;
 function bucle(ahora) {
+  const d = prevRaf ? ahora - prevRaf : 0; prevRaf = ahora;
+  if (d > 0 && d < 100) rafDt += (d - rafDt) * 0.1;
   const max = fpsMax();
-  if (max && ahora - ultimo < 1000 / max - 1.5) { requestAnimationFrame(bucle); return; }   // límite de FPS (ahorra batería)
+  if (max) {
+    const iv = 1000 / max; acum += d;
+    if (d && acum < iv - rafDt / 2) { requestAnimationFrame(bucle); return; }
+    acum = Math.min(acum - iv, iv); if (acum < -iv) acum = 0;
+  }
   const dt = Math.min(0.05, (ahora - ultimo) / 1000);
   ultimo = ahora;
-  cuadros++; if (ahora - segFps >= 1000) { fpsVisto = cuadros; cuadros = 0; segFps = ahora; }
+  cuadros++; if (ahora - segFps >= 500) { fpsVisto = Math.round(cuadros * 1000 / (ahora - segFps)); cuadros = 0; segFps = ahora; }
   try { paso(dt); dibujar(); } catch (e) { console.error(e); }
   requestAnimationFrame(bucle);
 }

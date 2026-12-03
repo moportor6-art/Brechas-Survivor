@@ -1,0 +1,68 @@
+'use strict';
+// ─── Gráficos (como el menú de Gráficos del port de DBZ): límite de FPS y Hz de la pantalla, resolución,
+// partículas, efectos KanaWorks, temblor, números de daño, DPS, contador de FPS y modo batería ───
+// Valores de calidad internos: 'alta' | 'media' | 'baja'. El modo batería manda sobre lo elegido sin borrarlo.
+const NAT = window.BRNative || null;
+if (ajustes.calidad) { ajustes.res = ajustes.fx = ajustes.vfx = ajustes.calidad; delete ajustes.calidad; }   // ajustes de la v0.6
+
+// ── Batería: el automático se enciende con 20% o menos y sin cargador ──
+const BAT = { nivel: null, cargando: null };
+async function leerBateria() {
+  try {
+    if (NAT && NAT.battery) { const [l, c] = String(NAT.battery()).split(','); if (l !== '') { BAT.nivel = +l; BAT.cargando = c === '1'; } }
+    else if (navigator.getBattery) { const b = await navigator.getBattery(); BAT.nivel = Math.round(b.level * 100); BAT.cargando = b.charging; }
+  } catch (e) { /* sin datos de batería */ }
+}
+const ahorro = () => ajustes.bateria === 'si' || (ajustes.bateria === 'auto' && BAT.nivel !== null && BAT.nivel <= 20 && !BAT.cargando);
+const bajar = v => (v === 'alta' ? 'media' : 'baja');
+const calidad = () => (ahorro() ? bajar(ajustes.vfx) : ajustes.vfx);       // efectos KanaWorks (vfx.js)
+const calidadFx = () => (ahorro() ? bajar(ajustes.fx) : ajustes.fx);       // partículas (juego.js)
+const resolucion = () => (ahorro() ? 'baja' : ajustes.res);                // lienzo (motor.js)
+const fpsMax = () => { const f = +ajustes.fps; return ahorro() ? (f && f < 30 ? f : 30) : f; };
+
+// ── Frecuencia de la pantalla (solo en la APK): 90/120 Hz si el límite lo pide ──
+let hzPantalla = [];
+try { hzPantalla = NAT && NAT.refreshRates ? String(NAT.refreshRates()).split(',').filter(Boolean).map(Number) : []; } catch (e) { hzPantalla = []; }
+let hzPuesto = -1;
+function aplicarGraficos() {
+  if (NAT && NAT.setRefreshRate) {
+    const f = fpsMax(), hz = ahorro() ? 60 : f === 0 ? 0 : f <= 60 ? 60 : f;   // 0 = la más alta de la pantalla
+    if (hz !== hzPuesto) { hzPuesto = hz; try { NAT.setRefreshRate(hz); } catch (e) { /* sin puente */ } }
+  }
+  if (typeof redimensionar === 'function') redimensionar();
+}
+
+// ── Ventana de Gráficos ──
+const SI_NO = [[true, 'Sí'], [false, 'No']], CAL = [['alta', 'Todos'], ['media', 'Reducidos'], ['baja', 'Mínimos']];
+const FILAS_GFX = [
+  ['fps', '🎞️ Límite de FPS', 'Más FPS se ve más fluido pero gasta más batería. En la app, a 90/120 la pantalla sube a esa frecuencia si la admite.',
+    [[30, '30'], [60, '60'], [90, '90'], [120, '120'], [0, 'Sin límite']]],
+  ['res', '🖼️ Resolución', 'Baja dibuja menos píxeles: el arte se ve igual de pixelado, solo los textos quedan menos nítidos.', [['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']]],
+  ['fx', '✨ Partículas', 'Chispas, sangre y polvo de golpes y explosiones.', CAL],
+  ['vfx', '💥 Efectos KanaWorks', 'Destellos de golpe y cuántos efectos a la vez. Los ataques se siguen viendo siempre.', CAL],
+  ['temblor', '📳 Temblor de cámara', 'Al recibir golpes, con los jefes y las explosiones.', SI_NO],
+  ['numeros', '🔢 Números de daño', 'Los avisos se siguen viendo.', SI_NO],
+  ['dps', '⚔️ Daño por segundo', 'Tu daño de los últimos 5 segundos, debajo de las habilidades.', SI_NO],
+  ['verFps', '📈 Mostrar FPS', 'Contador arriba a la derecha (se mueve con Editar HUD).', SI_NO],
+  ['bateria', '🔋 Modo batería', 'Encendido: 30 FPS, pantalla a 60 Hz, resolución baja y efectos reducidos. Automático: se enciende solo con 20% o menos y sin cargador.',
+    [['no', 'Apagado'], ['si', 'Encendido'], ['auto', 'Automático']]],
+];
+let gfxDesde = 'menu';
+function pintarGraficos() {
+  const hz = NAT && NAT.currentRefreshRate ? Math.round(NAT.currentRefreshRate()) : null;
+  const info = (hzPantalla.length ? `Pantalla: ${[...new Set(hzPantalla)].sort((a, b) => a - b).join(' / ')} Hz · ahora a ${hz} Hz` : 'En el navegador la frecuencia la decide la pantalla; en la app se ajusta sola.')
+    + (BAT.nivel !== null ? ` · Batería: ${BAT.nivel}%${BAT.cargando ? ' (cargando)' : ''}` : '');
+  $('gfx-lista').innerHTML = `<p class="sub">${info}</p>` + (ahorro() ? '<p class="gfx-on">🔋 Modo batería activo: 30 FPS, resolución baja y efectos reducidos.</p>' : '')
+    + FILAS_GFX.map(([k, t, ayuda, ops]) => `<div class="gfx-fila"><div class="gfx-lbl"><b>${t}</b><small>${ayuda}</small></div><div class="gfx-seg">${
+      ops.map(([v, n]) => `<button type="button" class="gfx-op${String(ajustes[k]) === String(v) ? ' on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${n}</button>`).join('')}</div></div>`).join('');
+  for (const b of $('gfx-lista').querySelectorAll('.gfx-op')) b.onclick = () => { ajustes[b.dataset.k] = JSON.parse(b.dataset.v); guardarAjustes(); aplicarGraficos(); pintarGraficos(); sonar('select', { vol: 0.5 }); };
+}
+function pantallaGraficos(desde) {
+  gfxDesde = desde || 'menu';
+  pintarGraficos(); leerBateria().then(() => { aplicarGraficos(); pintarGraficos(); });
+  pantalla('graficos');
+}
+function cerrarGraficos() { if (gfxDesde === 'pausa' && J && J.modo === 'pausa') pantalla('pausa'); else if (gfxDesde === 'opciones') opciones(); else menu(); }
+
+leerBateria().then(aplicarGraficos);
+setInterval(() => leerBateria().then(aplicarGraficos), 60000);

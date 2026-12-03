@@ -74,6 +74,16 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   cristal inmune), Jabalí (triple embestida).
 - **Compendio:** enemigos, jefes, habilidades, evoluciones y las 36 sinergias que vas descubriendo. 4 logros nuevos.
 
+## v0.8 — HUD editable y Gráficos
+
+- **Editar HUD** (en la pausa, igual que en el port de DBZ): cada pieza (experiencia, reloj, datos, vida,
+  habilidades, objetos, DPS, FPS, barra del jefe, avisos y los botones ★ y II) se arrastra, se agranda o gira con dos
+  dedos, cambia de opacidad o se oculta. Se guarda en el teléfono.
+- **Gráficos** (menú, Opciones y pausa): límite de FPS 30/60/90/120/sin límite (en la app la pantalla cambia a
+  90/120 Hz si la admite), resolución, partículas, efectos KanaWorks, temblor, números de daño, DPS, contador de FPS
+  y modo batería (apagado, encendido o automático al 20% leyendo la batería del teléfono).
+- La triple embestida del Jabalí ancestral rompe árboles y rocas.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los

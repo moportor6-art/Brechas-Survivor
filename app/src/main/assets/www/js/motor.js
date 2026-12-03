@@ -6,7 +6,7 @@ const VISTA_ALTO = 380;   // cuánto mundo se ve en vertical (en píxeles del mu
 let ESC = 1, VW = 640, VH = 360, DPR = 1;
 
 function redimensionar() {
-  DPR = Math.min(window.devicePixelRatio || 1, { alta: 2, media: 1.5, baja: 1 }[typeof calidad === 'function' ? calidad() : 'alta']);
+  DPR = Math.min(window.devicePixelRatio || 1, { alta: 2, media: 1.5, baja: 1 }[typeof resolucion === 'function' ? resolucion() : 'alta']);
   lienzo.width = Math.round(innerWidth * DPR);
   lienzo.height = Math.round(innerHeight * DPR);
   ESC = lienzo.height / VISTA_ALTO;
