@@ -83,6 +83,23 @@ PJ = {
     'sepulturero': ('male', [('body/body.json', 'zombie'), ('head/heads/undead/heads_zombie.json', 'zombie'), ('legs/pants/legs_pants.json', 'black'),
                                  ('feet/boots/feet_boots_basic.json', 'black'), ('torso/aprons/torso_aprons_apron.json', 'charcoal'),
                                  ('headwear/coverings/hoods/hat_hood_sack_cloth.json', 'black'), ('torso/cape/cape_tattered.json', 'black')]),
+    # clases de la v0.31 (se desbloquean con misiones)
+    'monje': ('male', [('body/body.json', 'bronze'), ('head/heads/human/heads_human_male.json', {'color_1': 'bronze', 'color_2': 'brown'}),
+                       ('head/faces/face_neutral.json', {'color_1': 'bronze', 'color_2': 'brown'}), ('legs/pants/legs_pants.json', 'orange'),
+                       ('feet/feet_sandals.json', None), ('torso/shirts/sleeveless/torso_clothes_sleeveless.json', 'orange'), ('torso/waist/belt_sash.json', 'black'),
+                       ('hair/bald/hair_buzzcut.json', 'black')]),
+    'alquimista': ('female', [('body/body.json', 'light'), ('head/heads/human/heads_human_female.json', {'color_1': 'light', 'color_2': 'green'}),
+                              ('head/faces/face_neutral.json', {'color_1': 'light', 'color_2': 'green'}), ('feet/shoes/feet_shoes_basic.json', 'brown'),
+                              ('torso/shirts/torso_clothes_robe.json', 'brown'), ('torso/waist/belt_mage.json', 'bronze'),
+                              ('hair/long/hair_loose.json', 'ginger'), ('torso/backpack/backpack.json', 'leather')]),
+    'chaman': ('male', [('body/body.json', 'olive'), ('head/heads/human/heads_human_male.json', {'color_1': 'olive', 'color_2': 'brown'}),
+                        ('head/faces/face_neutral.json', {'color_1': 'olive', 'color_2': 'brown'}), ('legs/pants/legs_pants.json', 'brown'),
+                        ('feet/feet_sandals.json', None), ('torso/torso_bandages.json', 'white'), ('torso/cape/cape_tattered.json', 'charcoal'),
+                        ('torso/waist/belt_loose.json', 'leather'), ('hair/long/hair_long_messy.json', 'raven'), ('headwear/hats/magic/hat_magic_large.json', 'brown')]),
+    'inquisidora': ('female', [('body/body.json', 'light'), ('head/heads/human/heads_human_female.json', {'color_1': 'light', 'color_2': 'gray'}),
+                               ('head/faces/face_neutral.json', {'color_1': 'light', 'color_2': 'gray'}), ('legs/leggings/legs_leggings.json', 'black'),
+                               ('feet/boots/feet_boots_basic.json', 'black'), ('torso/armour/torso_armour_plate.json', 'iron'),
+                               ('torso/cape/cape_solid.json', 'red'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'red')]),
     'minotauro': ('muscular', [('body/body.json', 'fur_brown'), ('head/heads/beast/heads_minotaur.json', 'fur_brown'), ('legs/pants/legs_pants.json', 'maroon')]),
     'troll': ('muscular', [('body/body.json', 'pale_green'), ('head/heads/fantasy/heads_troll.json', 'pale_green'), ('legs/pants/legs_pants.json', 'brown')]),
     'caballero': ('male', [('body/body.json', 'black'), ('head/heads/human/heads_human_male.json', {'color_1': 'black', 'color_2': 'red'}),
@@ -111,6 +128,10 @@ def con_traje(items, cambios):
     # el color de la piel no cambia (la primera pieza es el cuerpo)
     return [items[0]] + [(d, v if d.startswith('head/') else c(v)) for d, v in items[1:]]   # ni la cabeza ni los ojos
 # trajes de los personajes secretos (v0.23): el Liche y el Carnicero cambian colores; Osario se viste
+TRAJES['monje'] = [{'orange': 'white', 'black': 'red'}, {'orange': 'navy', 'black': 'white'}]
+TRAJES['alquimista'] = [{'brown': 'purple', 'ginger': 'platinum'}, {'brown': 'black', 'ginger': 'raven'}]
+TRAJES['chaman'] = [{'charcoal': 'maroon', 'raven': 'white'}, {'charcoal': 'forest', 'raven': 'ginger'}]
+TRAJES['inquisidora'] = [{'red': 'black', 'iron': 'gold'}, {'red': 'white', 'iron': 'steel'}]
 TRAJES['liche'] = [{'purple': 'red'}, {'purple': 'green'}]
 TRAJES['carnicero'] = [{'white': 'maroon', 'walnut': 'black'}, {'white': 'black', 'walnut': 'charcoal', 'charcoal': 'navy'}]
 PJ['esqueleto_t1'] = ('male', PJ['esqueleto'][1] + [('torso/cape/cape_tattered.json', 'maroon'), ('headwear/coverings/hoods/hat_hood_cloth.json', 'black')])

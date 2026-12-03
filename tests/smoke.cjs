@@ -27,7 +27,7 @@ async function main() {
   const elegirCarta = () => page.evaluate(() => { const c = document.querySelector('#cartas[style*="flex"] .carta'); if (c) { c.click(); return true; } return false; });
   await page.goto(base); await sleep(1200); await page.evaluate(() => { ajustes.consejos = false; ajustes.arcanas = false; }); await shot('1-menu');
   await page.click('#btn-jugar'); await sleep(400); await shot('2-elegir');
-  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 12))) fail.push('no abrió Preparar');
+  if (!(await page.evaluate(() => document.getElementById('preparar').style.display === 'flex' && document.querySelectorAll('.tarjeta.pj').length === 16))) fail.push('no abrió Preparar');
   await page.evaluate(() => { prepPj = 'caminante'; }); await page.click('#prep-jugar'); await sleep(300);
   if (!(await page.evaluate(() => J && J.modo === 'juego' && J.pj === 'caminante' && J.hab.tajo))) fail.push('no empezó la partida con su habilidad propia');
   // cada personaje con su habilidad propia, al máximo y evolucionada, 3 s contra enemigos (que no truene ninguna)
@@ -167,7 +167,7 @@ async function main() {
   // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
   await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
   await shot('9c-graficos');
-  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 18 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 19 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
   await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
   if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
   // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
@@ -491,6 +491,27 @@ async function main() {
     pantallaGraficos('menu'); o.grupos = document.querySelectorAll('.gfx-grupo').length === 5; menu(); return o;
   });
   for (const [k, v] of Object.entries(v29)) if (!v) fail.push('v0.29: ' + k);
+  // v0.31: daño al entorno y 4 clases nuevas con misiones
+  const v31 = await page.evaluate(async () => {
+    const o = {}; ajustes.entorno = true; perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; await new Promise(r => setTimeout(r, 300));
+    const arbol = J.mapa.obst.find(x => x.tipo === 'arbol'), n0 = J.mapa.obst.length;
+    for (let i = 0; i < 3; i++) golpearEntorno(arbol.ax, arbol.ay, 40, 'fuego', 1);
+    o.arbolRoto = J.mapa.obst.length === n0 - 1 && J.restos === 1 && J.marcasSuelo.length >= 2;
+    const roca = J.mapa.obst.find(x => x.tipo === 'roca'); golpearEntorno(roca.ax, roca.ay, 40, 'viento', 9); o.rocaAguanta = J.mapa.obst.includes(roca);
+    o.decal = !!decal('quemado', 0) && !!decal('grieta', 1) && !!decal('acido', 2);
+    o.clases = ['monje', 'alquimista', 'chaman', 'inquisidora'].every(k => PERSONAJES[k] && PERSONAJES[k].req && CLASES[k].length >= 5 && DEFINITIVAS[k] && ICONO_HAB[PERSONAJES[k].habilidad]);
+    const u0 = perfil.stats.uniones; perfil.stats.uniones = 0; const antes = desbloqueado('alquimista') && !perfil.comprados.includes('alquimista'); perfil.stats.uniones = 1; o.misionAlquimista = !antes && desbloqueado('alquimista'); perfil.stats.uniones = u0;
+    const fallan = [];
+    for (const k of ['monje', 'alquimista', 'chaman', 'inquisidora']) {
+      nuevaPartida(k); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab[PERSONAJES[k].habilidad].nivel = 5;
+      for (let i = 0; i < 12; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 30, 90); crearEnemigo('zombi', x, y, { vidaX: 30 }); }
+      await new Promise(r => setTimeout(r, 2200)); if (!(J.danoPor[PERSONAJES[k].habilidad] > 0)) fallan.push(k);
+      J.ult = 1; definitiva(); await new Promise(r => setTimeout(r, 300)); if (!(J.danoPor.ult > 0)) fallan.push(k + ':ult');
+    }
+    o.firmas = fallan.join(',') || true;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v31)) if (v !== true) fail.push('v0.31: ' + k + ' ' + v);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

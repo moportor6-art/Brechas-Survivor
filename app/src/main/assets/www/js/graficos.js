@@ -56,6 +56,7 @@ const FILAS_GFX = [
   ['texto', '🔠 Tamaño de texto', 'Menús, cartas, números de daño y avisos.', [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muy grande']]],
   ['destellos', '⚡ Destellos', 'Parpadeos blancos al golpear y destellos de impacto. Apágalos si te molestan las luces intermitentes.', SI_NO],
   ['daltonico', '🎨 Modo daltónico', 'Balas enemigas con borde blanco y élites marcados en blanco: se distinguen sin depender del rojo y el verde.', SI_NO],
+  ['entorno', '🌋 Daño al entorno', 'Quemaduras, grietas, escarcha y ácido en el suelo; árboles y rocas que se rompen con fuego, roca y rayos.', SI_NO],
   ['temblor', '📳 Temblor de cámara', 'Al recibir golpes, con los jefes y las explosiones.', SI_NO],
   ['numeros', '🔢 Números de daño', 'Los avisos se siguen viendo.', SI_NO],
   ['dps', '⚔️ Daño por segundo', 'Tu daño de los últimos 5 segundos, debajo de las habilidades.', SI_NO],
@@ -64,7 +65,7 @@ const FILAS_GFX = [
     [['no', 'Apagado'], ['si', 'Encendido'], ['auto', 'Automático']]],
 ];
 // v0.29: las filas van agrupadas (el título sale antes de la primera fila de cada grupo)
-const ORDEN_GFX = ['fps', 'res', 'fx', 'vfx', 'bateria', 'orientacion', 'zoom', 'zoomV', 'oscuro', 'sangre', 'temblor', 'minimapa', 'numeros', 'dps', 'verFps', 'texto', 'destellos', 'daltonico'];
+const ORDEN_GFX = ['fps', 'res', 'fx', 'vfx', 'bateria', 'orientacion', 'zoom', 'zoomV', 'oscuro', 'sangre', 'entorno', 'temblor', 'minimapa', 'numeros', 'dps', 'verFps', 'texto', 'destellos', 'daltonico'];
 const GRUPO_GFX = { fps: '⚡ Rendimiento', orientacion: '📷 Cámara y orientación', oscuro: '🌑 Ambiente', minimapa: '🧭 HUD', texto: '♿ Accesibilidad' };
 const ordenGfx = () => ORDEN_GFX.map(k => FILAS_GFX.find(f => f[0] === k)).filter(Boolean).concat(FILAS_GFX.filter(f => !ORDEN_GFX.includes(f[0])));
 let gfxDesde = 'menu';

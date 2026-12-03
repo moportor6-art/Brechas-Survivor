@@ -52,6 +52,8 @@ const LOGROS = [
   { id: 'reto_horda', txt: 'Gana el reto «Horda»', ok: s => s.reto_horda >= 1, oro: 300 },
   { id: 'reto_cristal', txt: 'Gana el reto «Cuerpo de cristal»', ok: s => s.reto_cristal >= 1, oro: 500 },
   { id: 'sepulturero', txt: 'Vence al Sepulturero en el Camposanto', ok: s => s.victoriaCamposanto >= 1, oro: 400 },
+  { id: 'destrozos', txt: 'Rompe 50 árboles o rocas (total)', ok: s => s.destrozos >= 50, oro: 150 },
+  { id: 'clases4', txt: 'Desbloquea al Monje, la Alquimista, el Chamán y la Inquisidora', ok: () => ['monje', 'alquimista', 'chaman', 'inquisidora'].every(desbloqueado), oro: 400 },
   { id: 'union', txt: 'Une dos armas evolucionadas', ok: s => s.uniones >= 1, oro: 200 },
   { id: 'eventos5', txt: 'Sobrevive a 5 eventos de mapa (total)', ok: s => s.eventosMapa >= 5, oro: 150 },
   { id: 'comp', txt: 'Descubre 12 sinergias en el compendio', ok: () => Object.keys(perfil.comp.sin).length >= 12, oro: 200 },
@@ -108,6 +110,7 @@ function cerrarPartida(gano) {
   s.evos += J.stats.evos || 0; s.sinergias += J.stats.sinergias || 0;
   s.ecos += J.stats.ecos || 0; s.anomalias += J.stats.anomalias || 0; s.invasores += J.stats.invasores || 0;
   s.uniones = (s.uniones || 0) + (J.stats.uniones || 0); s.eventosMapa = (s.eventosMapa || 0) + (J.stats.eventosMapa || 0);
+  s.destrozos = (s.destrozos || 0) + (J.stats.destrozos || 0);
   s.ataudes += J.stats.ataudes || 0; s.diarios += J.diario ? 1 : 0; s.segadoras += J.segadoras || 0; s.compras += J.compras || 0;
   if (gano && J.reto) s['reto_' + J.reto] = (s['reto_' + J.reto] || 0) + 1;
   if (gano && J.mapa.id === 'torre') s.victoriaTorre++; if (gano && J.mapa.id === 'camposanto') s.victoriaCamposanto++;

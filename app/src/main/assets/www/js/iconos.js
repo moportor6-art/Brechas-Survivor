@@ -11,6 +11,7 @@ const ICONO_HAB = {
   martillo_sagrado: 'w-martillo', grito_guerra: 'w-cuerno', lluvia_flechas: 'w-lluvia', calavera_aullante: 'w-calavera', enjambre: 'w-avispa', acorde: 'w-acorde', bomba_humo: 'w-humo', nova_helada: 'w-nova',
   estocada: 'w-estocada', filo_cruzado: 'w-filo', corte_viento: 'w-corte', escudo_arrojadizo: 'w-escudo', aura_sagrada: 'w-aura', embestida: 'w-embestida',
   flecha_explosiva: 'w-flecha-ex', disparo_perforante: 'w-perforante', halcon: 'w-halcon', golpe_sismico: 'w-sismico', balada: 'w-balada', nota_cortante: 'w-nota', tambor: 'w-tambor',
+  rafaga_punos: 'w-puno', frasco_acido: 'w-acido', totem: 'w-totem', ballesta: 'w-ballesta',
 };
 const ICONO_OBJ = { fuerza: 'c-knuckle', prisa: 'u-hourglass', alcance: 'research', botas: 'dash', corazon: 'st-charm', iman: 'c-lodestone', suerte: 'u-clover', armadura: 'st-shield',
   vela: 'vela', pergamino: 'mission', anillo: 'c-amber', calavera: 'maldicion', capa: 'u-mask', colmillo: 'c-fang' };

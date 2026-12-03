@@ -25,6 +25,7 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
   if (typeof aplicarMejoras === 'function') aplicarMejoras();   // mejoras permanentes (progreso.js)
   J.maldicion = maldicionLibre() ? perfil.maldicion : 0; J.mulOro *= MALD(J.maldicion).oro * MODOS[J.modoJuego].oro;  J.hoja = trajeDe(pj);   // (el Pacto oscuro suma su +50% al elegirlo)
   empezarReto();
+  if (PJ.oroX) J.mulOro *= 1 + PJ.oroX;   // Alquimista
 }
 
 // ── Estadísticas del jugador (objetos y reliquias) ──
@@ -51,6 +52,7 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (e.muerto || e.segadora) return;   // a la Segadora no se la puede herir
   if (e.inmune > 0) { if (Math.random() < 0.1) texto(e.x, e.y - 40 * e.escala, 'inmune', '#9fd8ff'); return; }
   if (J.furia > 0) dano *= 2;
+  if (e.jefe && (PERSONAJES[J.pj] || {}).danoJefe) dano *= 1 + PERSONAJES[J.pj].danoJefe;   // Inquisidora
   const s = id && sinergiaDe(id);
   if (s) dano *= 1.3;
   let critP = st.crit() + (elem === 'luz' ? 0.1 : 0);
@@ -198,6 +200,7 @@ function tocarJugador(e) {
   const p = J.p;
   if (J.rel.has('ancla') && !e.jefe && e.vida !== undefined) empujar(e, 24);
   if (p.inv > 0) return;
+  if ((PERSONAJES[J.pj] || {}).esquiva && Math.random() < PERSONAJES[J.pj].esquiva) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#ffe8c0'); return; }   // Monje
   if (nObj('capa') && Math.random() < nObj('capa') * OBJETOS.capa.val) { p.inv = 0.25; texto(p.x, p.y - 44, 'Esquiva', '#bfe8ff'); return; }   // capa sombría
   if (p.bloqueo > 0) { p.bloqueo--; p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
   const d = Math.max(1, e.dano * (arc('tiempo_quebrado') ? 1.2 : 1) - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
@@ -269,7 +272,7 @@ function iaJefe(e, dt) {
         if (Math.hypot(p.x - e.x, p.y - e.y) < 150) { tocarJugador(e); p.lento = 2; }
         Object.assign(ia, { fase: 'andar', t: 2.4 });
       }
-      else { e.x = ia.tx; e.y = ia.ty; cam.temblor = 0.3; vfx('rock_impact_01', e.x, e.y - 10, 1.5); sonar('quake'); anillo(e.x, e.y, 62, '#ff4a3a', 0.4); particulas(e.x, e.y, '#c9a36b', 20, 140);
+      else { e.x = ia.tx; e.y = ia.ty; cam.temblor = 0.3; vfx('rock_impact_01', e.x, e.y - 10, 1.5); sonar('quake'); golpearEntorno(e.x, e.y, 62, 'roca', 2); anillo(e.x, e.y, 62, '#ff4a3a', 0.4); particulas(e.x, e.y, '#c9a36b', 20, 140);
         if (Math.hypot(p.x - e.x, p.y - e.y) < 62) tocarJugador(e);
         Object.assign(ia, { fase: 'andar', t: 2.4 }); }
     }
@@ -317,7 +320,7 @@ function usarHabilidades(dt) {
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * 0.18;
         J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, v: 1.6, dano, elem: d.elem,
-          radio: d.radio ? d.radio * area * (ex.radio || 1) : 0, perfora: (d.perfora || 0) + (ex.perfora || 0), tam: 4 * Math.sqrt(area) * (ex.radio || 1), tocados: new Set(), flecha: !!d.flechaVis });
+          radio: d.radio ? d.radio * area * (ex.radio || 1) : ex.estalla ? ex.estalla * area : 0, perfora: (d.perfora || 0) + (ex.perfora || 0), tam: 4 * Math.sqrt(area) * (ex.radio || 1), tocados: new Set(), flecha: !!d.flechaVis });
       }
     } else if (d.tipo === 'cadena') {
       let e = enemigoCercano(p.x, p.y, 300); const hechos = new Set(); let prev = { x: p.x, y: p.y - 30 };
@@ -348,7 +351,7 @@ function usarHabilidades(dt) {
       const vivos = enPantallaVivos();
       for (let i = 0; i < n && vivos.length; i++) {
         const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0], r = d.radio * area;
-        J.marcas.push({ tipo: 'rocas', x: e.x, y: e.y + 4, r, n: 4, v: 0.55, max: 0.55 }); particulas(e.x, e.y, '#a08868', 10, 90);
+        J.marcas.push({ tipo: 'rocas', x: e.x, y: e.y + 4, r, n: 4, v: 0.55, max: 0.55 }); particulas(e.x, e.y, '#a08868', 10, 90); golpearEntorno(e.x, e.y, r, 'roca', 1.2);
         cerca(e.x, e.y, r, o => golpear(o, dano, d.elem, id));
       }
     } else if (d.tipo === 'lanza') {
@@ -390,7 +393,7 @@ function usarHabilidades(dt) {
       for (let i = 0; i < n && vivos.length; i++) {
         const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0], x = e.x, y = e.y;
         J.marcas.push({ tipo: 'meteoro', x, y, v: 0.35, max: 0.35 });   // la roca ardiente cae en diagonal
-        J.retrasos.push({ t: 0.35, fn: () => { vfx('fire_impact_03', x, y - 10, r / 42); sonar('op_boom', { vol: 0.4, min: 80 }); cam.temblor = Math.max(cam.temblor, 0.08); cerca(x, y, r, o => golpear(o, dano, d.elem, id)); } });
+        J.retrasos.push({ t: 0.35, fn: () => { vfx('fire_impact_03', x, y - 10, r / 42); golpearEntorno(x, y, r, 'fuego', 1.5); sonar('op_boom', { vol: 0.4, min: 80 }); cam.temblor = Math.max(cam.temblor, 0.08); cerca(x, y, r, o => golpear(o, dano, d.elem, id)); } });
       }
     } else if (d.tipo === 'escudo') {   // Caballera
       const r = valorHab(id, 'radio') * area * (ex.radio || 1);
@@ -471,7 +474,7 @@ function moverProyectiles(dt) {
     cerca(q.x, q.y + 18, q.tam + 4, e => {
       if (q.v <= 0 || q.tocados.has(e)) return;
       q.tocados.add(e);
-      if (q.radio) { sonar('op_boom', { vol: 0.35, min: 110 }); vfx(E2K[q.elem] + '_impact_01', q.x, q.y, q.radio / 30); particulas(q.x, q.y, ELEMENTOS[q.elem].color, 8, 90); cerca(q.x, q.y + 18, q.radio, o => golpear(o, q.dano, q.elem, q.id)); q.v = 0; return; }
+      if (q.radio) { golpearEntorno(q.x, q.y + 18, q.radio * 0.7, q.elem, 0.6); sonar('op_boom', { vol: 0.35, min: 110 }); vfx(E2K[q.elem] + '_impact_01', q.x, q.y, q.radio / 30); particulas(q.x, q.y, ELEMENTOS[q.elem].color, 8, 90); cerca(q.x, q.y + 18, q.radio, o => golpear(o, q.dano, q.elem, q.id)); q.v = 0; return; }
       golpear(e, q.dano, q.elem, q.id);
       if (q.busca && q.id === 'murcielagos' && Math.random() < 0.3) curar(1);   // solo los murciélagos curan
       if (q.perfora-- <= 0) q.v = 0;
@@ -618,7 +621,7 @@ function paso(dt) {
   moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
-  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt);
+  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt);
   if (J.coop) coopPaso(dt);
   aliados(dt);
   for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();

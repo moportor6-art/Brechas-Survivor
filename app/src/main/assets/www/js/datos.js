@@ -79,7 +79,7 @@ const HABILIDADES = {
   haz: { nombre: 'Rayo lunar', elem: 'luz', tipo: 'haz', desc: 'Un haz de luz gira a tu alrededor un momento.',
     dano: [8, 10, 13, 16, 20], cd: [4.5, 4.2, 3.9, 3.6, 3.2], largo: [120, 130, 140, 152, 166], dur: 2.2 },
   // v0.26: armas de clase (cada personaje solo aprende las que le cuadran; ver CLASES). tipo 'golpe' = armas.js
-  martillo_sagrado: { nombre: 'Martillo sagrado', elem: 'luz', tipo: 'golpe', blanco: 'cercano', vfxG: 'light_impact_01', marca: 'martillo', marcaDur: 0.45, aturde: 0.6, desc: 'Un martillo de luz cae sobre el enemigo más cercano y aturde a los de alrededor.',
+  martillo_sagrado: { nombre: 'Martillo sagrado', elem: 'luz', tipo: 'golpe', blanco: 'cercano', vfxG: 'light_impact_01', marca: 'martillo', marcaDur: 0.45, entorno: 0.8, aturde: 0.6, desc: 'Un martillo de luz cae sobre el enemigo más cercano y aturde a los de alrededor.',
     dano: [20, 26, 32, 40, 49], cd: [2.2, 2.05, 1.9, 1.75, 1.6], n: [1, 1, 2, 2, 3], radio: [40, 44, 48, 52, 58] },
   grito_guerra: { nombre: 'Grito de guerra', elem: 'roca', tipo: 'golpe', blanco: 'yo', vfxG: null, colorOnda: '#ffe0a0', empuja: 26, desc: 'Ruges y la onda golpea y aparta a todo lo que te rodea.',
     dano: [16, 20, 25, 31, 38], cd: [3, 2.8, 2.6, 2.4, 2.2], radio: [80, 88, 96, 106, 118] },
@@ -93,8 +93,17 @@ const HABILIDADES = {
     dano: [14, 18, 22, 27, 33], cd: [2.6, 2.4, 2.2, 2.0, 1.8], radio: [90, 98, 106, 116, 128] },
   bomba_humo: { nombre: 'Bomba de humo', elem: 'veneno', tipo: 'golpe', blanco: 'yo', vfxG: null, marca: 'humo', marcaDur: 0.9, colorOnda: '#8a9488', lento: 1.5, esquiva: 0.6, desc: 'Sueltas humo tóxico: envenena, frena y te vuelve intocable un instante.',
     dano: [10, 13, 16, 20, 25], cd: [4, 3.7, 3.4, 3.1, 2.8], radio: [70, 76, 82, 90, 100] },
-  nova_helada: { nombre: 'Nova helada', elem: 'hielo', tipo: 'golpe', blanco: 'yo', vfxG: 'ice_aura_01', lento: 2, desc: 'Una explosión de hielo a tu alrededor que congela el paso.',
+  nova_helada: { nombre: 'Nova helada', elem: 'hielo', tipo: 'golpe', blanco: 'yo', vfxG: 'ice_aura_01', entorno: 0.2, lento: 2, desc: 'Una explosión de hielo a tu alrededor que congela el paso.',
     dano: [18, 23, 29, 36, 44], cd: [3.2, 3, 2.8, 2.6, 2.4], radio: [85, 92, 100, 110, 122] },
+  // v0.31: habilidades propias de las clases nuevas
+  rafaga_punos: { nombre: 'Ráfaga de puños', elem: 'viento', tipo: 'cono', propia: 'monje', marcaCono: 'punos', desc: 'Una lluvia de puñetazos hacia delante que aparta a todos.',
+    dano: [14, 18, 22, 27, 33], cd: [0.7, 0.66, 0.62, 0.58, 0.52], radio: [52, 56, 60, 66, 72] },
+  frasco_acido: { nombre: 'Frasco de ácido', elem: 'veneno', tipo: 'charco', propia: 'alquimista', desc: 'Frascos que revientan en charcos de ácido que corroen a quien los pisa.',
+    dano: [5, 6, 8, 10, 12], cd: [2.2, 2.05, 1.9, 1.75, 1.6], n: [1, 2, 2, 3, 3], radio: [34, 36, 40, 44, 48], dur: 3.5 },
+  totem: { nombre: 'Tótem del trueno', elem: 'rayo', tipo: 'totem', propia: 'chaman', desc: 'Clavas un tótem que lanza rayos a los enemigos cercanos.',
+    dano: [12, 15, 19, 24, 30], cd: [5, 4.7, 4.4, 4.1, 3.8], radio: [160, 170, 180, 195, 210], dur: 6 },
+  ballesta: { nombre: 'Ballesta sagrada', elem: 'fuego', tipo: 'proyectil', propia: 'inquisidora', flechaVis: true, desc: 'Virotes benditos que atraviesan y queman.',
+    dano: [16, 20, 25, 31, 38], cd: [1.0, 0.95, 0.9, 0.85, 0.78], n: [1, 1, 2, 2, 3], vel: 380, perfora: 2 },
   // v0.28: más armas de clase para que cada personaje tenga solo habilidades coherentes
   estocada: { nombre: 'Estocada', elem: 'viento', tipo: 'linea', ancho: 16, colorLinea: '#dfe8f0', desc: 'Una estocada rapidísima que atraviesa en línea al enemigo más cercano.',
     dano: [20, 25, 31, 38, 47], cd: [1.3, 1.2, 1.1, 1.0, 0.9], largo: [110, 120, 130, 142, 156] },
@@ -114,7 +123,7 @@ const HABILIDADES = {
     dano: [24, 30, 37, 46, 56], cd: [2.0, 1.85, 1.7, 1.55, 1.4], largo: [260, 280, 300, 320, 350] },
   halcon: { nombre: 'Halcón', elem: 'viento', tipo: 'buscador', desc: 'Tu halcón se lanza en picada sobre los enemigos.',
     dano: [29, 36, 45, 56, 68], cd: [1.6, 1.5, 1.4, 1.3, 1.2], n: [1, 1, 2, 2, 3], vel: 240 },   // +80% tras la simulación
-  golpe_sismico: { nombre: 'Golpe sísmico', elem: 'roca', tipo: 'golpe', blanco: 'cercano', vfxG: null, marca: 'rocas', aturde: 0.5, desc: 'Golpeas el suelo y la tierra revienta bajo el enemigo más cercano.',
+  golpe_sismico: { nombre: 'Golpe sísmico', elem: 'roca', tipo: 'golpe', blanco: 'cercano', vfxG: null, marca: 'rocas', entorno: 1.5, aturde: 0.5, desc: 'Golpeas el suelo y la tierra revienta bajo el enemigo más cercano.',
     dano: [24, 30, 37, 46, 56], cd: [2.4, 2.25, 2.1, 1.95, 1.8], n: [1, 1, 1, 2, 2], radio: [46, 50, 55, 60, 66] },
   balada: { nombre: 'Balada curativa', elem: 'agua', tipo: 'golpe', blanco: 'yo', vfxG: null, colorOnda: '#9fe0ff', curaPct: 0.05, lento: 0.5, desc: 'Una balada que te cura y aturde un poco a los que la oyen.',
     dano: [8, 10, 12, 15, 18], cd: [5, 4.7, 4.4, 4.1, 3.8], radio: [80, 86, 92, 100, 110] },
@@ -137,6 +146,10 @@ const CLASES = {
   esqueleto: ['calavera_aullante', 'hacha', 'grito_guerra', 'murcielagos', 'filo_cruzado', 'embestida'],   // guerrero no muerto
   liche: ['calavera_aullante', 'murcielagos', 'drenar', 'esquirla', 'nova_helada', 'nube', 'cadena'],   // hechicero no muerto
   carnicero: ['grito_guerra', 'latigo', 'embestida', 'golpe_sismico', 'filo_cruzado'],   // bruto sanguinario
+  monje: ['corte_viento', 'golpe_sismico', 'embestida', 'grito_guerra', 'aura_sagrada', 'cuchillas'],   // artes marciales y chi
+  alquimista: ['granada', 'nube', 'bomba_humo', 'nova_helada', 'agua_bendita', 'espinas'],   // frascos, gases y trampas
+  chaman: ['relampago', 'cadena', 'enjambre', 'halcon', 'ola', 'tambor'],   // espíritus, bestias y tormenta
+  inquisidora: ['cruz', 'agua_bendita', 'martillo_sagrado', 'flecha_explosiva', 'disparo_perforante', 'lanza'],   // fe y ballesta
 };
 const aprende = (pj, id) => !CLASES[pj] || CLASES[pj].includes(id);
 
@@ -198,6 +211,10 @@ const EVOLUCIONES = {
   acorde: { obj: 'pergamino', nombre: 'Sinfonía de la tormenta', desc: 'El acorde suena dos veces y llega más lejos.', mult: 1.7, extra: { radio: 1.25, repite: 2 } },
   bomba_humo: { obj: 'capa', nombre: 'Velo de sombras', desc: 'Humo más grande y más tiempo intocable.', mult: 1.7, extra: { radio: 1.3, esquiva: 2 } },
   nova_helada: { obj: 'alcance', nombre: 'Era de hielo', desc: 'Una nova enorme que congela casi del todo.', mult: 1.7, extra: { radio: 1.3, lento: 2 } },
+  rafaga_punos: { obj: 'fuerza', nombre: 'Cien puños', desc: 'Puños más rápidos y que aturden.', mult: 1.7, extra: { radio: 1.3, aturde: 0.5 } },
+  frasco_acido: { obj: 'vela', nombre: 'Lago corrosivo', desc: 'Charcos enormes que siguen contigo un rato.', mult: 1.6, extra: { radio: 1.4, sigue: true, dur: 1.5 } },
+  totem: { obj: 'pergamino', nombre: 'Tótem de los ancestros', desc: 'Dura el doble y lanza dos rayos a la vez.', mult: 1.6, extra: { dur: 2, doble: true } },
+  ballesta: { obj: 'suerte', nombre: 'Juicio de fuego', desc: 'Virotes que estallan en llamas.', mult: 1.7, extra: { n: 1, perfora: 3, estalla: 34 } },
   estocada: { obj: 'botas', nombre: 'Mil estocadas', desc: 'Tres estocadas seguidas, más largas.', mult: 1.6, extra: { repite: 3, largo: 1.3 } },
   filo_cruzado: { obj: 'fuerza', nombre: 'Cruz del verdugo', desc: 'Cortes en cruz sobre dos enemigos, más grandes.', mult: 1.7, extra: { n: 1, radio: 1.3 } },
   corte_viento: { obj: 'alcance', nombre: 'Vendaval cortante', desc: 'Más cortes que atraviesan a todos.', mult: 1.6, extra: { n: 2, perfora: 6 } },
@@ -258,6 +275,15 @@ const PERSONAJES = {
     req: { txt: 'Usa 15 santuarios en total', stat: 'santuarios', n: 15 }, precio: 350 },
   bardo: { nombre: 'Bardo', habilidad: 'cancion', desc: '+15% recarga y +10% experiencia.', vida: 95, bon: { cd: 0.15, xp: 0.1 },
     req: { txt: 'Crea 6 sinergias en total', stat: 'sinergias', n: 6 }, precio: 400 },
+  // v0.31: clases nuevas, se ganan con misiones (o se compran)
+  monje: { nombre: 'Monje', habilidad: 'rafaga_punos', desc: '+12% velocidad y 8% de esquivar golpes.', vida: 100, bon: { vel: 0.12 }, esquiva: 0.08,
+    req: { txt: 'Llega al nivel 30 en una partida', stat: 'nivelMax', n: 30 }, precio: 450 },
+  alquimista: { nombre: 'Alquimista', habilidad: 'frasco_acido', desc: '+25% duración de lo que dejas en el suelo y +15% oro.', vida: 90, bon: {}, oroX: 0.15, durX: 0.25,
+    req: { txt: 'Une dos armas evolucionadas (Unión)', stat: 'uniones', n: 1 }, precio: 500 },
+  chaman: { nombre: 'Chamán', habilidad: 'totem', desc: '+15% área y regeneras 0.3 de vida por segundo.', vida: 100, bon: { area: 0.15 }, regen: 0.3,
+    req: { txt: 'Sobrevive a 5 eventos de mapa (total)', stat: 'eventosMapa', n: 5 }, precio: 500 },
+  inquisidora: { nombre: 'Inquisidora', habilidad: 'ballesta', desc: '+10% crítico y +25% de daño a jefes.', vida: 105, bon: { crit: 0.1 }, danoJefe: 0.25,
+    req: { txt: 'Vence al Sepulturero en el Camposanto', stat: 'victoriaCamposanto', n: 1 }, precio: 550 },
   // personajes secretos: salen de los ataúdes escondidos (extras.js). Su id es el nombre de su hoja.
   esqueleto: { nombre: 'Osario', habilidad: 'cruz', desc: 'No siente el dolor: -3 de daño recibido y +10% daño, pero 10% más lento.', vida: 90, armadura: 3, bon: { dano: 0.1, vel: -0.1 },
     secreto: true, req: { txt: 'Secreto: un ataúd sellado en la Pradera', stat: 'ataud_esqueleto', n: 1 }, precio: Infinity },
@@ -418,6 +444,10 @@ const DEFINITIVAS = {
   druida:     { nombre: 'Bosque viviente', desc: 'Raíces atrapan 3 s a todo lo que ves y recuperas un 30% de vida.' },
   bardo:      { nombre: 'Balada heroica', desc: 'Durante 8 s tus habilidades recargan un 40% más rápido y te curas.' },
   esqueleto:  { nombre: 'Danza macabra', desc: 'Veinticuatro cruces giran a tu alrededor y vuelven a ti.' },
+  monje:      { nombre: 'Palma del dragón', desc: 'Una palma de energía que arrasa en línea recta todo lo que tienes delante.' },
+  alquimista: { nombre: 'Gran transmutación', desc: 'Todo lo que ves recibe ácido; lo que muere se vuelve oro.' },
+  chaman:     { nombre: 'Espíritus ancestrales', desc: 'Diez espíritus persiguen a tus enemigos y te curas un 15%.' },
+  inquisidora: { nombre: 'Hoguera', desc: 'Un círculo de fuego sagrado arde a tu alrededor 4 segundos.' },
   carnicero:  { nombre: 'Matanza', desc: 'Doce hachas salen en espiral y te curas un 20% de vida.' },
   liche:      { nombre: 'Noche eterna', desc: 'Todo lo que ves recibe daño de sombra y queda lento 4 s; te curas por cada uno.' },
 };

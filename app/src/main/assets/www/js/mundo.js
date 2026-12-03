@@ -169,7 +169,9 @@ function piezas(o) {
   return o.piezas || (o.piezas = [{ obst: o, spr: o.spr, x: o.ax, y: o.ay + o.r * 0.4 }]);
 }
 function dibujarPieza(pz, m = J.mapa) {   // la sombra ya está pintada en el trozo del suelo
-  objeto(m.id, pz.spr, pz.x, pz.y);
+  const o = pz.obst, sx = o && o.temblor > 0 ? Math.sin(o.temblor * 70) * 2.5 : 0;   // golpeado: se sacude (entorno.js)
+  objeto(m.id, pz.spr, pz.x + sx, pz.y);
+  if (o && o.arde > 0) { ctx.globalAlpha = 0.25 + 0.1 * Math.sin(o.arde * 20); ctx.drawImage(brillo('#ff7a2a'), pz.x - 26, pz.y - 70, 52, 70); ctx.globalAlpha = 1; }
 }
 // ── Suelo por trozos ──
 // Todo lo que no se mueve (agua de fuera, acantilado, suelo, caminos, decoración y sombras de los obstáculos) se
@@ -213,6 +215,7 @@ function trozo(m, i, j) {
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(1 - i * TROZO, 1 - j * TROZO);
   pintarSuelo(g, m, i * TROZO - 1, j * TROZO - 1, TROZO + 2, TROZO + 2);
   m.trozos.set(k, c);
+  if (typeof J !== 'undefined' && J && m === J.mapa && J.marcasSuelo) estamparEnTrozo(c, i, j);   // quemaduras, grietas… (entorno.js)
   if (m.trozos.size > MAX_TROZOS) m.trozos.delete(m.trozos.keys().next().value);
   return c;
 }

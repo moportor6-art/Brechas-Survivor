@@ -211,6 +211,34 @@ def tambor_ic():
     for x in range(7, 26, 4): linea(g, x, 14, x + 2, 25, 'a', 1)
     linea(g, 22, 2, 18, 9, 'W', 2); contorno(g); return g
 
+# v0.31: habilidades propias de las clases nuevas
+def puno():
+    g = lienzo()
+    sombrear(g, lambda x, y: (8 <= x <= 24 and 8 <= y <= 22) or elipse(10, 24, 5, 4)(x, y), 16, 15, 9, 9, 'bBC')
+    contorno(g)
+    for y in (12, 16, 20): pon(g, [(x, y) for x in range(9, 24)], 'b')   # dedos
+    pon(g, [(x, 26) for x in range(12, 22)] + [(x, 27) for x in range(12, 22)], 'a')   # vendas
+    for i in range(3): pon(g, [(27 + i, 6 + i * 4)], 'L')
+    return g
+def frasco_verde():
+    g = lienzo(); frasco(g, 'aAA'); contorno(g); pon(g, [(13, 22), (17, 20), (15, 24)], 'L')
+    for x, y in ((19, 3), (21, 1), (16, 2)): pon(g, [(x, y)], 'A')   # vapor
+    return g
+def totem_ic():
+    g = lienzo()
+    sombrear(g, lambda x, y: 11 <= x <= 20 and 5 <= y <= 30, 15, 17, 5, 13, 'bBC')
+    sombrear(g, lambda x, y: (5 <= x <= 10 or 21 <= x <= 26) and 7 <= y <= 10, 16, 8, 11, 2, 'aAA')   # alas
+    contorno(g); pon(g, [(13, 11), (14, 11), (17, 11), (18, 11)], 'o'); pon(g, [(x, 15) for x in range(13, 19)], 'o'); pon(g, [(x, 20) for x in range(11, 21)], 'r')
+    for i in range(3): pon(g, [(15 + (i % 2), 1 + i)], 'L')   # chispa
+    return g
+def ballesta_ic():
+    g = lienzo()
+    linea(g, 4, 16, 27, 16, 'W', 3)   # cuerpo
+    sombrear(g, lambda x, y: elipse(22, 16, 4, 13)(x, y) and not elipse(25, 16, 4, 12)(x, y), 21, 16, 3, 12, 'bBC')   # arco
+    linea(g, 20, 4, 20, 28, 'w', 1)   # cuerda
+    contorno(g); pon(g, [(28, 15), (29, 16), (28, 17)], 'a'); pon(g, [(30, 16)], 'A')   # punta en llamas
+    return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -244,6 +272,10 @@ ICONOS = {
     'w-balada': (balada_ic, '#b08850', '#58a0e0', '#fff0c0'),
     'w-nota': (nota_ic, '#7a5ae0', '#ffe040', '#ffffff'),
     'w-tambor': (tambor_ic, '#a04030', '#e0c070', '#fff0d0'),
+    'w-puno': (puno, '#c88a5a', '#e8e0d0', '#ffffff'),
+    'w-acido': (frasco_verde, '#8a96a8', '#58c030', '#ffffff'),
+    'w-totem': (totem_ic, '#8a6040', '#58a0e0', '#9fe8ff'),
+    'w-ballesta': (ballesta_ic, '#7a5230', '#ff7a2a', '#ffe0a0'),
 }
 
 def main():

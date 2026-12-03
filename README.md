@@ -187,6 +187,15 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.31
+- Daño al entorno (js/entorno.js): el suelo queda quemado, agrietado, escarchado, con ácido, chamuscado o manchado según el elemento; árboles y rocas se sacuden, sueltan hojas o piedras, arden y se rompen (tocón quemado o escombro). Lo hacen el Meteorito, el Frasco de fuego, el Pilar y el Golpe sísmico, la Embestida, el Martillo, la Nova, los rayos, las explosiones, las erupciones de las sinergias y los saltos de los jefes. Se apaga en Gráficos → Ambiente.
+- 4 clases nuevas (hojas LPC con 2 trajes cada una), cada una con habilidad propia, definitiva, pasiva, lista de armas y misión para desbloquearla (o comprarla):
+  - Monje (Ráfaga de puños, Palma del dragón; esquiva): llega al nivel 30.
+  - Alquimista (Frasco de ácido, Gran transmutación; +duración y +oro): une dos armas.
+  - Chamán (Tótem del trueno, Espíritus ancestrales; regenera): sobrevive a 5 eventos de mapa.
+  - Inquisidora (Ballesta sagrada, Hoguera; +crítico y +daño a jefes): vence al Sepulturero.
+- 2 logros nuevos (romper 50 árboles o rocas; desbloquear las 4 clases).
+
 ## v0.30
 - Cada habilidad se ve como lo que dice su nombre: el Meteorito arcano es una roca ardiente que cae en diagonal con estela; el Pilar de roca y el Golpe sísmico hacen brotar picos de piedra; el Torbellino da la vuelta completa con el hacha; la Enredadera lanza lianas verdes; los Colmillos muerden; el Rayo lunar es luz de luna; el Martillo sagrado cae del cielo; la Lluvia de flechas son flechas que caen y se clavan; la Bomba de humo suelta humo; la Calavera aullante es una calavera; el Corte de viento una media luna; la Nota cortante una corchea; el Halcón un halcón en picada; los Murciélagos más grandes; la Embestida levanta polvo.
 - Nombres sin repetir: evoluciones renombradas (Andanada del cazador, Tormenta de cristal, Falla abismal, Escudo de los santos, Luna doble, Era de hielo, Nube de murciélagos) y la sinergia Sombra+Luz ahora es Crepúsculo (Eclipse queda para el evento).

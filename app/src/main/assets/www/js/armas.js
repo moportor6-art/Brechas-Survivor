@@ -2,14 +2,14 @@
 // ─── Armas nuevas (v0.15): charco, látigo, hacha, rayos al azar, drenar, granada, trampa y haz ───
 // usarHabilidades() (juego.js) llama a ARMAS[d.tipo] cuando el tipo no es de los de siempre; lo que dura en el suelo
 // (charcos, púas, haces) vive en J.zonas y se mueve en armasPaso() y se dibuja en dibujarZonas().
-const dur = (d, ex) => (d.dur || 1) * (1 + nObj('vela') * OBJETOS.vela.val) * (ex.dur || 1);
+const dur = (d, ex) => (d.dur || 1) * (1 + nObj('vela') * OBJETOS.vela.val + ((PERSONAJES[J.pj] || {}).durX || 0)) * (ex.dur || 1);
 const ARMAS = {
   charco(id, H, d, n, dano, area, ex, p) {   // agua bendita: frascos a enemigos al azar de la pantalla
     const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area;
     for (let i = 0; i < n; i++) {
       const e = vivos.length ? vivos[Math.floor(Math.random() * vivos.length)] : null;
       const x = e ? e.x : p.x + azar(-90, 90), y = e ? e.y : p.y + azar(-70, 70);
-      J.retrasos.push({ t: 0.3 + i * 0.12, fn: () => { vfx('light_impact_01', x, y - 8, 0.8); J.zonas.push({ tipo: 'charco', id, x, y, r, dano, elem: d.elem, v: dur(d, ex), tick: 0, sigue: ex.sigue ? p : null, ox: x - p.x, oy: y - p.y }); } });
+      J.retrasos.push({ t: 0.3 + i * 0.12, fn: () => { vfx(d.elem === 'veneno' ? 'poison_impact_01' : 'light_impact_01', x, y - 8, 0.8); if (d.elem === 'veneno') golpearEntorno(x, y, r, 'veneno', 0.3); J.zonas.push({ tipo: 'charco', id, x, y, r, dano, elem: d.elem, v: dur(d, ex), tick: 0, sigue: ex.sigue ? p : null, ox: x - p.x, oy: y - p.y }); } });
     }
   },
   latigo(id, H, d, n, dano, area, ex, p) {   // horizontal, al frente y (desde nivel 2) atrás
@@ -44,6 +44,7 @@ const ARMAS = {
       const x = c.x, y = c.y;
       if (d.vfxG) vfx(d.vfxG, x, y + (d.blanco === 'yo' ? 0 : 4), r / (d.blanco === 'yo' ? 70 : 40));
       if (d.marca) J.marcas.push({ tipo: d.marca, x, y: y + 2, r, n: 4, v: d.marcaDur || 0.5, max: d.marcaDur || 0.5 });
+      if (d.entorno) golpearEntorno(x, y, r, d.elem, d.entorno);
       if (d.blanco === 'yo') { J.marcas.push({ tipo: 'onda', x, y: y - 6, r, color: d.colorOnda || ELEMENTOS[d.elem].color, v: 0.4, max: 0.4 }); particulas(x, y - 6, ELEMENTOS[d.elem].color, 10, r * 1.4); }
       cerca(x, y - 10, r, e => { golpear(e, dano, d.elem, id); if (e.jefe) return;
         if (d.aturde) e.aturdido = Math.max(e.aturdido || 0, d.aturde * (ex.aturde || 1));
@@ -78,16 +79,21 @@ const ARMAS = {
   },
   cono(id, H, d, n, dano, area, ex, p) {   // embestida: golpe en cono hacia delante que lanza lejos
     const r = valorHab(id, 'radio') * area * (ex.radio || 1), o = apuntar(p, r * 1.8), a0 = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx);
-    J.marcas.push({ tipo: 'tajo', x: p.x, y: p.y - 12, r, a: a0, color: '#e8c890', v: 0.3, max: 0.3 });
-    particulas(p.x + Math.cos(a0) * r * 0.5, p.y + Math.sin(a0) * r * 0.5, '#a08868', 14, r * 1.6); cam.temblor = Math.max(cam.temblor, 0.1);
+    J.marcas.push(d.marcaCono ? { tipo: d.marcaCono, x: p.x, y: p.y - 18, r, a: a0, v: 0.3, max: 0.3 } : { tipo: 'tajo', x: p.x, y: p.y - 12, r, a: a0, color: '#e8c890', v: 0.3, max: 0.3 });
+    particulas(p.x + Math.cos(a0) * r * 0.5, p.y + Math.sin(a0) * r * 0.5, '#a08868', 14, r * 1.6); if (d.elem === 'roca') golpearEntorno(p.x + Math.cos(a0) * r * 0.6, p.y + Math.sin(a0) * r * 0.6, r * 0.6, 'roca', 1); cam.temblor = Math.max(cam.temblor, 0.1);
     cerca(p.x, p.y - 10, r, e => { const da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a0 + 9.42) % 6.28) - 3.14);
       if (da < 0.9) { golpear(e, dano, d.elem, id); if (!e.jefe) { empujar(e, 40); if (ex.aturde) e.aturdido = Math.max(e.aturdido || 0, ex.aturde); } } });
+  },
+  totem(id, H, d, n, dano, area, ex, p) {   // tótem del chamán: se clava a tu lado y lanza rayos
+    const a = Math.random() * 6.28;
+    J.zonas.push({ tipo: 'totem', id, x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 20, r: valorHab(id, 'radio') * area, dano, elem: d.elem, v: dur(d, ex), v0: dur(d, ex), tick: 0.3, doble: !!ex.doble });
+    vfx('thunder_strike_01', p.x + Math.cos(a) * 30, p.y + Math.sin(a) * 20, 0.6); particulas(p.x + Math.cos(a) * 30, p.y + Math.sin(a) * 20, '#a08868', 8, 60);
   },
   rayo_azar(id, H, d, n, dano, area, ex, p) {   // anillo del relámpago
     const vivos = enPantallaVivos(), r = valorHab(id, 'radio') * area * (ex.radio || 1);
     for (let i = 0; i < n && vivos.length; i++) {
       const e = vivos.splice(Math.floor(Math.random() * vivos.length), 1)[0];
-      vfx('thunder_strike_02', e.x, e.y + 4, 0.7 * (r / 30)); cam.temblor = Math.max(cam.temblor, 0.06);
+      vfx('thunder_strike_02', e.x, e.y + 4, 0.7 * (r / 30)); cam.temblor = Math.max(cam.temblor, 0.06); golpearEntorno(e.x, e.y, r * 0.8, 'rayo', 0.7);
       cerca(e.x, e.y, r, o => golpear(o, dano, d.elem, id));
     }
   },
@@ -106,7 +112,7 @@ const ARMAS = {
       const x = e ? e.x + azar(-10, 10) : p.x + azar(-120, 120), y = e ? e.y + azar(-10, 10) : p.y + azar(-80, 80);
       J.marcas.push({ tipo: 'zona', x, y, r, color: '#ff8a2e', v: 0.55, max: 0.55 });
       for (let k = 0; k < (ex.repite || 1); k++) J.retrasos.push({ t: 0.55 + k * 0.3, fn: () => {
-        vfx('fire_impact_03', x, y - 12, r / 42); sonar('op_boom', { vol: 0.3, min: 70 }); particulas(x, y - 6, '#ff8a2e', 6, 120);
+        vfx('fire_impact_03', x, y - 12, r / 42); sonar('op_boom', { vol: 0.3, min: 70 }); particulas(x, y - 6, '#ff8a2e', 6, 120); golpearEntorno(x, y, r, 'fuego', 1);
         cerca(x, y, r, o => golpear(o, dano, d.elem, id));
       } });
     }
@@ -127,6 +133,10 @@ function armasPaso(dt) {
     if (z.sigue && z.tipo === 'charco') { z.x = z.sigue.x + z.ox * 0.4; z.y = z.sigue.y + z.oy * 0.4; }
     if (z.tick > 0) continue;
     if (z.tipo === 'charco') { z.tick = 0.3; cerca(z.x, z.y, z.r, e => golpear(e, z.dano, z.elem, z.id, { sinEfecto: true })); }
+    else if (z.tipo === 'totem') {
+      z.tick = 0.65; const vivos = J.enem.filter(e => !e.muerto && !e.brasero && Math.hypot(e.x - z.x, e.y - z.y) < z.r).sort((a, b) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(b.x - z.x, b.y - z.y)).slice(0, z.doble ? 2 : 1);
+      for (const e of vivos) { rayoVisual({ x: z.x, y: z.y - 44 }, e, '#9fd8ff'); vfx('thunder_impact_01', e.x, e.y - 14, 0.6); golpear(e, z.dano, z.elem, z.id); }
+    }
     else if (z.tipo === 'puas') { z.tick = 0.35; cerca(z.x, z.y, z.r, e => { golpear(e, z.dano, z.elem, z.id, { sinEfecto: true }); e.lento = Math.max(e.lento || 0, 0.5); }); }
     else if (z.tipo === 'haz') {
       z.tick = 0.12; z.a += 0.12 * 3.4;
@@ -144,8 +154,9 @@ function dibujarZonas(suelo) {
   for (const z of J.zonas) {
     if (suelo && z.tipo === 'charco') {
       const a = Math.min(1, z.v * 2) * (0.55 + Math.sin(J.tb * 9 + z.x) * 0.1);
-      ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.drawImage(brillo('#ffe27a'), z.x - z.r, z.y - z.r * 0.55, z.r * 2, z.r * 1.1); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
-      if (Math.random() < 0.25) particulas(z.x + azar(-z.r, z.r) * 0.7, z.y + azar(-z.r, z.r) * 0.35, '#fff2a8', 1, 25);
+      const cz = z.elem === 'luz' ? '#ffe27a' : ELEMENTOS[z.elem].color;   // agua bendita dorada, ácido verde…
+      ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.drawImage(brillo(cz), z.x - z.r, z.y - z.r * 0.55, z.r * 2, z.r * 1.1); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+      if (Math.random() < 0.25) particulas(z.x + azar(-z.r, z.r) * 0.7, z.y + azar(-z.r, z.r) * 0.35, z.elem === 'luz' ? '#fff2a8' : cz, 1, 25);
     } else if (suelo && z.tipo === 'puas') {
       ctx.globalAlpha = Math.min(1, z.v * 2); let s = z.semilla;
       for (let i = 0; i < 9; i++) {   // púas: triangulitos grises con punta clara
@@ -153,6 +164,17 @@ function dibujarZonas(suelo) {
         ctx.fillStyle = '#3a3438'; ctx.beginPath(); ctx.moveTo(px - 3, py); ctx.lineTo(px, py - 7); ctx.lineTo(px + 3, py); ctx.fill();
         ctx.fillStyle = '#c8c0b0'; ctx.fillRect(px - 0.5, py - 7, 1, 2);
       }
+      ctx.globalAlpha = 1;
+    } else if (!suelo && z.tipo === 'totem') {   // poste tallado con cara, plumas y chispas arriba
+      const sube = Math.min(1, (z.v0 - z.v) * 5), h = 46 * sube, x = z.x, y = z.y;
+      ctx.globalAlpha = Math.min(1, z.v * 2);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 9, 3, 0, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#1a1424'; ctx.fillRect(x - 6, y - h - 1, 12, h + 1);
+      ctx.fillStyle = '#7a5230'; ctx.fillRect(x - 5, y - h, 10, h); ctx.fillStyle = '#a0784a'; ctx.fillRect(x - 5, y - h, 3, h);
+      if (h > 30) { ctx.fillStyle = '#1a1424'; ctx.fillRect(x - 3, y - h + 8, 2, 2); ctx.fillRect(x + 1, y - h + 8, 2, 2); ctx.fillRect(x - 2, y - h + 14, 4, 1);
+        ctx.fillStyle = '#c03030'; ctx.fillRect(x - 5, y - h + 20, 10, 2); ctx.fillStyle = '#e0b030'; ctx.fillRect(x - 9, y - h + 2, 4, 2); ctx.fillRect(x + 5, y - h + 2, 4, 2);
+        ctx.fillStyle = '#58a0e0'; ctx.fillRect(x - 10, y - h + 4, 2, 6); ctx.fillRect(x + 8, y - h + 4, 2, 6);
+        if (Math.random() < 0.4) particulas(x + azar(-4, 4), y - h - 2, '#9fd8ff', 1, 30); }
       ctx.globalAlpha = 1;
     } else if (!suelo && z.tipo === 'haz') {
       const p = z.sigue, a0 = Math.min(1, z.v * 3, (z.v0 - z.v) * 6);
@@ -269,6 +291,16 @@ const MARCAS_EXTRA = {
       ctx.fillStyle = '#1a1424'; ctx.fillRect(-13, -1.6, 19, 3.2); ctx.fillStyle = '#7a5230'; ctx.fillRect(-12, -1, 18, 2);
       ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2);
       ctx.restore();
+    }
+  },
+  punos(k, f) {   // ráfaga de puños: varios puños que salen hacia delante en abanico
+    const t = 1 - f;
+    for (let i = 0; i < 4; i++) {
+      const a = k.a + (i - 1.5) * 0.28, d = k.r * (0.3 + 0.7 * Math.min(1, t * 3 - i * 0.25)); if (d <= k.r * 0.3) continue;
+      const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d * 0.8;
+      ctx.globalAlpha = Math.min(1, f * 2.5) * 0.5; ctx.strokeStyle = '#ffe8c0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(k.x + Math.cos(a) * k.r * 0.25, k.y + Math.sin(a) * k.r * 0.2); ctx.lineTo(x, y); ctx.stroke();
+      ctx.globalAlpha = Math.min(1, f * 2.5); ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#c88a5a'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.fill(); ctx.fillStyle = '#e8b088'; ctx.fillRect(x - 3, y - 4, 6, 2);
     }
   },
   humo(k, f) {   // bocanadas de humo gris verdoso que se abren

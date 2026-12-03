@@ -137,6 +137,22 @@ function definitiva() {
     for (let i = 0; i < 12; i++) J.retrasos.push({ t: i * 0.06, fn: () => { const a = i / 12 * 6.28 + J.tb;
       J.proy.push({ id: 'ult', x: p.x, y: p.y - 18, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200 - 140, grav: 360, v: 1.8, dano: base * 2, elem: 'fuego', perfora: 99, tam: 6, tocados: new Set(), hacha: true }); } });
     curar(J.p.vidaMax * 0.2); vfx('fire_impact_03', 0, 0, 1.2, { sigue: p, dy: -20 });
+  } else if (J.pj === 'monje') {   // Palma del dragón: línea enorme hacia delante
+    const o = apuntar(p, 400), a = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx), L = 340, x2 = p.x + Math.cos(a) * L, y2 = p.y - 18 + Math.sin(a) * L;
+    J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2, y2, color: '#ffd84a', v: 0.6, max: 0.6 }); vfx('wind_impact_03', p.x + Math.cos(a) * 40, p.y - 18 + Math.sin(a) * 40, 1.6);
+    for (const e of J.enem) { if (e.muerto) continue; const t = (e.x - p.x) * Math.cos(a) + (e.y - p.y) * Math.sin(a);
+      if (t > 0 && t < L && Math.abs(-(e.x - p.x) * Math.sin(a) + (e.y - p.y) * Math.cos(a)) < 44 + e.radio) { golpear(e, base * 4, 'viento', 'ult'); if (!e.jefe) empujar(e, 60); } }
+    for (let k = 1; k < 6; k++) golpearEntorno(p.x + Math.cos(a) * L * k / 6, p.y + Math.sin(a) * L * k / 6, 40, 'viento', 3);
+  } else if (J.pj === 'alquimista') {   // Gran transmutación: ácido en pantalla; lo que muere da oro
+    for (const e of enPantallaVivos()) { golpear(e, base * 2.5, 'veneno', 'ult'); vfx('poison_impact_01', e.x, e.y - 16, 0.8);
+      if (e.muerto && J.mundo === 'pradera') J.monedas.push({ x: e.x, y: e.y, v: 2 }); golpearEntorno(e.x, e.y, 24, 'veneno', 0.2); }
+  } else if (J.pj === 'chaman') {   // Espíritus ancestrales
+    for (let i = 0; i < 10; i++) J.proy.push({ id: 'ult', x: p.x, y: p.y - 20, vx: azar(-120, 120), vy: azar(-160, -40), v: 4, dano: base * 1.6, elem: 'rayo', busca: true, vel: 240, tam: 6, perfora: 2, tocados: new Set() });
+    curar(J.p.vidaMax * 0.15); vfx('thunder_aura_01', 0, 0, 1.4, { sigue: p, dy: 4, pasadas: 4 });
+  } else if (J.pj === 'inquisidora') {   // Hoguera: anillo de fuego sagrado 4 s
+    J.sinFx = J.sinFx || []; J.sinFx.push({ tipo: 'nube', x: p.x, y: p.y, t: 4, max: 4, r: 110, ca: '#ff7a2a', cb: '#ffe27a', tick: 0, d: base * 0.6,
+      pega: o => { golpear(o, base * 0.6, 'fuego', 'ult'); } });
+    golpearEntorno(p.x, p.y, 110, 'fuego', 1.5); vfx('fire_impact_03', 0, 0, 1.6, { sigue: p, dy: -10 });
   } else if (J.pj === 'liche') {
     let n = 0; for (const e of enPantallaVivos()) { e.lento = Math.max(e.lento || 0, 4); golpear(e, base * 1.5, 'sombra', 'ult'); vfx('dark_impact_01', e.x, e.y - 20, 0.6); n++; }
     curar(Math.min(30, n)); vfx('dark_aura_01', 0, 0, 1.6, { sigue: p, dy: 6, pasadas: 4 });
