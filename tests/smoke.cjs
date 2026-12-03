@@ -357,6 +357,16 @@ async function main() {
   await page.evaluate(() => { localStorage.removeItem('brechas.hud'); Object.assign(ajustes, { res: 'alta', fx: 'alta', vfx: 'alta', fps: 60, bateria: 'auto', verFps: false, dps: false, oscuro: true, sangre: 'normal' }); guardarAjustes(); alMenu(); });
   const back = await page.evaluate(() => window.psBack());
   if (back !== 'exit') fail.push('Atrás en el menú no pide salir: ' + back);
+  // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
+  if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
+  await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);
+  const omg = await page.evaluate(() => {
+    const B = globalThis.__OHMYGAME_PLAYTEST__; if (!B) return ['sin puente'];
+    const corrida = () => { B.setSeed(42); B.reset(); ajustes.consejos = false; ajustes.arcanas = false; nuevaPartida('caminante'); pantalla(null); B.step(120); const s = B.snapshot(); return JSON.stringify([s.mapa, J.mapa.inicio, J.cosas.length, J.cosas[0], s.tiempo]); };
+    const a = corrida(), c = corrida(), s = B.snapshot();
+    return [a === c || 'semilla: ' + a + ' / ' + c, s.modo === 'juego' && s.tiempo >= 1 && s.habilidades.tajo === 1 || 'snapshot ' + JSON.stringify(s)].filter(x => x !== true);
+  });
+  if (omg.length) fail.push('OhMyGame: ' + omg.join(' | '));
   await b.close(); srv.close();
   if (fail.length) { console.log('✗ FALLÓ:\n  - ' + [...new Set(fail)].join('\n  - ')); process.exit(1); }
   console.log('✓ Todo bien: menú, partida, niveles, brecha, jefe, recompensa, jefe final y fin');

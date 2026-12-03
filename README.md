@@ -187,6 +187,9 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.18.1
+- Puente de pruebas para [OhMyGame](https://github.com/WhiteTowerAI/ohmygame): abriendo el juego con `?ohmygamePlaytest=1`, su agente lee el estado (`__OHMYGAME_PLAYTEST__.snapshot()`) y puede usar `reset`, `setSeed` (misma semilla = misma partida) y `step`. Sin ese parámetro no se activa nada.
+
 ## v0.18
 - Tercer mapa: Torre de los Lamentos (losas, obeliscos, candelabros, gárgolas y huesos; arte de PokéBonk), con sus oleadas y música.
 - Su jefe final (15/30 min) es la Gárgola madre; minijefes Ojo del abismo (5 min) y Coloso de huesos (10 min).
