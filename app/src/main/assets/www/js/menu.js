@@ -87,11 +87,17 @@ function pintarPreparar() {
     <div class="linea"><img src="${urlIcono('l-star')}" alt=""><span><b>★ ${esc(D.nombre)}</b> · ${esc(D.desc)}</span></div>
     ${ab ? '' : `<div class="linea bloq"><img src="${urlIcono('lock')}" alt=""><span>${esc(P.req.txt)}${P.secreto ? '' : ' — o cómpralo'}</span></div>`}`;
   $('prep-extra').innerHTML = `<button class="btn gris chico${modoCoop ? ' activo' : ''}" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>`
+    + botonFamiliar()
     + (modoCoop ? `<span class="lados"><button class="btn gris chico${prepLado === 1 ? ' activo' : ''}" id="x-j1">Elige J1</button><button class="btn gris chico${prepLado === 2 ? ' activo' : ''}" id="x-j2">Elige J2</button></span>` : '') + (maldicionLibre()
     ? `<span class="mald"><img class="menu-ico" src="${urlIcono('maldicion')}" alt="">Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
        <small>${m ? `enemigos +${Math.round((MALD(m).vida - 1) * 100)}% vida, +${Math.round((MALD(m).dano - 1) * 100)}% daño · +${Math.round((MALD(m).oro - 1) * 100)}% oro` : 'sin maldición'}</small></span>`
     : '<small class="mald">Maldiciones: vence al Rey de las brechas</small>');
   $('x-coop').onclick = () => { modoCoop = !modoCoop; prepLado = 1; sonar('select'); pintarPreparar(); };
+  $('x-fam').onclick = () => {   // cambia de familiar (los que no tienes se ven con su precio)
+    const ks = [null, ...Object.keys(FAMILIARES)], i = ks.indexOf(perfil.familiar || null); perfil.familiar = ks[(i + 1) % ks.length]; guardarPerfil(); sonar('select'); pintarPreparar(); };
+  if ($('x-fam-comprar')) $('x-fam-comprar').onclick = () => {
+    const F = FAMILIARES[perfil.familiar]; if (perfil.oro < F.precio) return sonar('error');
+    perfil.oro -= F.precio; perfil.familiares.push(perfil.familiar); guardarPerfil(); sonar('op_reward'); pintarPreparar(); };
   if (modoCoop) { $('x-j1').onclick = () => { prepLado = 1; sonar('select'); pintarPreparar(); }; $('x-j2').onclick = () => { prepLado = 2; sonar('select'); pintarPreparar(); }; }
   if (maldicionLibre()) {
     $('x-m-').onclick = () => { perfil.maldicion = Math.max(0, m - 1); guardarPerfil(); pintarPreparar(); };
@@ -112,4 +118,12 @@ function jugarPreparar() {
   perfil.ultimoPj = prepPj; guardarPerfil(); sonar('confirm');
   if (modoCoop) { nuevaPartida(prepPj); return iniciarCoop(prepP2); }   // los dos eligieron aquí
   nuevaPartida(prepPj); pantalla(null);
+}
+
+// botón de familiar en Preparar: nombre, qué hace y, si no lo tienes, comprarlo
+function botonFamiliar() {
+  const id = perfil.familiar, F = FAMILIARES[id], tiene = id && perfil.familiares.includes(id);
+  return `<button class="btn gris chico" id="x-fam" title="${F ? esc(F.desc) : ''}">🐾 Familiar: ${F ? esc(F.nombre) + (tiene ? '' : ' 🔒') : 'Ninguno'}</button>`
+    + (F && !tiene ? `<button class="btn chico" id="x-fam-comprar"${perfil.oro < F.precio ? ' disabled' : ''}>Comprar ${F.precio} oro</button>` : '')
+    + (F ? `<small class="fam-desc">${esc(F.desc)}</small>` : '');
 }

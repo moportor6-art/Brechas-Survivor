@@ -38,12 +38,14 @@ function dibujar() {
   if (J.coop && J.p2) lista.push({ p2: J.p2, y: J.p2.y });
   for (const o of J.mapa.obst) for (const pz of piezas(o)) if (enPantalla(pz.x, pz.y, 140)) lista.push(pz);
   for (const a of J.aliados) lista.push({ aliado: a, y: a.y });
+  if (J.fam) lista.push({ fam: J.fam, y: J.fam.y });
   if (J.mundo === 'pradera') for (const o of J.cosas) if (enPantalla(o.x, o.y, 90)) lista.push({ cosa: o, y: o.y });
   lista.sort((a, b) => a.y - b.y);
   for (const e of lista) {
     if (e.obst) { dibujarPieza(e); continue; }
     if (e.cosa) { dibujarCosa(e.cosa); continue; }
     if (e.p2) { dibujarP2(e.p2); continue; }
+    if (e.fam) { dibujarFamiliar(e.fam); continue; }
     if (e.aliado) { const a = e.aliado; ctx.globalAlpha = Math.min(1, a.v); dibujarPJTinte('esqueleto', a.x, a.y, a.dir, 1 + Math.floor(a.paso) % 8, 0.85, '#9a5cff', 0.35); ctx.globalAlpha = 1; continue; }
     sombra(e.x, e.y, 10 * (e.escala || 1), 4 * (e.escala || 1));
     if (e.jefe || e.escala >= 1.4) {   // jefes y élites: aura del color de su elemento que late bajo los pies

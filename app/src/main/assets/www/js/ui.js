@@ -26,6 +26,7 @@ function carta(o) {
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
   if (o.tipo === 'tienda') return cartaTienda(o);
+  if (o.tipo === 'limite') return { color: '#ff9a3a', titulo: 'Límite superado', sub: LIMITE.find(l => l.id === o.id).t, txt: 'Todo está al máximo: esta mejora se puede repetir sin fin.' };
   if (o.tipo === 'arcana') return { color: '#b06cff', titulo: ARCANAS[o.id].nombre, sub: 'Arcana', txt: ARCANAS[o.id].desc };
   if (o.tipo === 'rel') return { color: '#d8c8a8', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
@@ -127,7 +128,7 @@ function finPartida(gano) {
   try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { /* sin guardado */ }
   sonar(gano ? 'op_victory' : 'gameover');
   vibrar(gano ? 600 : 300, 1);
-  $('fin-titulo').textContent = gano ? '¡Venciste a ' + (nombreFinal() === 'Rey de las brechas' ? 'el Rey de las brechas' : 'la ' + nombreFinal()) + '!' : 'Caíste';
+  $('fin-titulo').textContent = gano ? '¡Venciste ' + vencerFinal() + '!' : 'Caíste';
   $('fin-sub').textContent = gano ? PERSONAJES[J.pj].nombre + ' sale de la última brecha con vida.' : `La brecha reclamó a ${PERSONAJES[J.pj].nombre} a los ${reloj(J.t)}.`;
   $('fin').classList.toggle('gano', !!gano); $('fin').classList.toggle('perdio', !gano);
   $('fin-retrato').style.backgroundImage = `url(assets/pj/${J.hoja || J.pj}.png)`;

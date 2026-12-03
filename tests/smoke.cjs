@@ -370,6 +370,26 @@ async function main() {
     cerrarConsejo(); ajustes.consejos = false; return o;
   });
   for (const [k, v] of Object.entries(v19)) if (!v) fail.push('v0.19: ' + k);
+  // v0.20: Sepulturero, brechas de la Torre, Límite superado y familiares
+  const v20 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'camposanto'; perfil.modo = 'normal'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    J.t = 900; await new Promise(r => setTimeout(r, 200)); o.sepulturero = !!J.jefe && J.jefe.tipo === 'sepulturero' && J.jefe.final;
+    const f = J.jefe; f.vida = 1; golpear(f, 99, 'fuego'); await new Promise(r => setTimeout(r, 700)); o.titulo = /Sepulturero/.test(document.getElementById('fin-titulo').textContent);
+    perfil.mapa = 'torre'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.sigBrecha = 0; await new Promise(r => setTimeout(r, 200));
+    o.brechaTorre = !!J.portal && J.portal.mundo === 'campanario';
+    if (J.portal) { J.p.x = J.portal.x; J.p.y = J.portal.y; await new Promise(r => setTimeout(r, 1800)); o.dentro = J.mundo === 'campanario' && !!J.jefe && J.jefe.tipo === 'coloso'; }
+    perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null);
+    for (const id in HABILIDADES) if (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj) J.hab[id] = { nivel: MAX_NIVEL, t: 9, evo: false };
+    for (const id in OBJETOS) J.obj[id] = MAX_NIVEL; const ops = opcionesNivel(); o.limite = ops.some(x => x.tipo === 'limite');
+    const d0 = J.bon.dano; aplicarOpcion({ tipo: 'limite', id: 'dano' }); o.limiteAplica = J.bon.dano > d0;
+    perfil.oro += 500; perfil.familiar = 'murcielago'; abrirPreparar(); document.getElementById('x-fam-comprar').click(); o.famComprado = perfil.familiares.includes('murcielago');
+    nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; const [x, y] = puntoLibre(J.p.x, J.p.y, 40, 80); crearEnemigo('zombi', x, y, { vidaX: 50 });
+    await new Promise(r => setTimeout(r, 1800)); o.familiar = !!J.fam && (J.danoPor.fam || 0) > 0;
+    perfil.familiar = null; return o;
+  });
+  for (const [k, v] of Object.entries(v20)) if (!v) fail.push('v0.20: ' + k);
+  await page.evaluate(() => { perfil.familiar = 'ojo'; perfil.familiares.push('ojo'); perfil.mapa = 'torre'; nuevaPartida('caminante'); pantalla(null); J.p.vida = 1e9; J.mundo = 'pradera'; crearJefe('sepulturero', J.p.x + 100, J.p.y); });
+  await sleep(900); await shot('16-familiar'); await page.evaluate(() => { perfil.familiar = null; perfil.mapa = 'pradera'; });
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

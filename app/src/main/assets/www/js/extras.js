@@ -123,3 +123,48 @@ function cerrarDiario(gano) {
   const nuevo = pts > d.mejor; d.intentos++; if (nuevo) d.mejor = pts; perfil.diario = d; guardarPerfil();
   return `<div class="fin-reto">Desafío diario: <b>${pts}</b> puntos ${nuevo ? '<i class="record">¡Nuevo récord del día!</i>' : `(récord de hoy ${d.mejor})`}</div>`;
 }
+
+// ─── v0.20: Límite superado y familiares ───
+// Límite superado (como el Limit Break de VS): con todo al máximo, mejoras pequeñas que se repiten sin fin.
+const LIMITE = [
+  { id: 'dano', t: '+4% daño', ico: 'c-knuckle', fn: () => { J.bon.dano += 0.04; } },
+  { id: 'cd', t: '-2% recarga', ico: 'u-hourglass', fn: () => { J.bon.cd += 0.02; } },
+  { id: 'area', t: '+4% área', ico: 'research', fn: () => { J.bon.area += 0.04; } },
+  { id: 'vel', t: '+2% velocidad', ico: 'dash', fn: () => { J.bon.vel += 0.02; } },
+  { id: 'crit', t: '+2% crítico', ico: 'target', fn: () => { J.bon.crit += 0.02; } },
+  { id: 'vida', t: '+8 vida máxima', ico: 'st-charm', fn: () => { J.p.vidaMax += 8; curar(8); } },
+  { id: 'xp', t: '+3% experiencia', ico: 'level', fn: () => { J.bon.xp += 0.03; } },
+];
+function opcionesLimite() {
+  const ls = [...LIMITE].sort(() => Math.random() - 0.5).slice(0, 2).map(l => ({ tipo: 'limite', id: l.id }));
+  return ls.concat([{ tipo: 'cura' }]);
+}
+function aplicarLimite(id) { LIMITE.find(l => l.id === id).fn(); J.limites = (J.limites || 0) + 1; sonar('op_reward'); }
+
+// Familiares: se compran con oro en Preparar y te siguen toda la partida. Cada uno ayuda a su manera.
+const FAMILIARES = {
+  murcielago: { nombre: 'Murciélago', hoja: 'm_murcielago', precio: 300, desc: 'Muerde al enemigo más cercano y a veces te cura 1.' },
+  fatuo: { nombre: 'Fuego fatuo', hoja: 'm_fatuo', precio: 250, desc: '+30% alcance para recoger y quema a quien toca.' },
+  cuervo: { nombre: 'Cuervo', hoja: 'm_cuervo', precio: 350, desc: 'Cada 20 s trae monedas.' },
+  ojo: { nombre: 'Ojo vigía', hoja: 'm_ojo', precio: 400, desc: 'Lanza un rayo de sombra cada 2 s.' },
+};
+const famElegido = () => (FAMILIARES[perfil.familiar] && (perfil.familiares || []).includes(perfil.familiar) ? perfil.familiar : null);
+function familiarPaso(dt) {
+  if (J.fam === undefined) { const f = famElegido(); J.fam = f ? { tipo: f, x: J.p.x - 24, y: J.p.y, t: 1, dir: 'abajo', paso: 0 } : null; }
+  const F = J.fam; if (!F) return;
+  const p = J.p, ox = p.x - 26 * (p.fx >= 0 ? 1 : -1), oy = p.y - 6, d = Math.hypot(ox - F.x, oy - F.y);
+  if (d > 4) { F.x += (ox - F.x) * Math.min(1, dt * 4); F.y += (oy - F.y) * Math.min(1, dt * 4); F.paso += dt * 8; F.dir = Math.abs(ox - F.x) > Math.abs(oy - F.y) ? (ox > F.x ? 'der' : 'izq') : (oy > F.y ? 'abajo' : 'arriba'); }
+  if (d > 400) { F.x = ox; F.y = oy; }
+  const base = 8 * (1 + J.bon.dano) * (1 + J.nivel * 0.05);
+  if ((F.t -= dt) > 0) return;
+  if (F.tipo === 'murcielago') { F.t = 1.2; const e = enemigoCercano(F.x, F.y, 160); if (e) { golpear(e, base, 'sombra', 'fam'); vfx('dark_impact_01', e.x, e.y - 16, 0.4); if (Math.random() < 0.15) curar(1); } }
+  else if (F.tipo === 'fatuo') { F.t = 0.5; cerca(F.x, F.y, 22, e => golpear(e, base * 0.6, 'fuego', 'fam')); }
+  else if (F.tipo === 'cuervo') { F.t = 20; if (J.mundo === 'pradera') { for (let i = 0; i < 4; i++) J.monedas.push({ x: F.x + azar(-12, 12), y: F.y + azar(-8, 8), v: 2 }); sonar('coin', { vol: 0.4 }); } }
+  else if (F.tipo === 'ojo') { F.t = 2; const e = enemigoCercano(F.x, F.y, 260); if (e) { const a = Math.atan2(e.y - F.y, e.x - F.x);
+    J.proy.push({ id: 'fam', x: F.x, y: F.y - 20, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, v: 1.2, dano: base * 2, elem: 'sombra', perfora: 2, tam: 4, tocados: new Set() }); } }
+}
+const famIman = () => (J && J.fam && J.fam.tipo === 'fatuo' ? 1.3 : 1);
+function dibujarFamiliar(F) {
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(F.x, F.y, 7, 3, 0, 0, 6.28); ctx.fill();
+  dibujarPJ(FAMILIARES[F.tipo].hoja, F.x, F.y - 12 + Math.sin(J.tb * 4) * 2, F.dir, 1 + Math.floor(F.paso) % 8, 0.6);
+}

@@ -187,6 +187,12 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.20
+- El Camposanto tiene su jefe final: el Sepulturero (hoja LPC nueva).
+- Brechas propias de la Torre: Campanario maldito (jefe: Coloso de huesos) y Abismo de obsidiana (jefe: Ojo del abismo), con arte de PokéBonk.
+- Límite superado: con todo al máximo, las subidas ofrecen mejoras pequeñas que se repiten sin fin.
+- Familiares (se compran en Preparar): Murciélago, Fuego fatuo, Cuervo y Ojo vigía.
+
 ## v0.19
 - 10 logros nuevos (arcanas, ataúdes, desafío diario, Segadora, mercader, Torre, armas nuevas) y el compendio suma Pasivos y Arcanas.
 - Consejos del tutorial para arcanas, mercader, ataúdes, velocidad/puntería y la Segadora.

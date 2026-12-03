@@ -7,7 +7,7 @@
 // Sangre: gotas con gravedad al golpear y al morir, y manchas que se estampan en el suelo ya pintado (los trozos de
 // mundo.js), así que quedan toda la partida sin costar nada por cuadro.
 const GRADO = { pradera: '#a99aae', camposanto: '#7a7590', torre: '#6e6488', volcan: '#c07a6c', pantano: '#8d9a7e', cripta: '#6c7088', cueva: '#767ea0', glaciar: '#98a8bc',
-  santuario: '#8a9886', ruinas: '#a08e7e', eco: '#7a7890' };
+  santuario: '#8a9886', ruinas: '#a08e7e', eco: '#7a7890', campanario: '#6e6488', abismo: '#a0605a' };
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mezcla = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
 let VINETA = null;

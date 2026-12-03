@@ -66,7 +66,7 @@ perfil.stats = Object.assign({ kills: 0, brechas: 0, partidas: 0, victorias: 0, 
   desafios: 0, nivelMax: 0, evos: 0, sinergias: 0, ecos: 0, anomalias: 0, invasores: 0, victoriaMaldita: 0, victoriaClasico: 0, victoriaDificil: 0, mejorInfinito: 0,
   ataudes: 0, diarios: 0, segadoras: 0, compras: 0, victoriaTorre: 0, victoriaCamposanto: 0 }, perfil.stats);
 perfil.modo = perfil.modo || 'normal'; perfil.mapa = perfil.mapa || 'pradera';
-perfil.trajes = perfil.trajes || {}; perfil.trajesComprados = perfil.trajesComprados || []; perfil.maldicion = perfil.maldicion || 0;
+perfil.familiares = perfil.familiares || []; perfil.trajes = perfil.trajes || {}; perfil.trajesComprados = perfil.trajesComprados || []; perfil.maldicion = perfil.maldicion || 0;
 perfil.comp = Object.assign({ enem: {}, hab: {}, evo: {}, sin: {} }, perfil.comp);
 const guardarPerfil = () => { try { localStorage.setItem(PERFIL_KEY, JSON.stringify(perfil)); } catch (e) { /* sin guardado */ } };
 

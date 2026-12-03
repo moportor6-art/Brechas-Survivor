@@ -35,7 +35,7 @@ const st = {
   vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1) * (arc('furia_herida') && J.p.vida < J.p.vidaMax / 2 ? 1.2 : 1),
   crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit,
   critX: () => (J.rel.has('lupa') ? 2.5 : 2) + ((PERSONAJES[J.pj] || {}).critX || 0),
-  iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)) * (arc('atraccion') ? 3 : 1),
+  iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)) * (arc('atraccion') ? 3 : 1) * famIman(),
   extra: () => (J.rel.has('ojo_vacio') ? 1 : 0),
   cantidad: () => Math.floor(nObj('pergamino') * OBJETOS.pergamino.val),   // pergamino: +1 cada 2 niveles
 };
@@ -509,7 +509,7 @@ function opcionesNivel() {
   for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);
-  if (!out.length) out.push({ tipo: 'cura' });
+  if (!out.length) out.push(...opcionesLimite());   // todo al máximo: Límite superado (extras.js)
   return out;
 }
 function aplicarOpcion(o) {
@@ -519,6 +519,7 @@ function aplicarOpcion(o) {
   else if (o.tipo === 'sin') { J.stats.sinergias = (J.stats.sinergias || 0) + 1; sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
   else if (o.tipo === 'rel') { sonar('op_reward'); J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }
   else if (o.tipo === 'cura') { J.p.vidaMax += 10; J.p.vida = J.p.vidaMax; }
+  else if (o.tipo === 'limite') aplicarLimite(o.id);
   const C = perfil.comp;   // compendio: lo descubierto queda para siempre
   if (o.tipo === 'hab') C.hab[o.id] = 1; else if (o.tipo === 'evo') C.evo[o.id] = 1; else if (o.tipo === 'sin') C.sin[[HABILIDADES[o.a].elem, HABILIDADES[o.b].elem].sort().join('+')] = 1;
   anillo(J.p.x, J.p.y, 60, '#ffe27a', 0.5);
@@ -531,7 +532,7 @@ function brechas(dt) {
     const [x, y] = puntoLibre(J.p.x, J.p.y, 150, 230);
     const eco = perfil.eco && !J.ecoVisto && J.brechas >= 2 && Math.random() < 0.5;
     if (eco) J.ecoVisto = true;
-    J.portal = { x, y, v: AJUSTES_PARTIDA.brechaAbierta, mundo: eco ? 'eco' : ORDEN_BRECHAS[J.brechaIdx % ORDEN_BRECHAS.length], anom: eco ? 'estable' : elegirAnomalia() };
+    J.portal = { x, y, v: AJUSTES_PARTIDA.brechaAbierta, mundo: eco ? 'eco' : (MAPAS[J.mapa.id].brechas || ORDEN_BRECHAS)[J.brechaIdx % (MAPAS[J.mapa.id].brechas || ORDEN_BRECHAS).length], anom: eco ? 'estable' : elegirAnomalia() };
     const A = ANOMALIAS[J.portal.anom];
     aviso(eco ? '¡Tu eco te espera en una brecha!' : A.riesgo || J.portal.anom !== 'estable' ? `¡Brecha con anomalía: ${A.nombre}! ${A.desc}` : '¡Se abrió una brecha! Entra antes de que se cierre'); sonar('rift');
   }
@@ -615,7 +616,7 @@ function paso(dt) {
   moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
-  armasPaso(dt); arcanasPaso(dt);
+  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt);
   if (J.coop) coopPaso(dt);
   aliados(dt);
   for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();

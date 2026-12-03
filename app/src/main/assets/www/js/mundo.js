@@ -26,6 +26,10 @@ const BIOMAS_BR = {
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 5, r: [12, 18] }] },
   torre: { rx: 1400, ry: 1050, rugosidad: 0.28, detalle: 1.3, separacion: 96, fuera: '#06040a', caminos: 5, deco: 76,
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 5, r: [12, 18] }] },
+  campanario: { rx: 420, ry: 300, rugosidad: 0.3, detalle: 1.4, separacion: 86, fuera: '#08060e', plaza: 100, deco: 56,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 3, r: [12, 18] }] },
+  abismo: { rx: 420, ry: 300, rugosidad: 0.45, detalle: 1.8, separacion: 86, fuera: '#0a0302', plaza: 100, deco: 56,
+    obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 4, r: [12, 18] }] },
   ruinas: { rx: 420, ry: 300, rugosidad: 0.3, detalle: 1.4, separacion: 88, fuera: '#120a06', plaza: 100, deco: 60,
     obstaculos: [{ tipo: 'arbol', cat: 'tree', peso: 3, r: [12, 16] }, { tipo: 'roca', cat: 'big', peso: 3, r: [14, 20] }] },
 };

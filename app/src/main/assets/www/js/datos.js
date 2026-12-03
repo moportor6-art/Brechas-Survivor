@@ -258,13 +258,17 @@ const MUNDOS = {
 };
 MUNDOS.glaciar = { nombre: 'Brecha: Glaciar aullante', detalle: '#bfefff', jefe: 'lobo_escarcha', esbirros: ['lobo', 'escarcha', 'rata', 'escarcha'] };
 MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: 'rey_lagarto', esbirros: ['lagarto', 'cristalino', 'rata', 'cristalino'] };
+MUNDOS.campanario = { nombre: 'Brecha: Campanario maldito', detalle: '#c79bff', jefe: 'coloso', esbirros: ['esqueleto', 'murcielago', 'fatuo', 'esqueleto'] };
+MUNDOS.abismo = { nombre: 'Brecha: Abismo de obsidiana', detalle: '#ff6a2a', jefe: 'ojo_abismo', esbirros: ['magma', 'ojo', 'fatuo', 'magma'] };
 MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'seta', 'goblin', 'seta'] };
 // Minijefes de la pradera (aparecen a los 5 y 10 minutos; ver eventos.js)
 JEFES.carnicero = { nombre: 'El Carnicero', hoja: 'carnicero', vida: 1300, dano: 26, vel: 68, escala: 1.7, patrones: ['cargar', 'embestida', 'saltar'], elem: 'sombra' };
 // jefes grandes hechos con PixelHand (tools/monstruos.py, lienzo de 48 px)
-JEFES.gargola = { nombre: 'Gárgola madre', nombreFinal: 'Gárgola madre', hoja: 'm_gargola', vida: 1700, dano: 30, vel: 66, escala: 2.3, patrones: ['saltar', 'anillo', 'invocar', 'cargar'], elem: 'roca', esbirro: 'murcielago' };
+JEFES.gargola = { nombre: 'Gárgola madre', nombreFinal: 'Gárgola madre', vencer: 'a la Gárgola madre', hoja: 'm_gargola', vida: 1700, dano: 30, vel: 66, escala: 2.3, patrones: ['saltar', 'anillo', 'invocar', 'cargar'], elem: 'roca', esbirro: 'murcielago' };
 JEFES.coloso = { nombre: 'Coloso de huesos', hoja: 'm_coloso', vida: 1700, dano: 30, vel: 48, escala: 2.3, patrones: ['saltar', 'cargar', 'invocar'], elem: 'sombra', esbirro: 'esqueleto' };
 JEFES.ojo_abismo = { nombre: 'Ojo del abismo', hoja: 'm_ojo_abismo', vida: 1300, dano: 22, vel: 40, escala: 2.2, patrones: ['anillo', 'cadena', 'cristal'], elem: 'sombra', esbirro: 'ojo' };
+JEFES.sepulturero = { nombre: 'El Sepulturero', nombreFinal: 'El Sepulturero', vencer: 'al Sepulturero', hoja: 'sepulturero', vida: 1700, dano: 30, vel: 60, escala: 1.9,
+  patrones: ['saltar', 'invocar', 'cargar', 'anillo'], elem: 'sombra', esbirro: 'zombi' };
 JEFES.madre_babas = { nombre: 'Madre de las babas', hoja: 'm_lodo', vida: 1600, dano: 22, vel: 42, escala: 3, patrones: ['saltar', 'invocar', 'anillo'], elem: 'veneno', esbirro: 'baba' };
 // El Eco del caído: tu partida anterior vuelve como jefe (hoja, nombre y ataques salen de esa partida)
 JEFES.eco = { nombre: 'Eco del caído', hoja: 'caminante', vida: 1000, dano: 24, vel: 70, escala: 1.35, patrones: ['cargar', 'anillo'], elem: 'sombra', esbirro: 'esqueleto' };
@@ -300,10 +304,13 @@ const MODOS = {
 // Mapas principales: la Pradera y el Camposanto (tumbas, niebla, más oscuro)
 const MAPAS = { pradera: { nombre: 'Pradera de Valdren' }, camposanto: { nombre: 'Camposanto de Valdren' },
   // tercer mapa: losas, obeliscos y candelabros; su jefe de los 15/30 min es la Gárgola madre (no el Rey)
-  torre: { nombre: 'Torre de los Lamentos', jefeFinal: 'gargola', minis: [[300, 'ojo_abismo'], [600, 'coloso']] } };
+  torre: { nombre: 'Torre de los Lamentos', jefeFinal: 'gargola', minis: [[300, 'ojo_abismo'], [600, 'coloso']],
+    brechas: ['campanario', 'abismo', 'cripta', 'ruinas', 'campanario', 'abismo', 'volcan'] } };
+MAPAS.camposanto.jefeFinal = 'sepulturero';   // v0.20: el Camposanto tiene su propio jefe final
 // el jefe del final y su nombre dependen del mapa
 const jefeFinalDe = () => (J && MAPAS[J.mapa.id] && MAPAS[J.mapa.id].jefeFinal) || AJUSTES_PARTIDA.jefeFinal;
 const nombreFinal = () => JEFES[jefeFinalDe()].nombreFinal || 'Rey de las brechas';
+const vencerFinal = () => JEFES[jefeFinalDe()].vencer || 'al Rey de las brechas';   // «¡Venciste …!»
 const OLEADAS_TORRE = [
   [['murcielago', 2], ['rata', 2]], [['esqueleto', 2], ['murcielago', 2], ['ojo', 1]], [['esqueleto', 2], ['fatuo', 2], ['cuervo', 2]],
   [['fantasma', 2], ['ojo', 2], ['esqueleto', 2]], [['vampiro', 2], ['fatuo', 2], ['murcielago', 3]], [['cabeza', 2], ['fantasma', 2], ['vampiro', 1]],

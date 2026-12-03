@@ -2,7 +2,7 @@
 // ─── Música: pistas hechas por los autores de PokéDive y del port de PokéBonk (JayElDragon), con su permiso ───
 // Dos <audio> que se cruzan suave (1 s). Cada mundo tiene la suya; los jefes de la pradera (altar, invasores) y el
 // Rey de las brechas tienen la propia. En la pausa baja el volumen; con la app en segundo plano se calla.
-const PISTAS_MUNDO = { volcan: 'volcan', pantano: 'pantano', glaciar: 'glaciar', cripta: 'cripta', cueva: 'cueva', santuario: 'santuario', ruinas: 'ruinas', eco: 'eco' };
+const PISTAS_MUNDO = { volcan: 'volcan', pantano: 'pantano', glaciar: 'glaciar', cripta: 'cripta', cueva: 'cueva', santuario: 'santuario', ruinas: 'ruinas', eco: 'eco', campanario: 'cripta', abismo: 'volcan' };
 const reproductores = [new Audio(), new Audio()];
 for (const a of reproductores) { a.preload = 'auto'; a.volume = 0; }
 let pistaActual = '', activo = 0, musicaLista = false, silencioApp = false, praderaN = 0;

@@ -20,6 +20,9 @@ BIOMAS = {
     'cueva': {'src': 'mewden', 'fuera': None},
     'santuario': {'src': 'sanctum', 'fuera': 'ragelake/ground.png'},
     # segundo mapa principal: el camposanto (tumbas, ruinas, árboles secos, fogatas)
+    # brechas de la Torre (v0.20): el campanario (mismo arte de la torre) y el abismo de obsidiana
+    'campanario': {'src': 'tower', 'fuera': None},
+    'abismo': {'src': 'crater', 'fuera': None},
     # tercer mapa principal: la Torre de los Lamentos (losas, obeliscos, candelabros, gárgolas, telarañas y huesos)
     'torre': {'src': 'tower', 'fuera': None, 'extra': ('wilds', ['w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_campfire'])},
     'camposanto': {'src': 'graveyard', 'fuera': 'ragelake/ground.png', 'extra': ('wilds', ['w_ruin_arch', 'w_ruin_pillar', 'w_rock_cliff', 'w_stump_mush', 'w_campfire', 'w_signpost', 'w_pine_twin'])},
