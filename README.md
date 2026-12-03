@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.22
+- Respaldo del progreso (Opciones → Respaldo): un código con perfil, ajustes, récords y la partida en curso para copiar o descargar, y pegarlo para recuperarlo.
+- Historial de las últimas 20 partidas (personaje, mapa, modo, reto, tiempo, nivel, bajas y las 3 armas con más daño).
+- Pantalla de créditos dentro del juego (resumen y las listas completas de música, mundo y LPC).
+- Bestiario: cada enemigo y jefe derrotado muestra su línea de historia en el compendio.
+- Los tirones de hasta ~200 ms de la medición sin GPU son del dibujado por software de la prueba (con el dibujo apagado no aparecen), no del código del juego.
+
 ## v0.21
 - Retos en Preparar: Un solo arma, Sin curación, Horda y Cuerpo de cristal (+50% oro y logro al ganarlos).
 - Finales por mapa: texto propio al vencer al jefe final de la Pradera, el Camposanto y la Torre.

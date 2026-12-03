@@ -113,6 +113,7 @@ function cerrarPartida(gano) {
   if (gano) { s.victorias++; s.victoriaMaldita = Math.max(s.victoriaMaldita, J.maldicion || 0); if (J.modoJuego === 'clasico') s.victoriaClasico++; if (J.modoJuego === 'dificil') s.victoriaDificil++; }
   if (J.modoJuego === 'infinito') s.mejorInfinito = Math.max(s.mejorInfinito, Math.floor(J.t));
   perfil.oro += Math.round(J.oroGanado || 0);
+  anotarHistorial(gano);
   const nuevos = [];
   for (const l of LOGROS) if (!perfil.logros[l.id] && l.ok(s)) { perfil.logros[l.id] = true; perfil.oro += l.oro; nuevos.push(`Logro: ${l.txt} (+${l.oro} oro)`); }
   for (const m of misionesDeHoy()) {
@@ -161,8 +162,8 @@ function pantallaCompendio() {
   for (let i = 0; i < els.length; i++) for (let k = i + 1; k < els.length; k++) { const key = [els[i], els[k]].sort().join('+');
     sin.push({ ok: C.sin[key], t: nombreSinergia(els[i], els[k]), n: ELEMENTOS[els[i]].nombre + ' + ' + ELEMENTOS[els[k]].nombre }); }
   $('compendio-lista').innerHTML =
-    sec('Enemigos', Object.keys(ENEMIGOS).map(id => ({ ok: C.enem[id], t: NOMBRES_ENEM[id] || id, hoja: ENEMIGOS[id].hoja, n: C.enem[id] + ' derrotados' }))) +
-    sec('Jefes', Object.keys(JEFES).filter(id => id !== 'eco').map(id => ({ ok: C.enem[id], t: JEFES[id].nombre, hoja: JEFES[id].hoja, n: C.enem[id] + ' veces' }))) +
+    sec('Enemigos', Object.keys(ENEMIGOS).map(id => ({ ok: C.enem[id], t: NOMBRES_ENEM[id] || id, hoja: ENEMIGOS[id].hoja, n: C.enem[id] + ' derrotados' + (C.enem[id] && LORE[id] ? ' · ' + LORE[id] : '') }))) +
+    sec('Jefes', Object.keys(JEFES).filter(id => id !== 'eco').map(id => ({ ok: C.enem[id], t: JEFES[id].nombre, hoja: JEFES[id].hoja, n: C.enem[id] + ' veces' + (C.enem[id] && LORE[id] ? ' · ' + LORE[id] : '') }))) +
     sec('Armas y habilidades', Object.keys(HABILIDADES).map(id => ({ ok: C.hab[id], t: HABILIDADES[id].nombre, n: ELEMENTOS[HABILIDADES[id].elem].nombre, ico: ICONO_HAB[id] }))) +
     sec('Pasivos', Object.keys(OBJETOS).map(id => ({ ok: C.obj && C.obj[id], t: OBJETOS[id].nombre, n: OBJETOS[id].txt(OBJETOS[id].val), ico: ICONO_OBJ[id] }))) +
     sec('Arcanas', Object.keys(ARCANAS).map(id => ({ ok: (C.arcanas || {})[id], t: ARCANAS[id].nombre, n: ARCANAS[id].desc, ico: ARCANAS[id].ico }))) +

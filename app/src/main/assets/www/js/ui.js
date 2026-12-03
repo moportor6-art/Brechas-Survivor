@@ -187,6 +187,9 @@ $('op-mus').oninput = e => { ajustes.mus = e.target.value / 100; guardarAjustes(
 document.addEventListener('click', e => { if (e.target.closest('.btn, #btn-pausa')) sonar('click', { vol: 0.6 }); });
 $('btn-jugar').onclick = () => empezar();
 $('btn-diario').onclick = jugarDiario;
+$('btn-op-respaldo').onclick = pantallaRespaldo; $('btn-op-historial').onclick = pantallaHistorial; $('btn-op-creditos').onclick = pantallaCreditos;
+$('btn-resp-copiar').onclick = copiarRespaldo; $('btn-resp-bajar').onclick = descargarRespaldo; $('btn-resp-importar').onclick = importarRespaldo;
+for (const id of ['btn-resp-volver', 'btn-cred-volver', 'btn-hist-volver']) $(id).onclick = opciones;
 $('btn-mejoras').onclick = pantallaMejoras;
 $('btn-logros').onclick = pantallaLogros;
 for (const b of document.querySelectorAll('.btn-volver')) b.onclick = menu;

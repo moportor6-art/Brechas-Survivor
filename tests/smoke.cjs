@@ -404,6 +404,17 @@ async function main() {
     ajustes.texto = 1; ajustes.daltonico = false; ajustes.destellos = true; aplicarGraficos(); return o;
   });
   for (const [k, v] of Object.entries(v21)) if (!v) fail.push('v0.21: ' + k);
+  // v0.22: respaldo, créditos, historial y bestiario
+  const v22 = await page.evaluate(async () => {
+    const o = {}; const cod = codigoRespaldo(); o.codigo = cod.startsWith('BRECHAS1:') && JSON.parse(leerRespaldo(cod)['brechas.perfil']).oro === perfil.oro;
+    try { leerRespaldo('hola'); o.rechaza = false; } catch (e) { o.rechaza = /no es un respaldo/.test(e.message); }
+    o.historial = (perfil.historial || []).length > 0 && !!perfil.historial[0].pj; pantallaHistorial(); o.histPantalla = document.querySelectorAll('#historial-lista .hist').length > 0;
+    await pantallaCreditos(); o.creditos = /LPC/.test(document.getElementById('creditos-lista').textContent) && /PokéDive/.test(document.getElementById('creditos-lista').textContent);
+    perfil.comp.enem.zombi = perfil.comp.enem.zombi || 1; pantallaCompendio(); o.lore = /no supieron morirse/.test(document.getElementById('compendio-lista').textContent);
+    pantallaRespaldo(); return o;
+  });
+  await shot('17-respaldo');
+  for (const [k, v] of Object.entries(v22)) if (!v) fail.push('v0.22: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

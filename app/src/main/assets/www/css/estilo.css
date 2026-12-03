@@ -149,3 +149,12 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 .fam-desc { opacity: .75; margin: 0 4px; }
 /* v0.21: tamaño de texto (Gráficos) */
 .pantalla > * { zoom: var(--zt, 1); }
+/* v0.22: respaldo, créditos e historial */
+.op-fila { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+#resp-codigo { width: min(560px, 92vw); height: 90px; background: #0008; color: #ffe27a; border: 2px solid #ffffff33; border-radius: 8px; font: 11px monospace; padding: 6px; word-break: break-all; }
+#creditos-lista { max-width: 720px; text-align: left; font-size: 13px; } #creditos-lista li { margin: 2px 0 2px 16px; } #creditos-lista a { color: #9fd8ff; word-break: break-all; }
+.cred-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-bottom: 1px solid #ffffff22; padding: 2px 0; }
+#historial-lista { display: flex; flex-direction: column; gap: 6px; width: min(640px, 94vw); }
+.hist { display: flex; align-items: center; gap: 10px; background: #0008; border: 2px solid #ffffff22; border-radius: 10px; padding: 4px 10px; }
+.hist.gano { border-color: #ffd84a88; } .hist .retrato { width: 48px; height: 48px; background-size: 432px 240px; background-position: -48px -96px; margin: 0; }
+.hist small, .hist span { display: block; opacity: .8; font-size: 12px; } .hist > div:nth-child(2) { flex: 1; } .hist-armas img { width: 24px; height: 24px; image-rendering: pixelated; }

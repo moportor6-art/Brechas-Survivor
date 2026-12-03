@@ -72,6 +72,12 @@
   <div class="pantalla" id="mejoras"><h2>Mejoras permanentes</h2><p class="sub oro" id="mejoras-oro"></p><div id="mejoras-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="logros"><h2>Logros y misiones</h2><ul id="logros-lista"></ul><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="trajes"><h2>Trajes</h2><p class="sub oro" id="trajes-oro"></p><div id="trajes-lista"></div><button class="btn gris btn-volver">Volver</button></div>
+  <div class="pantalla" id="respaldo"><h2>Respaldo del progreso</h2><p class="sub">Copia este código y guárdalo (en una nota, un correo…). Para recuperar tu progreso en otra instalación, pégalo aquí e importa.</p>
+    <textarea id="resp-codigo" spellcheck="false"></textarea><p class="sub" id="resp-msg"></p>
+    <div class="op-fila"><button class="btn" id="btn-resp-copiar">Copiar</button><button class="btn gris" id="btn-resp-bajar">Descargar</button><button class="btn gris" id="btn-resp-importar">Importar</button></div>
+    <button class="btn gris" id="btn-resp-volver">Volver</button></div>
+  <div class="pantalla" id="creditos"><h2>Créditos</h2><div id="creditos-lista"></div><button class="btn gris" id="btn-cred-volver">Volver</button></div>
+  <div class="pantalla" id="historial"><h2>Últimas partidas</h2><div id="historial-lista"></div><button class="btn gris" id="btn-hist-volver">Volver</button></div>
   <div class="pantalla" id="compendio"><h2>Compendio</h2><div id="compendio-lista"></div><button class="btn gris btn-volver">Volver</button></div>
   <div class="pantalla" id="graficos"><h2>Gráficos</h2><div id="gfx-lista"></div><button class="btn gris" id="btn-gfx-volver">Volver</button></div>
   <div class="pantalla" id="opciones">
@@ -83,6 +89,7 @@
     <label class="ajuste">Arcanas al empezar y al minuto 10 <select id="op-arcanas"><option value="1">Sí</option><option value="0">No</option></select></label>
     <label class="ajuste">Música <input type="range" id="op-mus" min="0" max="100" step="5"> <span id="op-mus-v"></span></label>
     <label class="ajuste">Efectos de sonido <input type="range" id="op-sfx" min="0" max="100" step="5"> <span id="op-sfx-v"></span></label>
+    <div class="op-fila"><button class="btn gris" id="btn-op-respaldo">💾 Respaldo</button><button class="btn gris" id="btn-op-historial">📊 Historial</button><button class="btn gris" id="btn-op-creditos">📜 Créditos</button></div>
     <div id="op-upd"><button class="btn" id="btn-op-buscar">Buscar actualización</button><button class="btn gris" id="btn-op-reset">Volver a la versión de la app</button></div>
     <button class="btn gris" id="btn-op-volver">Volver</button>
   </div>
