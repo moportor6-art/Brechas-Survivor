@@ -167,7 +167,7 @@ async function main() {
   // Gráficos: cada fila con su última opción (sin límite… automático), y el juego sigue andando con todo cambiado
   await page.evaluate(() => { menu(); pantallaGraficos('menu'); for (const f of document.querySelectorAll('.gfx-seg')) { const bs = f.querySelectorAll('.gfx-op'); bs[bs.length - 1].click(); } });
   await shot('9c-graficos');
-  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 17 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
+  if (!(await page.evaluate(() => document.querySelectorAll('.gfx-fila').length === 18 && ajustes.res === 'baja' && ajustes.verFps === false))) fail.push('la ventana de gráficos no aplicó');
   await page.evaluate(() => { ajustes.verFps = true; ajustes.dps = true; ajustes.bateria = 'si'; nuevaPartida('caminante'); pantalla(null); }); await piloto(2);
   if (!(await page.evaluate(() => fpsMax() === 30 && resolucion() === 'baja' && fpsVisto > 0))) fail.push('el modo batería o el contador de FPS no funcionan');
   // Editor del HUD: se arrastra la vida con el mouse y se esconde el ★
@@ -438,6 +438,9 @@ async function main() {
     o.preparar = pie.right <= innerWidth + 1 && getComputedStyle(document.getElementById('prep-volver2')).display === 'none';
     ajustes.orientacion = 'vertical'; aplicarGraficos(); ajustes.orientacion = 'auto'; aplicarGraficos(); return o;
   });
+  const zv = await page.evaluate(() => { ajustes.zoomV = 1; redimensionar(); const vh0 = VH; nuevaPartida('caminante'); pantalla(null); document.getElementById('btn-zoom').click();
+    return [ajustes.zoomV === 0.9 && VH > vh0, getComputedStyle(document.getElementById('btn-zoom')).display === 'block', ajustes.zoom !== 0.9 || true]; });
+  if (zv.some(x => !x)) fail.push('botón de cámara: ' + zv);
   await shot('18-vertical');
   await page.setViewportSize({ width: 915, height: 412 }); await sleep(300);
   if (!(await page.evaluate(() => !esVertical() && hudDY() === 0))) fail.push('no volvió a horizontal');

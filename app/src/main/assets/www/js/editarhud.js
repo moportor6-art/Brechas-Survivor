@@ -31,7 +31,7 @@
     { id: 'jefe', name: 'Barra del jefe', r: () => { const w = Math.min(440, W() * (esVertical() ? 0.9 : 0.56)); return [(W() - w) / 2 - 6, esVertical() ? 178 : 44, w + 12, 30]; } },
     { id: 'avisos', name: 'Avisos', r: () => { const w = J.aviso ? ancho(J.aviso.t, 'bold 15px monospace') + 40 : W() * 0.5; return [W() / 2 - w / 2, H() * 0.3 - 17, w, 24]; } },
   ];
-  const BOTONES = [{ id: 'btn-ult', name: 'Botón ★ definitiva' }, { id: 'btn-ult2', name: 'Botón ★ del jugador 2' }, { id: 'btn-vel', name: 'Botón de velocidad ×1.5' }, { id: 'btn-pausa', name: 'Pausa', noHide: true }];
+  const BOTONES = [{ id: 'btn-ult', name: 'Botón ★ definitiva' }, { id: 'btn-ult2', name: 'Botón ★ del jugador 2' }, { id: 'btn-vel', name: 'Botón de velocidad ×1.5' }, { id: 'btn-zoom', name: 'Botón de cámara 🔍' }, { id: 'btn-pausa', name: 'Pausa', noHide: true }];
   const rectOf = p => { try { return p.r(); } catch (e) { return null; } };
   const byIdP = id => PIEZAS.find(p => p.id === id);
 

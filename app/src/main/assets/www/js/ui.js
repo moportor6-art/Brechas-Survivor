@@ -6,7 +6,7 @@ const REC_KEY = 'brechas.records';
 let records = {};
 try { records = JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch (e) { records = {}; }
 
-function pantalla(id) { for (const el of document.querySelectorAll('.pantalla')) el.style.display = el.id === id ? 'flex' : 'none'; $('btn-pausa').style.display = $('btn-ult').style.display = $('btn-vel').style.display = id || !J ? 'none' : 'block'; }
+function pantalla(id) { for (const el of document.querySelectorAll('.pantalla')) el.style.display = el.id === id ? 'flex' : 'none'; $('btn-pausa').style.display = $('btn-ult').style.display = $('btn-vel').style.display = $('btn-zoom').style.display = id || !J ? 'none' : 'block'; }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function carta(o) {
@@ -199,6 +199,7 @@ $('btn-op-volver').onclick = menu;
 $('btn-op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
 $('btn-op-reset').onclick = () => NATIVO && NATIVO.updReset();
 $('btn-pausa').onclick = alPausar;
+$('btn-zoom').onclick = cambiarZoom; pintarBotonZoom();
 $('btn-vel').onclick = () => { ajustes.rapido = !ajustes.rapido; guardarAjustes(); pintarBotonVel(); };
 pintarBotonVel();
 $('btn-ult').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); definitiva(); };

@@ -39,6 +39,7 @@ function aplicarGraficos() {
 }
 
 // ── Ventana de Gráficos ──
+const ZOOMS = [[0.65, 'Muy lejos'], [0.8, 'Lejos'], [0.9, 'Algo lejos'], [1, 'Normal'], [1.15, 'Cerca']];
 const SI_NO = [[true, 'Sí'], [false, 'No']], CAL = [['alta', 'Todos'], ['media', 'Reducidos'], ['baja', 'Mínimos']];
 const FILAS_GFX = [
   ['fps', '🎞️ Límite de FPS', 'Más FPS se ve más fluido pero gasta más batería. En la app, a 90/120 la pantalla sube a esa frecuencia si la admite.',
@@ -47,7 +48,8 @@ const FILAS_GFX = [
   ['fx', '✨ Partículas', 'Chispas, sangre y polvo de golpes y explosiones.', CAL],
   ['vfx', '💥 Efectos KanaWorks', 'Destellos de golpe y cuántos efectos a la vez. Los ataques se siguen viendo siempre.', CAL],
   ['orientacion', '📱 Orientación', 'Automática gira con el teléfono (vertical = modo TikTok). En la app también puedes dejarla fija.', [['auto', 'Automática'], ['vertical', 'Vertical'], ['horizontal', 'Horizontal']]],
-  ['zoom', '🔍 Zoom de cámara', 'Lejos ves más mundo (personajes más chicos); cerca, al revés.', [[0.8, 'Lejos'], [0.9, 'Algo lejos'], [1, 'Normal'], [1.15, 'Cerca']]],
+  ['zoom', '🔍 Cámara en horizontal', 'Lejos ves más mundo (personajes más chicos); cerca, al revés. También con el botón 🔍 en partida.', ZOOMS],
+  ['zoomV', '🔍 Cámara en vertical', 'Igual, pero con el teléfono de pie (cada orientación recuerda la suya).', ZOOMS],
   ['minimapa', '🗺️ Minimapa', 'Arriba a la derecha: la isla, tú, brechas, cofres, altares y jefes. Se mueve con Editar HUD.', SI_NO],
   ['oscuro', '🌑 Ambiente oscuro', 'Cada mundo con su luz sombría, viñeta, niebla roja que sube con la noche y luces propias (portal, altares, fatuos).', SI_NO],
   ['sangre', '🩸 Sangre', 'Gotas al golpear y matar, y manchas que quedan en el suelo. Reducida: mucho menos. Sin sangre: solo polvo.', [['normal', 'Normal'], ['reducida', 'Reducida'], ['no', 'Sin sangre']]],

@@ -187,6 +187,10 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.25
+- Botón de cámara 🔍 en el HUD (se mueve con Editar HUD): cada toque aleja un paso (Cerca → Normal → Algo lejos → Lejos → Muy lejos) y vuelve a empezar.
+- La distancia se guarda aparte para horizontal y para vertical (en vertical empieza en «Lejos»); también en Gráficos → Cámara en horizontal / en vertical.
+
 ## v0.24
 - Modo vertical (TikTok): con el teléfono de pie la cámara se ajusta al ancho (se ve más mundo hacia arriba y abajo), el HUD baja su bloque izquierdo para dejar el reloj arriba, la barra del jefe va debajo del minimapa y el contador de FPS a la izquierda.
 - Menús en vertical: menú con rejilla de 3, Preparar en una sola columna que se desplaza entera, pausa, cartas, final y Gráficos apilados.

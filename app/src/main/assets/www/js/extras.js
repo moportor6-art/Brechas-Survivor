@@ -324,3 +324,14 @@ function dibujarEventoMapa() {   // tinte de pantalla (va después de dibujar el
   const c = EVENTOS_MAPA[J.evMapa.id].color; if (!c) return;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = c; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
 }
+
+// ─── v0.25: botón de cámara 🔍 (se mueve con Editar HUD). Cada toque aleja un paso; tras el más lejano vuelve a «Cerca».
+// Guarda el zoom de la orientación actual (horizontal y vertical recuerdan cada uno el suyo).
+function cambiarZoom() {
+  const k = esVertical() ? 'zoomV' : 'zoom', vals = ZOOMS.map(z => z[0]), i = vals.indexOf(zoomActual());
+  const nuevo = vals[(i <= 0 ? vals.length : i) - 1];   // hacia más lejos
+  ajustes[k] = nuevo; guardarAjustes(); redimensionar(); pintarBotonZoom(); sonar('select');
+  if (J) aviso('Cámara: ' + ZOOMS.find(z => z[0] === nuevo)[1]);
+}
+function pintarBotonZoom() { const b = document.getElementById('btn-zoom'); if (b) b.innerHTML = '🔍<small>' + zoomActual() + '</small>'; }
+addEventListener('resize', pintarBotonZoom);
