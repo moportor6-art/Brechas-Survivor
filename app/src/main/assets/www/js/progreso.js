@@ -110,7 +110,7 @@ function pantallaMejoras() {
     const n = perfil.mejoras[id] || 0, lleno = n >= M.max, precio = precioMejora(id, n);
     const b = document.createElement('button');
     b.className = 'carta mejora'; b.disabled = lleno || perfil.oro < precio;
-    b.innerHTML = `<b>${esc(M.nombre)}</b><small>Nivel ${n}/${M.max}</small><span>${esc(M.txt(Math.max(1, n)))}</span><em>${lleno ? 'Al máximo' : precio + ' oro'}</em>`;
+    b.innerHTML = `<div class="carta-ico"><img src="${urlIcono(ICONO_MEJ[id])}" alt=""></div><b>${esc(M.nombre)}</b><small>Nivel ${n}/${M.max}</small><span>${esc(M.txt(Math.max(1, n)))}</span><em>${lleno ? 'Al máximo' : precio + ' oro'}</em>`;
     b.onclick = () => { if (perfil.oro < precio || lleno) return; perfil.oro -= precio; perfil.mejoras[id] = n + 1; guardarPerfil(); sonar('op_reward'); pantallaMejoras(); };
     cont.appendChild(b);
   }
@@ -118,9 +118,9 @@ function pantallaMejoras() {
 }
 function pantallaLogros() {
   let h = '<h3>Misiones de hoy</h3>';
-  for (const m of misionesDeHoy()) { const M = MISIONES.find(x => x.id === m.id); h += `<li class="${m.hecha ? 'hecho' : ''}">${m.hecha ? '✔' : '○'} ${esc(M.txt(m.n))} <em>${M.oro} oro</em></li>`; }
+  for (const m of misionesDeHoy()) { const M = MISIONES.find(x => x.id === m.id); h += `<li class="${m.hecha ? 'hecho' : ''}"><img class="li-ico" src="${urlIcono('mission')}" alt="">${m.hecha ? '✔' : '○'} ${esc(M.txt(m.n))} <em>${M.oro} oro</em></li>`; }
   h += '<h3>Logros</h3>';
-  for (const l of LOGROS) h += `<li class="${perfil.logros[l.id] ? 'hecho' : ''}">${perfil.logros[l.id] ? '✔' : '○'} ${esc(l.txt)} <em>${l.oro} oro</em></li>`;
+  for (const l of LOGROS) h += `<li class="${perfil.logros[l.id] ? 'hecho' : ''}"><img class="li-ico" src="${urlIcono(ICONO_LOGRO[l.id] || 'record')}" alt="">${perfil.logros[l.id] ? '✔' : '○'} ${esc(l.txt)} <em>${l.oro} oro</em></li>`;
   $('logros-lista').innerHTML = h;
   pantalla('logros');
 }
@@ -130,15 +130,15 @@ const NOMBRES_ENEM = { zombi: 'Zombi', esqueleto: 'Esqueleto', goblin: 'Goblin',
   calabaza: 'Calabaza maldita', vampiro: 'Vampiro', jabali: 'Jabalí', frankenstein: 'Frankenstein' };
 function pantallaCompendio() {
   const C = perfil.comp, sec = (titulo, items) => `<h3>${titulo} · ${items.filter(i => i.ok).length}/${items.length}</h3><div class="comp">` +
-    items.map(i => `<div class="${i.ok ? '' : 'no'}">${i.hoja ? `<div class="mini" style="background-image:url(assets/pj/${i.hoja}.png)${i.ok ? '' : ';filter:brightness(0)'}"></div>` : ''}${i.ok ? esc(i.t) : '???'}${i.ok && i.n ? `<br><small>${i.n}</small>` : ''}</div>`).join('') + '</div>';
+    items.map(i => `<div class="${i.ok ? '' : 'no'}">${i.ico ? `<img class="comp-ico" src="${urlIcono(i.ico)}" alt=""${i.ok ? '' : ' style="filter:brightness(0)"'}>` : ''}${i.hoja ? `<div class="mini" style="background-image:url(assets/pj/${i.hoja}.png)${i.ok ? '' : ';filter:brightness(0)'}"></div>` : ''}${i.ok ? esc(i.t) : '???'}${i.ok && i.n ? `<br><small>${i.n}</small>` : ''}</div>`).join('') + '</div>';
   const els = Object.keys(ELEMENTOS), sin = [];
   for (let i = 0; i < els.length; i++) for (let k = i + 1; k < els.length; k++) { const key = [els[i], els[k]].sort().join('+');
     sin.push({ ok: C.sin[key], t: nombreSinergia(els[i], els[k]), n: ELEMENTOS[els[i]].nombre + ' + ' + ELEMENTOS[els[k]].nombre }); }
   $('compendio-lista').innerHTML =
     sec('Enemigos', Object.keys(ENEMIGOS).map(id => ({ ok: C.enem[id], t: NOMBRES_ENEM[id] || id, hoja: ENEMIGOS[id].hoja, n: C.enem[id] + ' derrotados' }))) +
     sec('Jefes', Object.keys(JEFES).filter(id => id !== 'eco').map(id => ({ ok: C.enem[id], t: JEFES[id].nombre, hoja: JEFES[id].hoja, n: C.enem[id] + ' veces' }))) +
-    sec('Habilidades', Object.keys(HABILIDADES).map(id => ({ ok: C.hab[id], t: HABILIDADES[id].nombre, n: ELEMENTOS[HABILIDADES[id].elem].nombre }))) +
-    sec('Evoluciones', Object.keys(EVOLUCIONES).map(id => ({ ok: C.evo[id], t: EVOLUCIONES[id].nombre, n: HABILIDADES[id].nombre }))) +
+    sec('Habilidades', Object.keys(HABILIDADES).map(id => ({ ok: C.hab[id], t: HABILIDADES[id].nombre, n: ELEMENTOS[HABILIDADES[id].elem].nombre, ico: ICONO_HAB[id] }))) +
+    sec('Evoluciones', Object.keys(EVOLUCIONES).map(id => ({ ok: C.evo[id], t: EVOLUCIONES[id].nombre, n: HABILIDADES[id].nombre, ico: ICONO_HAB[id] }))) +
     sec('Sinergias', sin);
   pantalla('compendio');
 }

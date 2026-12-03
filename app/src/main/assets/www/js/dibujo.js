@@ -55,8 +55,11 @@ function dibujar() {
       else if (e.eco) { ctx.filter = 'grayscale(1) brightness(1.35) drop-shadow(0 0 4px #9ab8ff)'; ctx.globalAlpha = 0.82; }
       dibujarPJ(e.hoja, e.x, e.y, e.dir, 1 + Math.floor(e.paso) % 8, e.escala);
       ctx.filter = 'none'; ctx.globalAlpha = 1;
-      if (e.veneno && e.veneno.t > 0) { ctx.fillStyle = ELEMENTOS.veneno.color; ctx.fillRect(e.x - 1, e.y - 52 * e.escala, 2, 2); }
-      if (e.lento > 0) { ctx.fillStyle = 'rgba(127,216,255,.35)'; ctx.fillRect(e.x - 8, e.y - 4, 16, 3); }
+      // estados sobre la cabeza: quemado, envenenado, ralentizado, atrapado
+      const est = [];
+      if (e.quema && e.quema.t > 0) est.push('st-burn'); if (e.veneno && e.veneno.t > 0) est.push('st-poison');
+      if (e.lento > 0) est.push('st-chill'); if (e.aturdido > 0) est.push('st-root');
+      est.forEach((n, i) => pintarIcono(n, e.x - est.length * 4 + i * 8, e.y - 50 * e.escala - 8, 8));
     }
   }
   // ataques
@@ -90,6 +93,14 @@ function portal(x, y, c) {
   for (let i = 0; i < 2; i++) particulas(x + azar(-14, 14), y - azar(0, 44), c, 1, 10);
 }
 function cofre(x, y) {
+  const im = imgIcono('treasure');
+  if (im.complete && im.naturalWidth) {   // cofre con tesoro (PokéBonk), con brillo que late
+    ctx.globalAlpha = 0.35 + Math.sin(J.tb * 5) * 0.2; ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(x, y - 8, 17, 10, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 11, 3.5, 0, 0, 6.28); ctx.fill();
+    ctx.drawImage(im, x - 13, y - 24 + Math.sin(J.tb * 3) * 0.8, 26, 26);
+    if (((J.tb * 1.5) % 2) < 0.15) { ctx.fillStyle = '#fff'; ctx.fillRect(x + 6, y - 22, 1, 4); ctx.fillRect(x + 4.5, y - 20.5, 4, 1); }
+    return;
+  }
   ctx.fillStyle = '#7a4a1e'; ctx.fillRect(x - 10, y - 14, 20, 14); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x - 10, y - 9, 20, 2); ctx.fillRect(x - 2, y - 11, 4, 5);
   ctx.strokeStyle = '#ffd84a'; ctx.globalAlpha = 0.5 + Math.sin(J.tb * 5) * 0.4; ctx.strokeRect(x - 12, y - 16, 24, 18); ctx.globalAlpha = 1;
 }
@@ -108,7 +119,8 @@ function marca(k) {
 
 // ── HUD (en pantalla) ──
 const hudTitulo = () => (J.mundo === 'pradera' ? reloj(J.t) : MUNDOS[J.mundo].nombre + (J.anom && J.anom !== 'estable' ? ' · ' + ANOMALIAS[J.anom].nombre + ' ' + '☠'.repeat(ANOMALIAS[J.anom].riesgo) : ''));
-const hudInfo = () => `Nv ${J.nivel}  ☠ ${J.kills}  ⟁ ${J.brechas}  ◉ ${Math.floor(J.oro)}`;
+const hudDatos = () => [['level', String(J.nivel)], ['map-boss', String(J.kills)], ['map-portal', String(J.brechas)], ['moneda', String(Math.floor(J.oro))]];
+const hudInfo = () => hudDatos().map(d => '00 ' + d[1]).join('  ');   // solo para medir el ancho (editor del HUD)
 function hud() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const W = innerWidth, p = J.p;
@@ -122,8 +134,9 @@ function hud() {
   ctx.strokeText(tt, W / 2, 28); ctx.fillText(tt, W / 2, 28);
   hudPiezaFin('reloj'); hudPieza('info');
   ctx.textAlign = 'left'; ctx.font = 'bold 12px monospace'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-  const info = hudInfo();
-  ctx.strokeText(info, 10, 26); ctx.fillText(info, 10, 26);
+  let ix = 10;   // nivel, bajas, brechas y oro, cada uno con su icono
+  for (const [n, v] of hudDatos()) { if (n === 'moneda') { const im = imgObj('moneda'); if (im.complete && im.naturalWidth) ctx.drawImage(im, ix, 15, 13, 13); } else pintarIcono(n, ix - 1, 13, 15);
+    ix += 15; ctx.strokeText(v, ix, 26); ctx.fillText(v, ix, 26); ix += ctx.measureText(v).width + 9; }
   hudPiezaFin('info'); hudPieza('vida');
   // vida
   ctx.fillStyle = '#3a0d14'; ctx.fillRect(10, 34, 140, 9); ctx.fillStyle = '#e8384f'; ctx.fillRect(10, 34, 140 * Math.max(0, p.vida / p.vidaMax), 9);
@@ -132,11 +145,11 @@ function hud() {
   hudPiezaFin('vida'); hudPieza('habilidades');
   // habilidades y objetos
   let x = 10;
-  for (const id in J.hab) { icono(x, 48, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id)); x += 22; }
+  for (const id in J.hab) { icono(x, 48, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id), ICONO_HAB[id]); x += 22; }
   hudPiezaFin('habilidades'); hudPieza('objetos');
   x = 10;
-  for (const id in J.obj) { icono(x, 70, '#8a8aa6', J.obj[id]); x += 22; }
-  for (const id of J.rel) { icono(x, 70, '#ffd84a', RELIQUIAS[id].icono); x += 22; }
+  for (const id in J.obj) { icono(x, 70, '#8a8aa6', J.obj[id], false, ICONO_OBJ[id]); x += 22; }
+  for (const id of J.rel) { icono(x, 70, '#c79bff', '', false, ICONO_REL[id]); x += 22; }
   hudPiezaFin('objetos');
   if (ajustes.dps && J.dpsLog) {
     hudPieza('dps');   // daño por segundo de los últimos 5 s
@@ -167,10 +180,12 @@ function hud() {
     hudPiezaFin('avisos');
   }
 }
-function icono(x, y, c, t, marco) {
-  ctx.fillStyle = '#0008'; ctx.fillRect(x, y, 20, 20); ctx.fillStyle = c; ctx.fillRect(x + 2, y + 2, 16, 16);
+// casilla del HUD: fondo con el color, el icono propio y el nivel abajo a la derecha (★ = evolucionada)
+function icono(x, y, c, t, marco, img) {
+  ctx.fillStyle = '#000a'; ctx.fillRect(x, y, 20, 20); ctx.fillStyle = c; ctx.globalAlpha = 0.45; ctx.fillRect(x + 1, y + 1, 18, 18); ctx.globalAlpha = 1;
+  if (img) pintarIcono(img, x + 1, y + 1, 18);
   if (marco) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, 18, 18); }
-  ctx.fillStyle = '#000'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(t, x + 10, y + 14);
+  if (t !== '' && t != null) { ctx.font = 'bold 9px monospace'; ctx.textAlign = 'right'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(t, x + 20, y + 20); ctx.fillStyle = t === '★' ? '#ffd84a' : '#fff'; ctx.fillText(t, x + 20, y + 20); }
 }
 function flecha(o, txt, c) {
   const sx = (o.x - cam.x) * ESC / DPR + innerWidth / 2, sy = (o.y - cam.y) * ESC / DPR + innerHeight / 2;

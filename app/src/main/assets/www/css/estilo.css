@@ -56,3 +56,7 @@ h2 { margin: 0 0 4px; color: #ffe27a; text-align: center; }
 .carta.traje em { color: #ffd84a; font-style: normal; font-weight: 700; font-size: 12px; } .carta.traje.puesto { border-color: #7dff6a; }
 #joy2 { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid #7fd8ff66; background: #7fd8ff1a; display: none; pointer-events: none; }
 .joy-pomo2 { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: #7fd8ff66; transform: translate(-50%, -50%); }
+.carta-ico { display: flex; align-items: center; gap: 4px; position: relative; height: 40px; } .carta-ico img { width: 40px; height: 40px; image-rendering: pixelated; }
+.carta-ico img.elem { width: 20px; height: 20px; position: absolute; left: 28px; bottom: -2px; } .carta-ico span { font-weight: 900; color: #ffd84a; }
+.carta-ico.evo img:first-child { filter: drop-shadow(0 0 4px #ffd84a); } .li-ico { width: 20px; height: 20px; vertical-align: middle; margin-right: 6px; image-rendering: pixelated; }
+.comp-ico { width: 32px; height: 32px; display: block; margin: 0 auto; image-rendering: pixelated; } .menu-ico { width: 22px; height: 22px; vertical-align: middle; margin-right: 8px; image-rendering: pixelated; }

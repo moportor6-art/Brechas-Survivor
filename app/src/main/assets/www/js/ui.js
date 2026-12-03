@@ -22,7 +22,7 @@ function carta(o) {
   if (o.tipo === 'evo') return { color: '#ffd84a', titulo: 'Evolución: ' + EVOLUCIONES[o.id].nombre, sub: hab(o.id).nombre + ' + ' + OBJETOS[EVOLUCIONES[o.id].obj].nombre, txt: EVOLUCIONES[o.id].desc };
   if (o.tipo === 'sin') return { color: el(o.a).color, color2: el(o.b).color, titulo: 'Sinergia: ' + nombreSinergia(hab(o.a).elem, hab(o.b).elem), sub: hab(o.a).nombre + ' + ' + hab(o.b).nombre,
     txt: 'Cada golpe suma el elemento de la otra, las dos pegan +30% y cada 4 s sale el ataque combinado.' };
-  if (o.tipo === 'rel') return { color: '#c79bff', titulo: RELIQUIAS[o.id].icono + ' ' + RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
+  if (o.tipo === 'rel') return { color: '#c79bff', titulo: RELIQUIAS[o.id].nombre, sub: 'Reliquia de brecha', txt: RELIQUIAS[o.id].desc };
   return { color: '#ff6b8a', titulo: 'Descanso', sub: '', txt: 'Vida al máximo y +10 de vida máxima.' };
 }
 function mostrarCartas(titulo, ops, alElegir) {
@@ -35,6 +35,11 @@ function mostrarCartas(titulo, ops, alElegir) {
     if (c.color2) b.style.background = `linear-gradient(135deg, ${c.color}33, ${c.color2}33), #1b1530`;
     b.innerHTML = `<b style="color:${c.color}">${esc(c.titulo)}</b><small>${esc(c.sub)}</small><span>${esc(c.txt)}</span>`;
     if (c.retrato) b.insertAdjacentHTML('afterbegin', `<div class="retrato" style="background-image:url(assets/pj/${c.retrato}.png)"></div>`);
+    else {   // icono propio (en las sinergias, los dos; en las habilidades, su elemento en la esquina)
+      const ics = o.tipo === 'sin' ? [ICONO_HAB[o.a], ICONO_HAB[o.b]] : [iconoDe(o)].filter(Boolean);
+      const el = (o.tipo === 'hab' || o.tipo === 'evo') && ICONO_ELEM[HABILIDADES[o.id].elem];
+      if (ics.length) b.insertAdjacentHTML('afterbegin', `<div class="carta-ico${o.tipo === 'evo' ? ' evo' : ''}">${ics.map(n => `<img src="${urlIcono(n)}" alt="">`).join(o.tipo === 'sin' ? '<span>+</span>' : '')}${el ? `<img class="elem" src="${urlIcono(el)}" alt="">` : ''}</div>`);
+    }
     b.onclick = () => { sonar('confirm'); pantalla(null); alElegir(o); if (J && J.modo === 'juego') pantalla(null); };   // al empezar, J recién existe: ahí aparecen ★ y II
     cont.appendChild(b);
   }
@@ -65,7 +70,7 @@ function empezar(p1 = null) {
   if (p1) return;
   const ex = $('cartas-extra'), m = perfil.maldicion;
   ex.innerHTML = `<button class="btn gris chico" id="x-coop">👥 Cooperativo local: ${modoCoop ? 'Sí' : 'No'}</button>` + (maldicionLibre()
-    ? `<span class="mald">☠ Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
+    ? `<span class="mald"><img class="menu-ico" src="${urlIcono('maldicion')}" alt="">Maldición <button class="btn gris chico" id="x-m-">−</button> <b>${m}</b> <button class="btn gris chico" id="x-m+">+</button>
        <small>${m ? `enemigos +${Math.round((MALD(m).vida - 1) * 100)}% vida, +${Math.round((MALD(m).dano - 1) * 100)}% daño · +${Math.round((MALD(m).oro - 1) * 100)}% oro` : 'sin maldición'}</small></span>`
     : '<small class="mald">☠ Maldiciones: vence al Rey de las brechas</small>');
   $('x-coop').onclick = () => { modoCoop = !modoCoop; sonar('select'); empezar(); };
@@ -79,12 +84,12 @@ function alPausar() {
   if (J.modo === 'pausa') return seguir();
   if (J.modo !== 'juego') return;
   J.modo = 'pausa'; sonar('pause'); guardarPartida();
-  const linea = (t, v) => `<li><b>${esc(t)}</b> ${esc(v)}</li>`;
+  const linea = (t, v, ic) => `<li>${ic ? `<img class="li-ico" src="${urlIcono(ic)}" alt="">` : ''}<b>${esc(t)}</b> ${esc(v)}</li>`;
   let h = '';
-  for (const id in J.hab) h += linea(J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre, J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel);
-  for (const id in J.obj) h += linea(OBJETOS[id].nombre, 'Nv ' + J.obj[id]);
-  for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre);
-  for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc);
+  for (const id in J.hab) h += linea(J.hab[id].evo ? EVOLUCIONES[id].nombre : HABILIDADES[id].nombre, J.hab[id].evo ? '★' : 'Nv ' + J.hab[id].nivel, ICONO_HAB[id]);
+  for (const id in J.obj) h += linea(OBJETOS[id].nombre, 'Nv ' + J.obj[id], ICONO_OBJ[id]);
+  for (const s of J.sin) h += linea('Sinergia ' + s.nombre, HABILIDADES[s.a].nombre + ' + ' + HABILIDADES[s.b].nombre, 'e-twin');
+  for (const id of J.rel) h += linea(RELIQUIAS[id].nombre, RELIQUIAS[id].desc, ICONO_REL[id]);
   $('pausa-lista').innerHTML = h;
   pantalla('pausa');
 }
@@ -113,7 +118,7 @@ function menu() {
   $('menu-oro').textContent = perfil.oro + ' oro';
   const pg = partidaGuardada();
   $('btn-continuar').style.display = pg ? '' : 'none';
-  if (pg) $('btn-continuar').textContent = `Continuar · ${PERSONAJES[pg.pj].nombre} ${reloj(pg.t)} · Nv ${pg.nivel}`;
+  if (pg) $('btn-continuar').innerHTML = `<img class="menu-ico" src="${urlIcono('map-portal')}" alt="">Continuar · ${esc(PERSONAJES[pg.pj].nombre)} ${reloj(pg.t)} · Nv ${pg.nivel}`;
   $('menu-records').textContent = r.partidas ? `Mejor: ${reloj(r.mejorTiempo || 0)} · ${r.mejorKills || 0} derrotados · ${r.victorias || 0} victorias` : '';
   pantalla('menu');
 }

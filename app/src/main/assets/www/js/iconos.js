@@ -1,0 +1,22 @@
+'use strict';
+// ─── Iconos: identidad para cada elemento, habilidad, objeto, reliquia, mejora y logro ───
+// Arte de las reliquias e iconos de PokéBonk (Charcher / JayElDragon), con permiso: assets/iconos.
+// (Se dejaron fuera los que tienen marcas de Pokémon.)
+const ICONO_ELEM = { fuego: 'st-burn', hielo: 'st-frozen', rayo: 'st-para', veneno: 'st-poison', sombra: 'st-curse', luz: 'st-stun', roca: 'map-rock', viento: 'st-pull', agua: 'st-wet' };
+const ICONO_HAB = {
+  bola_fuego: 'streak', esquirla: 'c-crystal', cadena: 'weather', nube: 'u-venom', cuchillas: 'c-feather', pilar: 'map-rock', lanza: 'l-star',
+  murcielagos: 'l-dragon', ola: 'c-shell', tajo: 'r-scythe', meteoro: 'r-meteor', escudo: 'r-aegis', flecha: 'target', esqueletos: 'map-boss',
+  torbellino: 'e-cyclone', dagas: 'c-fang', enredadera: 'st-root', cancion: 'e-whistle',
+};
+const ICONO_OBJ = { fuerza: 'c-knuckle', prisa: 'u-hourglass', alcance: 'research', botas: 'dash', corazon: 'st-charm', iman: 'c-lodestone', suerte: 'u-clover', armadura: 'st-shield' };
+const ICONO_REL = { corazon_brecha: 'rift', ojo_vacio: 'l-abyss', reloj_roto: 'l-clock', caliz: 'l-chalice', corona: 'e-crown', prisma: 'e-prism', espejo: 'u-mirror', ancla: 'u-scale', lupa: 'r-lens' };
+const ICONO_MEJ = { vigor: 'st-charm', poder: 'c-knuckle', celeridad: 'dash', sabiduria: 'research', fortuna: 'treasure', atraccion: 'c-lodestone', presteza: 'u-hourglass', segunda_vida: 'vela' };
+const ICONO_LOGRO = { primera: 'exp-flag', k500: 'map-boss', k3000: 'map-boss', k15000: 'map-boss', brecha1: 'map-portal', brecha10: 'map-portal', t5: 'u-hourglass', t10: 'u-hourglass',
+  rey: 'crown', cofres25: 'treasure', santuarios15: 'map-shrine', desafio3: 'map-challenge', nivel30: 'level', evo: 'blessing', sin: 'e-twin', maldito: 'maldicion',
+  eco: 'l-abyss', colosal: 'maldicion', invasor: 'map-cursed', comp: 'research' };
+const IMG_ICONO = {};
+const imgIcono = n => IMG_ICONO[n] || (IMG_ICONO[n] = Object.assign(new Image(), { src: 'assets/iconos/' + n + '.png' }));
+const urlIcono = n => 'assets/iconos/' + n + '.png';
+const iconoDe = o => (o.tipo === 'hab' || o.tipo === 'evo' ? ICONO_HAB[o.id] : o.tipo === 'obj' ? ICONO_OBJ[o.id] : o.tipo === 'rel' ? ICONO_REL[o.id] : o.tipo === 'cura' ? 'st-charm' : null);
+// dibuja un icono en el lienzo (si todavía no cargó, no dibuja nada)
+function pintarIcono(n, x, y, s) { const im = imgIcono(n); if (im.complete && im.naturalWidth) ctx.drawImage(im, x, y, s, s); }

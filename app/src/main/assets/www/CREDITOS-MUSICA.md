@@ -11,3 +11,7 @@ Convertidas a OGG para la app.
 ## Cristales y monedas
 
 `assets/objetos/gema_*.png` y `moneda.png`: sacados del port de PokéBonk de JayElDragon (poi_xp, xp_big, coins), con permiso; los colores verde y rosa son el mismo cristal recoloreado.
+
+## Iconos
+
+`assets/iconos/`: reliquias e iconos de interfaz de PokéBonk (Charcher / JayElDragon), con permiso. Se usan para elementos, habilidades, objetos, reliquias, mejoras, logros, estados de los enemigos, el cofre y el menú. Se dejaron fuera los que llevan marcas de Pokémon.

@@ -101,6 +101,13 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   en el teléfono con un joystick por mitad). Comparten nivel y objetos; cada uno tiene su vida, su habilidad y su ★.
 - **Balance:** Caminante, Maga, Pícaro y Bardo empezaban débiles; maldiciones algo más suaves.
 
+## v0.9.1 / v0.9.2 — identidad visual
+
+- Cristales de experiencia (azul, verde, rosa y dorado) y monedas con sprites de PokéBonk, con brillo, flote y destello.
+- Iconos propios para las 18 habilidades (con su elemento), 8 objetos, 9 reliquias, 8 mejoras, logros y misiones; en
+  el HUD, las cartas, la pausa, el compendio y el menú. Datos del HUD (nivel, bajas, brechas, oro) con icono.
+- Estados sobre los enemigos (quemado, envenenado, ralentizado, atrapado) y cofre con tesoro en vez de cajas de colores.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los
