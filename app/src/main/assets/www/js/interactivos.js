@@ -65,7 +65,7 @@ function activar(o) {
     J.codicia++;
     aviso('Codicia ' + J.codicia + ': más enemigos, más oro y experiencia'); sonar('shot_dark'); vfx('dark_impact_03', o.x, o.y - 30, 1.2);
   } else if (o.tipo === 'altar_jefe') {
-    const e = crearJefe(elegir(Object.keys(JEFES)), o.x, o.y - 70);
+    const e = crearJefe(elegir(Object.keys(JEFES).filter(k => k !== 'eco')), o.x, o.y - 70);
     e.altar = true; aviso('¡' + e.nombre + ' acepta el desafío!');
   } else if (o.tipo === 'mena') {
     const v = Math.round(azar(8, 15) * (1 + 0.3 * J.codicia));

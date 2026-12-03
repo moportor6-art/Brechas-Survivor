@@ -40,6 +40,51 @@ async function main() {
     if (!r[1]) fail.push(pj + ': su habilidad ' + r[0] + ' no derrotó a nadie');
     if (!r[2]) fail.push(pj + ': tiene la habilidad propia de otro');
   }
+  // definitiva de cada personaje: cargada, se lanza y no truena
+  for (const pj of ['caminante', 'maga', 'caballera', 'cazadora', 'nigromante', 'barbaro']) {
+    const r = await page.evaluate(async pj => {
+      nuevaPartida(pj); J.ult = 1;
+      for (let i = 0; i < 25; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 40, 140); crearEnemigo('zombi', x, y); }
+      await new Promise(r => setTimeout(r, 200)); definitiva(); await new Promise(r => setTimeout(r, 2500));
+      return [J.ult < 1, J.kills + (J.levantar > 0 || J.aliados.length ? 1 : 0)];
+    }, pj);
+    if (!r[0] || !r[1]) fail.push(pj + ': la definitiva no funcionó ' + r);
+  }
+  await shot('2c-definitiva');
+  // jefes nuevos: cada ataque propio se ejecuta sin errores
+  const pat = await page.evaluate(async () => {
+    nuevaPartida('caballera'); J.p.vida = J.p.vidaMax = 99999; const out = [];
+    for (const [id, pt] of [['lobo_escarcha', 'aullido'], ['rey_lagarto', 'cadena'], ['rey_lagarto', 'cristal'], ['jabali_ancestral', 'embestida']]) {
+      J.enem = []; const e = crearJefe(id, J.p.x + 90, J.p.y); e.def = Object.assign({}, e.def, { patrones: [pt] }); e.ia.t = 0;
+      await new Promise(r => setTimeout(r, 2600)); out.push(pt + ':' + (J.p.vida < 99999 || e.inmune !== undefined || pt === 'embestida'));
+      J.p.vida = 99999;
+    }
+    return out;
+  });
+  if (pat.some(x => x.endsWith('false'))) fail.push('ataques de jefe: ' + pat);
+  // anomalía, invasión y eco
+  const esp = await page.evaluate(async () => {
+    nuevaPartida('caminante'); J.p.vida = J.p.vidaMax = 99999; const o = {};
+    J.brechaIdx = 1; J.sigBrecha = 0; await new Promise(r => setTimeout(r, 300));
+    o.anom = !!(J.portal && J.portal.anom);
+    J.portal.v = 0.01; await new Promise(r => setTimeout(r, 300));   // la dejamos cerrar: invade
+    o.invasion = !!(J.jefe && J.jefe.invasor) && J.enem.length > 8;
+    J.jefe.vida = 1; golpear(J.jefe, 99, 'fuego'); o.invasorMuerto = J.stats.invasores === 1;
+    J.enem = []; J.brechas = 2; J.sigBrecha = 0; J.anomForzada = true;
+    perfil.eco = { pj: 'maga', nivel: 20, t: 600, habs: [['meteoro', 5, true], ['bola_fuego', 3, false]] };
+    for (let i = 0; i < 20 && !(J.portal && J.portal.mundo === 'eco'); i++) { J.portal = null; J.ecoVisto = false; J.sigBrecha = 0; await new Promise(r => setTimeout(r, 50)); }
+    J.p.x = J.portal.x; J.p.y = J.portal.y; await new Promise(r => setTimeout(r, 2200));
+    o.eco = J.mundo === 'eco' && J.jefe && J.jefe.eco && J.jefe.hoja === 'maga';
+    J.jefe.vida = 1; golpear(J.jefe, 99, 'fuego'); await new Promise(r => setTimeout(r, 100));
+    J.p.x = J.cofre.x; J.p.y = J.cofre.y; await new Promise(r => setTimeout(r, 300));
+    o.legado = J.modo === 'elegir' && /Legado/.test(document.getElementById('cartas').textContent);
+    document.querySelector('#cartas .carta').click(); o.vuelve = J.mundo === 'pradera' && !!J.hab.meteoro;
+    J.anom = 'oscuridad'; return o;
+  });
+  for (const k of ['anom', 'invasion', 'invasorMuerto', 'eco', 'legado', 'vuelve']) if (!esp[k]) fail.push('especiales: falla ' + k + ' ' + JSON.stringify(esp));
+  await page.evaluate(() => { pantallaCompendio(); }); await shot('2d-compendio');
+  if (!(await page.evaluate(() => /Sinergias/.test(document.getElementById('compendio-lista').textContent)))) fail.push('compendio vacío');
+  await page.evaluate(() => { pantalla(null); });
   await shot('2b-personajes');
   await page.evaluate(() => { delete window.mostrarSubida; });
   await page.evaluate(() => nuevaPartida('caminante')); await sleep(200);

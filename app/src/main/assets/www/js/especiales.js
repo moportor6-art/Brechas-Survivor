@@ -1,0 +1,128 @@
+'use strict';
+// ─── Lo propio de Brechas: anomalías, invasiones, el Eco del caído y las definitivas ───
+// Va después de juego.js; juego.js solo llama a estas funciones en sus puntos de enganche.
+
+// ── Anomalías ──
+function elegirAnomalia() {
+  if (J.brechaIdx === 0) return 'estable';   // la primera brecha siempre es normal
+  const ids = Object.keys(ANOMALIAS), total = ids.reduce((s, k) => s + ANOMALIAS[k].peso, 0);
+  let r = Math.random() * total;
+  for (const k of ids) if ((r -= ANOMALIAS[k].peso) < 0) return k;
+  return 'estable';
+}
+const anom = k => J.mundo !== 'pradera' && J.anom === k;
+// multiplicador de tiempo para enemigos dentro de la brecha
+const ritmoEnemigos = () => (anom('tiempo') ? 0.6 : anom('frenesi') ? 1.35 : 1);
+function anomaliaEnJefe(e) {
+  if (!anom('colosal')) return;
+  e.vida *= 1.7; e.vidaMax = e.vida; e.dano *= 1.25; e.escala *= 1.15; e.radio *= 1.15;
+}
+function anomaliaPaso(dt) {
+  if (anom('gravedad') && J.jefe) {   // te arrastra hacia el jefe
+    const dx = J.jefe.x - J.p.x, dy = J.jefe.y - J.p.y, l = Math.hypot(dx, dy) || 1;
+    if (l > 40) { J.p.x += dx / l * 38 * dt; J.p.y += dy / l * 38 * dt; enSuelo(J.p, 10); }
+    if (Math.random() < dt * 6) particulas(J.p.x, J.p.y - 10, '#9a5cff', 1, 40);
+  }
+}
+function explotarAlMorir(e) {
+  if (!anom('volatil') || e.jefe) return;
+  const x = e.x, y = e.y, dano = e.dano * 0.8;
+  J.marcas.push({ tipo: 'zona', x, y, r: 44, color: '#ffb02e', v: 0.5, max: 0.5 });
+  J.retrasos.push({ t: 0.5, fn: () => { vfx('fire_impact_01', x, y - 10, 0.7); sonar('op_boom', { vol: 0.3, min: 90 }); if (Math.hypot(J.p.x - x, J.p.y - y) < 44) tocarJugador({ dano, x, y }); } });
+}
+function premioAnomalia() {
+  const A = ANOMALIAS[J.anom || 'estable'];
+  if (!A.riesgo) return;
+  const v = Math.round(A.riesgo * 25 * (J.mulOro || 1));
+  J.oro += v; J.oroGanado = (J.oroGanado || 0) + v; texto(J.p.x, J.p.y - 70, `+${v} oro (${A.nombre})`, '#ffd84a', true);
+  if (A.riesgo >= 3) J.stats.anomalias = (J.stats.anomalias || 0) + 1;
+}
+function dibujarOscuridad() {
+  if (!anom('oscuridad')) return;
+  const p = J.p, g = ctx.createRadialGradient(p.x, p.y - 14, 60, p.x, p.y - 14, 190);
+  g.addColorStop(0, 'rgba(5,4,12,0)'); g.addColorStop(1, 'rgba(5,4,12,0.96)');
+  ctx.fillStyle = g; ctx.fillRect(p.x - 3000, p.y - 3000, 6000, 6000);
+}
+
+// ── Brecha ignorada: se desborda y su mundo invade la pradera ──
+function invasion(m) {
+  const M = MUNDOS[m], n = 8 + 3 * J.brechas;
+  for (let i = 0; i < n; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 230, 330); crearEnemigo(elegir(M.esbirros || ['esqueleto', 'goblin', 'zombi']), x, y, { vidaX: 1.3 }); }
+  if (!J.jefe && m !== 'eco') {
+    const [x, y] = puntoLibre(J.p.x, J.p.y, 250, 320), e = crearJefe(M.jefe, x, y);
+    e.vida *= 0.5; e.vidaMax = e.vida; e.invasor = true; e.nombre += ' (invasor)';
+  }
+  aviso('¡La brecha se desbordó! ' + M.nombre.replace('Brecha: ', '') + ' invade la pradera'); sonar('op_warn');
+  J.brechaIdx++;
+}
+
+// ── El Eco del caído ──
+function guardarEco() {
+  if (J.t < 120 || J.ecoActual) return;   // solo partidas de 2 minutos o más, y no el eco de un eco
+  perfil.eco = { pj: J.pj, nivel: J.nivel, t: Math.floor(J.t), habs: Object.keys(J.hab).map(id => [id, J.hab[id].nivel, J.hab[id].evo]) };
+}
+function patronesEco(E) {
+  const P = { proyectil: 'anillo', flecha: 'anillo', rayo: 'cadena', meteoro: 'cadena', tajo: 'cargar', torbellino: 'embestida', orbita: 'cargar',
+    invocar: 'invocar', escudo: 'cristal', aura: 'aullido' };
+  const s = new Set(E.habs.map(([id]) => P[(HABILIDADES[id] || {}).tipo] || 'saltar'));
+  if (s.size < 2) s.add('saltar');
+  return [...s];
+}
+function prepararEco(e) {
+  const E = perfil.eco, propia = PERSONAJES[E.pj].habilidad;
+  e.hoja = E.pj; e.eco = true; e.nombre = 'Eco de ' + PERSONAJES[E.pj].nombre;
+  e.vida *= 1 + E.nivel / 20; e.vidaMax = e.vida;
+  e.def = Object.assign({}, JEFES.eco, { elem: HABILIDADES[propia].elem, patrones: patronesEco(E) });
+  J.ecoActual = true;
+}
+function legadoEco() {   // al vencerlo: te deja su habilidad propia (si no es la tuya)
+  const id = PERSONAJES[perfil.eco.pj].habilidad;
+  J.stats.ecos = (J.stats.ecos || 0) + 1;
+  if (!J.hab[id]) J.legado = id;
+}
+
+// ── Definitivas ──
+function cargarDefinitiva(v) { if (J.ult < 1 && (J.ult = Math.min(1, J.ult + v)) >= 1) { sonar('op_achievement', { vol: 0.5 }); texto(J.p.x, J.p.y - 64, '★ Definitiva lista', '#ffd84a', true); } }
+function definitiva() {
+  if (!J || J.modo !== 'juego' || J.ult < 1) return;
+  J.ult = 0;
+  const p = J.p, base = 30 * (1 + J.bon.dano) * (1 + J.nivel * 0.08), D = DEFINITIVAS[J.pj];
+  sonar('op_evolve'); cam.temblor = 0.3; texto(p.x, p.y - 64, D.nombre + '!', '#ffd84a', true);
+  if (J.pj === 'caminante') {
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; vfx('wind_slash_01', p.x + Math.cos(a) * 70, p.y - 14 + Math.sin(a) * 70, 2, { rot: a }); }
+    vfx('wind_vortex_01', 0, 0, 1.6, { sigue: p, dy: -10 });
+    cerca(p.x, p.y - 10, 170, e => { golpear(e, base * 3, 'viento', 'ult'); if (!e.jefe) empujar(e, 40); });
+  } else if (J.pj === 'maga') {
+    for (let i = 0; i < 12; i++) J.retrasos.push({ t: i * 0.15, fn: () => {
+      const v = enPantallaVivos(), e = v[Math.floor(Math.random() * v.length)];
+      const x = e ? e.x : p.x + azar(-150, 150), y = e ? e.y : p.y + azar(-100, 100);
+      vfx('light_column_01', x, y + 4, 0.8);
+      J.retrasos.push({ t: 0.3, fn: () => { vfx('fire_impact_03', x, y - 10, 1.3); sonar('op_boom', { vol: 0.4, min: 60 }); cerca(x, y, 60, o => golpear(o, base * 2, 'fuego', 'ult')); } });
+    } });
+  } else if (J.pj === 'caballera') {
+    p.inv = 3; vfx('light_shield_01', 0, 0, 1.6, { sigue: p, dy: -20, pasadas: 6 }); anillo(p.x, p.y, 140, '#ffe27a', 0.6);
+    cerca(p.x, p.y, 140, e => { golpear(e, base, 'luz', 'ult'); if (!e.jefe) empujar(e, 80); });
+  } else if (J.pj === 'cazadora') {
+    for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28;
+      J.proy.push({ id: 'ult', x: p.x, y: p.y - 22, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, v: 1.2, dano: base * 1.5, elem: 'viento', flecha: true, perfora: 4, tam: 4, tocados: new Set() }); }
+    vfx('wind_impact_03', 0, 0, 1.4, { sigue: p, dy: -20 });
+  } else if (J.pj === 'nigromante') {
+    J.levantar = 6; vfx('dark_aura_01', 0, 0, 1.4, { sigue: p, dy: 6, pasadas: 5 });
+  } else if (J.pj === 'barbaro') {
+    J.furia = 6; vfx('fire_impact_03', 0, 0, 1.2, { sigue: p, dy: -20 });
+  }
+}
+let ultVisto = -1;
+function definitivaPaso(dt) {
+  cargarDefinitiva(dt / 90);
+  const c = Math.floor(J.ult * 100);   // botón ★: el borde se llena con la carga
+  if (c !== ultVisto) { ultVisto = c; const b = document.getElementById('btn-ult'); b.style.setProperty('--c', c); b.classList.toggle('lista', c >= 100); }   // también se carga poco a poco con el tiempo
+  if (J.furia > 0) { J.furia -= dt; curar(3 * dt); if (Math.random() < dt * 10) particulas(J.p.x, J.p.y - 20, '#ff5a2e', 1, 50); }
+  if (J.levantar > 0) J.levantar -= dt;
+}
+function levantarMuerto(e) {   // Ejército de muertos del Nigromante
+  if (!(J.levantar > 0) || e.jefe || J.aliados.length >= 30) return;
+  J.aliados.push({ x: e.x, y: e.y, v: 8, dano: 20 * (1 + J.nivel * 0.08), t: 0, paso: 0, dir: 'abajo', evo: false, id: 'ult' }); vfx('dark_charge_01', e.x, e.y - 20, 0.5);
+}
+window.usarDefinitiva = definitiva;
+addEventListener('keydown', e => { if (e.key === 'e' || e.key === 'E' || e.key === ' ') definitiva(); });

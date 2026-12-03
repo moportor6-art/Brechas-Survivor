@@ -123,6 +123,7 @@ const PERSONAJES = {
     req: { txt: 'Cierra 4 brechas en total', stat: 'brechas', n: 4 }, precio: 300 },
   barbaro: { nombre: 'Bárbaro', habilidad: 'torbellino', desc: '+25% daño y 120 de vida, pero -10% área.', vida: 120, bon: { dano: 0.25, area: -0.1 },
     req: { txt: 'Sobrevive 8 minutos', stat: 'mejorTiempo', n: 480 }, precio: 300 },
+  // (las definitivas van abajo, en DEFINITIVAS)
 };
 
 // Enemigos (hoja LPC en assets/pj). vida/daño/vel base; el tiempo los hace más fuertes
@@ -162,9 +163,9 @@ const JEFES = {
   minotauro: { nombre: 'Minotauro', hoja: 'minotauro', vida: 900, dano: 22, vel: 60, escala: 1.6, patrones: ['cargar', 'saltar'], elem: 'roca' },
   troll: { nombre: 'Troll del pantano', hoja: 'troll', vida: 1300, dano: 26, vel: 45, escala: 1.7, patrones: ['saltar', 'anillo'], elem: 'veneno' },
   liche: { nombre: 'Liche', hoja: 'liche', vida: 1100, dano: 20, vel: 50, escala: 1.4, patrones: ['anillo', 'invocar'], elem: 'sombra', esbirro: 'esqueleto' },
-  lobo_escarcha: { nombre: 'Lobo de escarcha', hoja: 'lobo_escarcha', vida: 1200, dano: 24, vel: 70, escala: 1.6, patrones: ['cargar', 'anillo'], elem: 'hielo', esbirro: 'lobo' },
-  rey_lagarto: { nombre: 'Rey lagarto de cristal', hoja: 'rey_lagarto', vida: 1500, dano: 26, vel: 55, escala: 1.6, patrones: ['anillo', 'saltar', 'invocar'], elem: 'rayo', esbirro: 'lagarto' },
-  jabali_ancestral: { nombre: 'Jabalí ancestral', hoja: 'jabali_ancestral', vida: 1600, dano: 30, vel: 62, escala: 1.7, patrones: ['cargar', 'saltar', 'invocar'], elem: 'viento', esbirro: 'jabali' },
+  lobo_escarcha: { nombre: 'Lobo de escarcha', hoja: 'lobo_escarcha', vida: 1200, dano: 24, vel: 70, escala: 1.6, patrones: ['cargar', 'aullido', 'anillo'], elem: 'hielo', esbirro: 'lobo' },
+  rey_lagarto: { nombre: 'Rey lagarto de cristal', hoja: 'rey_lagarto', vida: 1500, dano: 26, vel: 55, escala: 1.6, patrones: ['cadena', 'cristal', 'invocar'], elem: 'rayo', esbirro: 'lagarto' },
+  jabali_ancestral: { nombre: 'Jabalí ancestral', hoja: 'jabali_ancestral', vida: 1600, dano: 30, vel: 62, escala: 1.7, patrones: ['embestida', 'saltar', 'invocar'], elem: 'viento', esbirro: 'jabali' },
   caballero: { nombre: 'Caballero sin nombre', hoja: 'caballero', vida: 1700, dano: 30, vel: 64, escala: 1.5, patrones: ['cargar', 'anillo', 'invocar'], elem: 'sombra', esbirro: 'orco' },
 };
 
@@ -179,6 +180,32 @@ const MUNDOS = {
 MUNDOS.glaciar = { nombre: 'Brecha: Glaciar aullante', detalle: '#bfefff', jefe: 'lobo_escarcha', esbirros: ['lobo', 'esqueleto', 'rata'] };
 MUNDOS.cueva = { nombre: 'Brecha: Cueva de cristal', detalle: '#9fd8ff', jefe: 'rey_lagarto', esbirros: ['lagarto', 'rata', 'goblin'] };
 MUNDOS.santuario = { nombre: 'Brecha: Santuario olvidado', detalle: '#8be04e', jefe: 'jabali_ancestral', esbirros: ['jabali', 'goblin', 'lobo'] };
+// El Eco del caído: tu partida anterior vuelve como jefe (hoja, nombre y ataques salen de esa partida)
+JEFES.eco = { nombre: 'Eco del caído', hoja: 'caminante', vida: 1000, dano: 24, vel: 70, escala: 1.35, patrones: ['cargar', 'anillo'], elem: 'sombra', esbirro: 'esqueleto' };
+MUNDOS.eco = { nombre: 'Brecha: Eco del caído', detalle: '#b8c7ff', jefe: 'eco', esbirros: ['esqueleto', 'zombi', 'vampiro'], bioma: 'cripta' };
+
+// Anomalías: cada brecha puede venir alterada. Más riesgo = más premio (oro y una carta extra desde riesgo 2)
+const ANOMALIAS = {
+  estable:   { nombre: 'Estable', desc: 'Sin alteraciones.', color: '#c7c3d6', riesgo: 0, peso: 3 },
+  tiempo:    { nombre: 'Tiempo roto', desc: 'Todo va lento menos tú.', color: '#7fd8ff', riesgo: 0, peso: 1 },
+  horda:     { nombre: 'Horda', desc: 'El doble de esbirros.', color: '#ff9f5a', riesgo: 1, peso: 2 },
+  gravedad:  { nombre: 'Gravedad rota', desc: 'El jefe te arrastra hacia él.', color: '#9a5cff', riesgo: 1, peso: 2 },
+  oscuridad: { nombre: 'Oscuridad', desc: 'Solo ves a tu alrededor.', color: '#5a5f8a', riesgo: 2, peso: 2 },
+  frenesi:   { nombre: 'Frenesí', desc: 'Los enemigos van un 35% más rápido.', color: '#ff5a5a', riesgo: 2, peso: 2 },
+  volatil:   { nombre: 'Volátil', desc: 'Los enemigos explotan al morir.', color: '#ffb02e', riesgo: 2, peso: 2 },
+  colosal:   { nombre: 'Jefe colosal', desc: 'El jefe tiene +70% de vida y pega más fuerte.', color: '#ff2e6a', riesgo: 3, peso: 1 },
+};
+
 const ORDEN_BRECHAS = ['volcan', 'pantano', 'glaciar', 'cripta', 'cueva', 'santuario', 'ruinas'];
 
 const AJUSTES_PARTIDA = { duracion: 15 * 60, cadaBrecha: 150, brechaAbierta: 45, jefeFinal: 'caballero' };
+
+// Habilidad definitiva de cada personaje: se carga derrotando enemigos y se lanza con el botón ★ (o E / espacio)
+const DEFINITIVAS = {
+  caminante:  { nombre: 'Vendaval', desc: 'Ocho tajos a tu alrededor que barren a todos.' },
+  maga:       { nombre: 'Lluvia arcana', desc: 'Doce meteoritos sobre los enemigos de la pantalla.' },
+  caballera:  { nombre: 'Cúpula sagrada', desc: 'Invulnerable 3 s y una onda que aparta a todos.' },
+  cazadora:   { nombre: 'Andanada', desc: 'Treinta y seis flechas en todas direcciones.' },
+  nigromante: { nombre: 'Ejército de muertos', desc: 'Durante 6 s, cada enemigo que cae se levanta como esqueleto.' },
+  barbaro:    { nombre: 'Furia', desc: 'Durante 6 s: doble daño, +30% velocidad y regeneras vida.' },
+};

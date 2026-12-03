@@ -18,7 +18,8 @@ function nuevaPartida(pj = 'caminante', inicial = (PERSONAJES[pj] || PERSONAJES.
   Object.assign(J.bon, PJ.bon); J.p.vida = J.p.vidaMax = PJ.vida; J.armBase = PJ.armadura || 0;
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
   J.cosas = generarInteractivos(J.mapa.semilla);
-  J.oroGanado = 0; J.mulOro = 1;
+  perfil.comp.hab[J.inicial = inicial] = 1;
+  J.oroGanado = 0; J.mulOro = 1; J.ult = 0; J.furia = 0; J.levantar = 0; J.anom = null; J.legado = null; J.ecoActual = false;
   if (typeof aplicarMejoras === 'function') aplicarMejoras();   // mejoras permanentes (progreso.js)
 }
 
@@ -28,7 +29,7 @@ const st = {
   dano: () => 1 + nObj('fuerza') * OBJETOS.fuerza.val + J.bon.dano,
   cd: () => (1 - nObj('prisa') * OBJETOS.prisa.val - J.bon.cd) * (J.rel.has('reloj_roto') ? 0.8 : 1),
   area: () => 1 + nObj('alcance') * OBJETOS.alcance.val + J.bon.area,
-  vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel),
+  vel: () => J.p.vel * (1 + nObj('botas') * OBJETOS.botas.val + J.bon.vel) * (J.p.lento > 0 ? 0.55 : 1) * (J.furia > 0 ? 1.3 : 1),
   crit: () => 0.05 + nObj('suerte') * OBJETOS.suerte.val + (J.rel.has('lupa') ? 0.15 : 0) + J.bon.crit,
   critX: () => (J.rel.has('lupa') ? 2.5 : 2),
   iman: () => 42 * (1 + nObj('iman') * OBJETOS.iman.val + (J.bon.iman || 0)),
@@ -43,6 +44,8 @@ const sinergiaDe = id => J.sin.find(s => s.a === id || s.b === id);
 // ── Daño y efectos de elemento ──
 function golpear(e, dano, elem, id, opt = {}) {
   if (e.muerto) return;
+  if (e.inmune > 0) { if (Math.random() < 0.1) texto(e.x, e.y - 40 * e.escala, 'inmune', '#9fd8ff'); return; }
+  if (J.furia > 0) dano *= 2;
   const s = id && sinergiaDe(id);
   if (s) dano *= 1.3;
   let critP = st.crit() + (elem === 'luz' ? 0.1 : 0);
@@ -96,14 +99,18 @@ function matar(e) {
   sonar(e.jefe ? 'bossDown' : 'op_enemydie', { vol: e.jefe ? 1 : 0.28, min: e.jefe ? 0 : 70 });
   particulas(e.x, e.y - 14, e.jefe ? '#ffd84a' : '#c33', e.jefe ? 40 : 6);
   if (J.rel.has('caliz') && Math.random() < 0.05) curar(3);
+  if (!e.eco) perfil.comp.enem[e.tipo] = (perfil.comp.enem[e.tipo] || 0) + 1;   // compendio
+  explotarAlMorir(e); levantarMuerto(e); if (!e.jefe) cargarDefinitiva(1 / 45);
   if (e.jefe) {
     cam.temblor = 0.5; anillo(e.x, e.y, 120, '#ffd84a', 0.8);
     vfx('fire_impact_03', e.x, e.y - 24, 1.7); vfx('light_column_01', e.x, e.y + 6, 1.4); vfx(E2K[e.def.elem] + '_impact_01', e.x, e.y - 24, 1.5);
     if (e.final) return finPartida(true);
-    if (J.mundo !== 'pradera' || e.altar) J.cofre = { x: e.x, y: e.y };
+    if ((J.mundo !== 'pradera' && !e.invasor) || e.altar) J.cofre = { x: e.x, y: e.y };
+    if (e.eco) legadoEco();
+    if (e.invasor) { J.stats.invasores = (J.stats.invasores || 0) + 1; for (let i = 0; i < 10; i++) J.monedas.push({ x: e.x + azar(-30, 30), y: e.y + azar(-20, 20), v: 3 }); }
     if (e.altar) J.stats.desafios++;
     if (e.altar) for (let i = 0; i < 8; i++) J.monedas.push({ x: e.x + azar(-30, 30), y: e.y + azar(-20, 20), v: 4 });
-    J.jefe = null;
+    if (J.jefe === e) J.jefe = null;
     return;
   }
   J.gemas.push({ x: e.x, y: e.y, v: e.xp * (1 + 0.2 * J.codicia), atraida: false });
@@ -161,7 +168,7 @@ function moverEnemigos(dt) {
 }
 function tocarJugador(e) {
   const p = J.p;
-  if (J.rel.has('ancla') && !e.jefe) empujar(e, 24);
+  if (J.rel.has('ancla') && !e.jefe && e.vida !== undefined) empujar(e, 24);
   if (p.inv > 0) return;
   if (p.bloqueo > 0) { p.bloqueo--; p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
   const d = Math.max(1, e.dano - nObj('armadura') * OBJETOS.armadura.val - J.armBase);
@@ -190,6 +197,7 @@ function crearJefe(id, x, y, final = false) {
 function iaJefe(e, dt) {
   const p = J.p, ia = e.ia, dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
   ia.t -= dt;
+  if (e.inmune > 0) e.inmune -= dt;
   if (ia.fase === 'andar') {
     const v = e.vel * (e.lento > 0 ? 0.7 : 1); if (e.lento > 0) e.lento -= dt;
     e.x += dx / l * v * dt; e.y += dy / l * v * dt; e.paso += v * dt / 9; e.dir = dirDe(dx, dy);
@@ -200,12 +208,33 @@ function iaJefe(e, dt) {
       if (ia.patron === 'cargar') Object.assign(ia, { fase: 'aviso', t: 0.7, vx: dx / l, vy: dy / l });
       else if (ia.patron === 'saltar') { Object.assign(ia, { fase: 'aviso', t: 0.9, tx: p.x, ty: p.y }); J.marcas.push({ tipo: 'zona', x: p.x, y: p.y, r: 62, color: '#ff4a3a', v: 0.9, max: 0.9 }); }
       else if (ia.patron === 'anillo') { sonar('shot_nova', { vol: 0.7 }); disparosAnillo(e, 14); Object.assign(ia, { fase: 'andar', t: 2.6 }); }
+      else if (ia.patron === 'aullido') { sonar('op_warn', { vol: 0.7 }); vfx('ice_aura_01', 0, 0, 1.3, { sigue: e, dy: 0 }); J.marcas.push({ tipo: 'zona', x: e.x, y: e.y, r: 150, color: '#7fd8ff', v: 0.9, max: 0.9 }); Object.assign(ia, { fase: 'aviso', t: 0.9 }); }
+      else if (ia.patron === 'cadena') {   // rayos que caen donde estás, uno tras otro
+        sonar('op_thunder', { vol: 0.6 });
+        for (let i = 0; i < 5; i++) J.retrasos.push({ t: 0.3 * i, fn: () => {
+          const x = J.p.x + azar(-18, 18), y = J.p.y + azar(-14, 14);
+          J.marcas.push({ tipo: 'zona', x, y, r: 34, color: '#ffe14a', v: 0.5, max: 0.5 });
+          J.retrasos.push({ t: 0.5, fn: () => { vfx('thunder_strike_02', x, y + 6, 0.8); sonar('op_thunder', { vol: 0.4, min: 80 }); if (Math.hypot(J.p.x - x, J.p.y - y) < 34) tocarJugador(e); } });
+        } });
+        Object.assign(ia, { fase: 'andar', t: 3 });
+      }
+      else if (ia.patron === 'cristal') {   // se encierra en cristal: inmune mientras dispara
+        e.inmune = 2.2; sonar('break', { vol: 0.6 }); vfx('ice_impact_03', e.x, e.y - 20, 1.3); disparosAnillo(e, 10);
+        J.retrasos.push({ t: 1.1, fn: () => { if (!e.muerto) disparosAnillo(e, 12); } });
+        Object.assign(ia, { fase: 'andar', t: 3 });
+      }
+      else if (ia.patron === 'embestida') { sonar('op_warn', { vol: 0.6 }); vfx('rock_charge_01', 0, 0, 0.9 * e.escala, { sigue: e, dy: -30 * e.escala }); Object.assign(ia, { fase: 'aviso', t: 0.6, vx: dx / l, vy: dy / l, rep: 3 }); }
       else if (ia.patron === 'invocar') { sonar('shot_dark'); vfx('dark_impact_03', e.x, e.y - 20, 1.1); for (let i = 0; i < 4; i++) crearEnemigo(e.def.esbirro || 'esqueleto', e.x + azar(-60, 60), e.y + azar(-60, 60)); anillo(e.x, e.y, 70, '#9a5cff', 0.6); Object.assign(ia, { fase: 'andar', t: 3 }); }
     }
   } else if (ia.fase === 'aviso') {
     e.flash = 0.05;
     if (ia.t <= 0) {
-      if (ia.patron === 'cargar') Object.assign(ia, { fase: 'cargar', t: 0.75 });
+      if (ia.patron === 'cargar' || ia.patron === 'embestida') Object.assign(ia, { fase: 'cargar', t: ia.patron === 'embestida' ? 0.55 : 0.75 });
+      else if (ia.patron === 'aullido') {   // onda helada: daña y te ralentiza
+        vfx('ice_impact_03', e.x, e.y - 20, 2); anillo(e.x, e.y, 150, '#7fd8ff', 0.5); sonar('shot_ice');
+        if (Math.hypot(p.x - e.x, p.y - e.y) < 150) { tocarJugador(e); p.lento = 2; }
+        Object.assign(ia, { fase: 'andar', t: 2.4 });
+      }
       else { e.x = ia.tx; e.y = ia.ty; cam.temblor = 0.3; vfx('rock_impact_01', e.x, e.y - 10, 1.5); sonar('quake'); anillo(e.x, e.y, 62, '#ff4a3a', 0.4); particulas(e.x, e.y, '#c9a36b', 20, 140);
         if (Math.hypot(p.x - e.x, p.y - e.y) < 62) tocarJugador(e);
         Object.assign(ia, { fase: 'andar', t: 2.4 }); }
@@ -213,7 +242,10 @@ function iaJefe(e, dt) {
   } else if (ia.fase === 'cargar') {
     e.x += ia.vx * e.vel * 5 * dt; e.y += ia.vy * e.vel * 5 * dt; e.paso += 2; e.dir = dirDe(ia.vx, ia.vy);
     if (Math.random() < 0.5) particulas(e.x, e.y, '#c9a36b', 1, 30);
-    if (ia.t <= 0) Object.assign(ia, { fase: 'andar', t: 2.2 });
+    if (ia.t <= 0) {
+      if (ia.rep > 1) { ia.rep--; const ex = p.x - e.x, ey = p.y - e.y, el = Math.hypot(ex, ey) || 1; Object.assign(ia, { fase: 'aviso', t: 0.35, vx: ex / el, vy: ey / el }); }
+      else Object.assign(ia, { fase: 'andar', t: 2.2, rep: 0 });
+    }
   }
   if (l < e.radio + 12) tocarJugador(e);
   enSuelo(e, e.radio * 0.7);
@@ -411,7 +443,7 @@ function recoger(dt) {
 function opcionesNivel() {
   const ops = [];
   const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
-  for (const id in HABILIDADES) if ((!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
+  for (const id in HABILIDADES) if ((!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
   for (const id in OBJETOS) if (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ) ops.push({ tipo: 'obj', id });
   const out = [];
   while (out.length < 3 && ops.length) out.push(ops.splice(Math.floor(Math.random() * ops.length), 1)[0]);
@@ -425,6 +457,8 @@ function aplicarOpcion(o) {
   else if (o.tipo === 'sin') { J.stats.sinergias = (J.stats.sinergias || 0) + 1; sonar('fusion'); vfx(E2K[HABILIDADES[o.a].elem] + '_impact_01', 0, 0, 1.2, { sigue: J.p, dy: -20 }); vfx(E2K[HABILIDADES[o.b].elem] + '_impact_01', 0, 0, 0.9, { sigue: J.p, dy: -20 }); J.sin.push({ a: o.a, b: o.b, t: 1, nombre: nombreSinergia(HABILIDADES[o.a].elem, HABILIDADES[o.b].elem) }); }
   else if (o.tipo === 'rel') { sonar('op_reward'); J.rel.add(o.id); vfx('light_shield_01', 0, 0, 0.7, { sigue: J.p, dy: -20, pasadas: 2 }); }
   else if (o.tipo === 'cura') { J.p.vidaMax += 10; J.p.vida = J.p.vidaMax; }
+  const C = perfil.comp;   // compendio: lo descubierto queda para siempre
+  if (o.tipo === 'hab') C.hab[o.id] = 1; else if (o.tipo === 'evo') C.evo[o.id] = 1; else if (o.tipo === 'sin') C.sin[[HABILIDADES[o.a].elem, HABILIDADES[o.b].elem].sort().join('+')] = 1;
   anillo(J.p.x, J.p.y, 60, '#ffe27a', 0.5);
 }
 
@@ -433,34 +467,38 @@ function brechas(dt) {
   if (J.mundo !== 'pradera') return;
   if (!J.portal && J.t >= J.sigBrecha && !J.final) {
     const [x, y] = puntoLibre(J.p.x, J.p.y, 150, 230);
-    J.portal = { x, y, v: AJUSTES_PARTIDA.brechaAbierta, mundo: ORDEN_BRECHAS[J.brechaIdx % ORDEN_BRECHAS.length] };
-    aviso('¡Se abrió una brecha! Entra antes de que se cierre'); sonar('rift');
+    const eco = perfil.eco && !J.ecoVisto && J.brechas >= 2 && Math.random() < 0.5;
+    if (eco) J.ecoVisto = true;
+    J.portal = { x, y, v: AJUSTES_PARTIDA.brechaAbierta, mundo: eco ? 'eco' : ORDEN_BRECHAS[J.brechaIdx % ORDEN_BRECHAS.length], anom: eco ? 'estable' : elegirAnomalia() };
+    const A = ANOMALIAS[J.portal.anom];
+    aviso(eco ? '¡Tu eco te espera en una brecha!' : A.riesgo || J.portal.anom !== 'estable' ? `¡Brecha con anomalía: ${A.nombre}! ${A.desc}` : '¡Se abrió una brecha! Entra antes de que se cierre'); sonar('rift');
   }
   if (J.portal) {
     J.portal.v -= dt;
     if (Math.hypot(J.p.x - J.portal.x, J.p.y - J.portal.y) < 24) return entrarBrecha();
-    if (J.portal.v <= 0) { J.portal = null; J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha; aviso('La brecha se cerró…'); }
+    if (J.portal.v <= 0) { const m = J.portal.mundo; J.portal = null; J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha; invasion(m); }
   }
 }
 function entrarBrecha() {
   sonar('descend');
-  const m = J.portal.mundo;
+  const m = J.portal.mundo; J.anom = J.portal.anom || 'estable';
   J.guardado = { enem: J.enem, gemas: J.gemas, monedas: J.monedas, x: J.p.x, y: J.p.y, mapa: J.mapa };
   J.monedas = [];
   J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.portal = null;
-  J.mundo = m; J.mapa = generarMapa(J.mapa.semilla + '|' + m + J.brechaIdx, m);
+  J.mundo = m; J.mapa = generarMapa(J.mapa.semilla + '|' + m + J.brechaIdx, MUNDOS[m].bioma || m);
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
   for (const a of J.aliados) { a.x = J.p.x + azar(-20, 20); a.y = J.p.y + azar(-10, 10); }
   J.brechaT = 1.2; J.esbirrosT = 6;
-  aviso(MUNDOS[m].nombre);
+  aviso(MUNDOS[m].nombre + (J.anom !== 'estable' ? ' · ' + ANOMALIAS[J.anom].nombre : ''));
 }
 function enBrecha(dt) {
-  if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) crearJefe(MUNDOS[J.mundo].jefe, J.mapa.jefe[0], J.mapa.jefe[1]);
+  if (J.brechaT > 0 && (J.brechaT -= dt) <= 0) { const e = crearJefe(MUNDOS[J.mundo].jefe, J.mapa.jefe[0], J.mapa.jefe[1]); if (J.mundo === 'eco') prepararEco(e); anomaliaEnJefe(e); }
   if (J.jefe && (J.esbirrosT -= dt) <= 0) {   // unos pocos esbirros para ir sumando experiencia
-    J.esbirrosT = 5;
-    for (let i = 0; i < 3; i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(MUNDOS[J.mundo].esbirros || ['esqueleto', 'goblin', 'zombi']), x, y); }
+    J.esbirrosT = anom('horda') ? 3 : 5;
+    for (let i = 0; i < (anom('horda') ? 6 : 3); i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(MUNDOS[J.mundo].esbirros || ['esqueleto', 'goblin', 'zombi']), x, y); }
   }
-  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
+  anomaliaPaso(dt);
+  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(opcionesRecompensa()); }
 }
 function opcionesRecompensa() {
   const evo = Object.keys(J.hab).filter(id => J.hab[id].nivel >= MAX_NIVEL && !J.hab[id].evo && nObj(EVOLUCIONES[id].obj) > 0).map(id => ({ tipo: 'evo', id }));
@@ -470,14 +508,16 @@ function opcionesRecompensa() {
   const out = [];
   for (const lista of [evo, sin, rel]) if (lista.length) out.push(lista.splice(Math.floor(Math.random() * lista.length), 1)[0]);
   const resto = [...evo, ...sin, ...rel];
-  while (out.length < 3 && resto.length) out.push(resto.splice(Math.floor(Math.random() * resto.length), 1)[0]);
+  const cuantas = J.mundo !== 'pradera' && ANOMALIAS[J.anom || 'estable'].riesgo >= 2 ? 4 : 3;
+  if (J.mundo === 'eco' && J.legado) out.unshift({ tipo: 'hab', id: J.legado, legado: true });
+  while (out.length < cuantas && resto.length) out.push(resto.splice(Math.floor(Math.random() * resto.length), 1)[0]);
   if (!out.length) out.push({ tipo: 'cura' });
   return out;
 }
 function salirBrecha() {
   const g = J.guardado;
   J.enem = g.enem; J.gemas = g.gemas; J.monedas = g.monedas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
-  J.mundo = 'pradera'; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
+  J.mundo = 'pradera'; J.anom = null; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
   J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha;
   aviso('Vuelves a la Pradera de Valdren');
   for (const a of J.aliados) { a.x = J.p.x + azar(-20, 20); a.y = J.p.y + azar(-10, 10); }
@@ -492,6 +532,8 @@ function paso(dt) {
   if (dx || dy) { p.x += dx * st.vel() * dt; p.y += dy * st.vel() * dt; p.paso += st.vel() * dt / 9; p.dir = dirDe(dx, dy); p.fx = dx; p.fy = dy; }
   enSuelo(p, 10);
   if (p.inv > 0) p.inv -= dt;
+  if (p.lento > 0) p.lento -= dt;
+  definitivaPaso(dt);
   const reg = nObj('corazon') * OBJETOS.corazon.val / 40;
   if (reg) curar(reg * dt);
   cam.x += (p.x - cam.x) * Math.min(1, dt * 8); cam.y += (p.y - cam.y) * Math.min(1, dt * 8);
@@ -504,7 +546,7 @@ function paso(dt) {
     brechas(dt);
   } else enBrecha(dt);
   llenarRejilla(J.enem);
-  moverEnemigos(dt);
+  moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
   aliados(dt);

@@ -61,6 +61,19 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
   olvidado (Jabalí ancestral); enemigos nuevos rata, lagarto, calabaza, vampiro (se cura al morder), jabalí y
   Frankenstein, y esbirros propios en cada brecha.
 
+## v0.7 — lo propio de Brechas
+
+- **Anomalías:** cada brecha puede venir alterada (Tiempo roto, Horda, Gravedad rota, Oscuridad, Frenesí, Volátil,
+  Jefe colosal). El portal se tiñe y avisa el riesgo (☠). Más riesgo = más oro y, desde ☠☠, una carta extra.
+- **Invasión:** si dejas que una brecha se cierre, su mundo invade la pradera con esbirros y su jefe debilitado.
+- **Eco del caído:** tu partida anterior (de 2 min o más) aparece como jefe en una brecha especial, con su personaje y
+  ataques sacados de sus habilidades. Al vencerlo te deja su habilidad propia como *Legado*.
+- **Definitivas:** botón ★ (o E / espacio), se carga derrotando enemigos: Vendaval, Lluvia arcana, Cúpula sagrada,
+  Andanada, Ejército de muertos y Furia.
+- **Jefes con ataques propios:** Lobo (aullido helado que ralentiza), Rey lagarto (cadena de rayos y coraza de
+  cristal inmune), Jabalí (triple embestida).
+- **Compendio:** enemigos, jefes, habilidades, evoluciones y las 36 sinergias que vas descubriendo. 4 logros nuevos.
+
 ## Cómo está hecho
 
 - `app/src/main/assets/www/`: el juego (HTML + JS sin dependencias). `js/datos.js` tiene todo el contenido y los
@@ -73,7 +86,7 @@ se abre una **brecha** a otro mundo: entras, vences a su jefe y vuelves con una 
 
 ## Pendiente (siguientes fases)
 
-Música (pendiente de confirmar procedencia), patrones de ataque propios para los jefes nuevos.
+Música (pendiente de confirmar procedencia).
 
 ## Créditos
 

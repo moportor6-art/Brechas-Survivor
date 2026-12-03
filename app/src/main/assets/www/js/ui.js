@@ -6,14 +6,14 @@ const REC_KEY = 'brechas.records';
 let records = {};
 try { records = JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch (e) { records = {}; }
 
-function pantalla(id) { for (const el of document.querySelectorAll('.pantalla')) el.style.display = el.id === id ? 'flex' : 'none'; $('btn-pausa').style.display = id ? 'none' : 'block'; }
+function pantalla(id) { for (const el of document.querySelectorAll('.pantalla')) el.style.display = el.id === id ? 'flex' : 'none'; $('btn-pausa').style.display = $('btn-ult').style.display = id || !J ? 'none' : 'block'; }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function carta(o) {
   const hab = (id) => HABILIDADES[id], el = id => ELEMENTOS[HABILIDADES[id].elem];
   if (o.tipo === 'hab') {
     const n = J && J.hab[o.id] ? J.hab[o.id].nivel : 0;
-    return { color: el(o.id).color, titulo: hab(o.id).nombre, sub: n ? `Nivel ${n} → ${n + 1}` : `Nueva · ${el(o.id).nombre}`, txt: hab(o.id).desc + ' ' + el(o.id).efecto + '.' };
+    return { color: el(o.id).color, titulo: hab(o.id).nombre, sub: o.legado ? 'Legado del eco · ' + el(o.id).nombre : n ? `Nivel ${n} → ${n + 1}` : `Nueva · ${el(o.id).nombre}`, txt: hab(o.id).desc + ' ' + el(o.id).efecto + '.' };
   }
   if (o.tipo === 'pj') { const P = PERSONAJES[o.id], H = HABILIDADES[P.habilidad], abierto = desbloqueado(o.id);
     return { color: abierto ? ELEMENTOS[H.elem].color : '#6b6680', titulo: (abierto ? '' : '🔒 ') + P.nombre, retrato: o.id,
@@ -109,7 +109,7 @@ function opciones() {
 window.psBack = function () {
   if (J && J.modo === 'juego') { alPausar(); return 'ok'; }
   if (J && J.modo === 'pausa') { seguir(); return 'ok'; }
-  if (['opciones', 'mejoras', 'logros'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
+  if (['opciones', 'mejoras', 'logros', 'compendio'].some(id => $(id).style.display === 'flex')) { menu(); return 'ok'; }
   if ($('menu').style.display === 'flex') return 'exit';
   if (J && J.modo === 'fin') { alMenu(); return 'ok'; }
   return 'ok';
@@ -146,6 +146,8 @@ $('btn-op-volver').onclick = menu;
 $('btn-op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
 $('btn-op-reset').onclick = () => NATIVO && NATIVO.updReset();
 $('btn-pausa').onclick = alPausar;
+$('btn-ult').onpointerdown = e => { e.preventDefault(); e.stopPropagation(); definitiva(); };
+$('btn-compendio').onclick = pantallaCompendio;
 $('btn-seguir').onclick = seguir;
 $('btn-salir').onclick = alMenu;
 $('btn-fin').onclick = alMenu;

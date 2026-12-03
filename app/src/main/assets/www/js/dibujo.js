@@ -23,7 +23,7 @@ function dibujar() {
   dibujarMapa();   // suelo, orilla, decoración y obstáculos generados (mundo.js)
   for (const k of J.marcas) if (k.tipo === 'zona') { ctx.fillStyle = k.color; ctx.globalAlpha = 0.25 + 0.25 * (1 - k.v / k.max); ctx.beginPath(); ctx.ellipse(k.x, k.y, k.r, k.r * 0.7, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
   for (const g of J.gemas) { ctx.fillStyle = g.v >= 10 ? '#ff5c8a' : g.v >= 3 ? '#6cff8f' : '#6fd0ff'; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 3, 4, 6); }
-  if (J.portal) portal(J.portal.x, J.portal.y, MUNDOS[J.portal.mundo].detalle);
+  if (J.portal) portal(J.portal.x, J.portal.y, J.portal.anom && J.portal.anom !== 'estable' ? ANOMALIAS[J.portal.anom].color : MUNDOS[J.portal.mundo].detalle);
   if (J.cofre) cofre(J.cofre.x, J.cofre.y);
   for (const id in J.hab) if (J.hab[id].r) {   // aura (nube tóxica): suelo teñido + aura KanaWorks
     ctx.fillStyle = ELEMENTOS[HABILIDADES[id].elem].color; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.ellipse(J.p.x, J.p.y - 8, J.hab[id].r, J.hab[id].r * 0.75, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
@@ -49,8 +49,10 @@ function dibujar() {
       dibujarPJ(J.pj, e.x, e.y, e.dir, anda ? 1 + Math.floor(e.paso) % 8 : 0);
     } else {
       if (e.flash > 0) ctx.filter = 'brightness(2.5)';
+      else if (e.inmune > 0) ctx.filter = 'hue-rotate(170deg) brightness(1.5) drop-shadow(0 0 4px #9fd8ff)';
+      else if (e.eco) { ctx.filter = 'grayscale(1) brightness(1.35) drop-shadow(0 0 4px #9ab8ff)'; ctx.globalAlpha = 0.82; }
       dibujarPJ(e.hoja, e.x, e.y, e.dir, 1 + Math.floor(e.paso) % 8, e.escala);
-      if (e.flash > 0) ctx.filter = 'none';
+      ctx.filter = 'none'; ctx.globalAlpha = 1;
       if (e.veneno && e.veneno.t > 0) { ctx.fillStyle = ELEMENTOS.veneno.color; ctx.fillRect(e.x - 1, e.y - 52 * e.escala, 2, 2); }
       if (e.lento > 0) { ctx.fillStyle = 'rgba(127,216,255,.35)'; ctx.fillRect(e.x - 8, e.y - 4, 16, 3); }
     }
@@ -63,6 +65,7 @@ function dibujar() {
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
   for (const k of J.marcas) marca(k);
+  dibujarOscuridad();
   for (const q of J.parts) { ctx.globalAlpha = Math.min(1, q.v * 2); ctx.fillStyle = q.color; ctx.fillRect(q.x, q.y, q.r, q.r); }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -107,7 +110,7 @@ function hud() {
   ctx.fillStyle = '#1b1530'; ctx.fillRect(0, 0, W, 8);
   ctx.fillStyle = '#6fd0ff'; ctx.fillRect(0, 0, W * Math.min(1, J.xp / J.xpSig), 8);
   ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-  const tt = J.mundo === 'pradera' ? reloj(J.t) : MUNDOS[J.mundo].nombre;
+  const tt = J.mundo === 'pradera' ? reloj(J.t) : MUNDOS[J.mundo].nombre + (J.anom && J.anom !== 'estable' ? ' · ' + ANOMALIAS[J.anom].nombre + ' ' + '☠'.repeat(ANOMALIAS[J.anom].riesgo) : '');
   ctx.strokeText(tt, W / 2, 28); ctx.fillText(tt, W / 2, 28);
   ctx.textAlign = 'left'; ctx.font = 'bold 12px monospace';
   const info = `Nv ${J.nivel}  ☠ ${J.kills}  ⟁ ${J.brechas}  ◉ ${Math.floor(J.oro)}`;
@@ -136,7 +139,7 @@ function hud() {
     ctx.textAlign = 'center'; ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#fff'; ctx.fillText(jf.nombre, W / 2, 64);
   }
   // flecha al portal
-  if (J.portal) flecha(J.portal, `Brecha ${Math.ceil(J.portal.v)}s`, MUNDOS[J.portal.mundo].detalle);
+  if (J.portal) { const A = ANOMALIAS[J.portal.anom || 'estable']; flecha(J.portal, J.portal.mundo === 'eco' ? `Eco ${Math.ceil(J.portal.v)}s` : `Brecha ${Math.ceil(J.portal.v)}s` + (J.portal.anom !== 'estable' ? ' · ' + A.nombre + ' ' + '☠'.repeat(A.riesgo) : ''), J.portal.anom !== 'estable' ? A.color : MUNDOS[J.portal.mundo].detalle); }
   if (J.cofre) flecha(J.cofre, 'Cofre', '#ffd84a');
   if (J.aviso) {
     ctx.globalAlpha = Math.min(1, J.aviso.v); ctx.textAlign = 'center'; ctx.font = 'bold 16px monospace';
