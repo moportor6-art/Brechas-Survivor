@@ -54,6 +54,9 @@ EFECTOS = {
     'golpe_pesado': ('melee/heavy-cleave', {}, 2, 0.5, 1.1),
     'contundente': ('impacts/blunt-hit', {}, 1, 0.35, 0.7),
     'orbe': ('arcane/arcane-orb', {}, 3, None, 0.35),
+    # v0.40: cofres (el primer cuadro es el cofre cerrado; al recogerlo se abre) y haz de botín
+    'cofre': ('pickups/chest-open', {}, 3, 1.4, 2.4),
+    'botin': ('pickups/loot-beam', {'palette': ORO}, 3, None, 0.55),
 }
 
 def main():

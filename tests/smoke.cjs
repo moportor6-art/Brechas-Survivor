@@ -641,6 +641,24 @@ async function main() {
     J.hab = {}; return o;
   });
   for (const [k, v] of Object.entries(v39)) if (!v) fail.push('v0.39: ' + k);
+  // v0.40: rebote, alcance del bumerán, mejoras de alcance/rebote y cofres más grandes
+  const v40 = await page.evaluate(async () => {
+    const o = {}, espera = ms => new Promise(r => setTimeout(r, ms));
+    perfil.mapa = 'pradera'; nuevaPartida('caballera'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9; J.hab = {};
+    for (const e of J.enem) e.muerto = true; J.enem = [];
+    const lejos = crearEnemigo('zombi', J.p.x + 240, J.p.y); lejos.vida = lejos.vidaMax = 1e6; lejos.vel = 0;
+    const otros = [0, 1, 2].map(i => { const e = crearEnemigo('zombi', J.p.x + 240 + (i + 1) * 60, J.p.y + (i % 2 ? 50 : -50)); e.vida = e.vidaMax = 1e6; e.vel = 0; return e; });
+    J.hab = { escudo_arrojadizo: { nivel: 1, t: 0, evo: false } }; let minReb = 9;
+    for (let k = 0; k < 15; k++) { await espera(100); for (const q of J.proy) if (q.id === 'escudo_arrojadizo') minReb = Math.min(minReb, q.rebotes); }
+    J.hab = {}; o.llega = lejos.vida < 1e6; o.rebota = minReb <= 1;   // (los monstruos que siguen saliendo también reciben rebotes)
+    perfil.mejoras.alcance_proy = 5; o.alcance = Math.abs(st.alcanceProy() - 1.5) < 1e-6; perfil.mejoras.alcance_proy = 0;
+    perfil.mejoras.rebote = 1; J.proy.push({ id: 't', x: 0, y: 0, vx: 0, vy: 0, v: 1, dano: 0, elem: 'fuego', tam: 1, perfora: 0, radio: 0, tocados: new Set() });
+    await espera(100); o.reboteMejora = J.proy.some(q => q.id === 't' && q.rebotes === 1); perfil.mejoras.rebote = 0;
+    o.cofrePfx = pfxListo('cofre') && pfxListo('botin');
+    soltarObjeto(J.p.x + 20, J.p.y, 'cofrecito'); await espera(100); J.p.x += 20; await espera(200); o.cofreAbre = (J.pfx || []).some(f => f.k === 'cofre');
+    return o;
+  });
+  for (const [k, v] of Object.entries(v40)) if (!v) fail.push('v0.40: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

@@ -28,7 +28,14 @@ function pfxBucle(k, x, y, rot = 0, fase = 0, s = 1, voltear = false) {
 const PFX_BUCLES = { calavera_aullante: ['calavera'], murcielagos: ['murcielago'], halcon: ['halcon'], bola_fuego: ['bola_fuego'], esquirla: ['esquirla'], nube: ['nube'],
   aura_sagrada: ['escudo_divino'], grimorio: ['orbe'], haz: ['haz_lunar'], lanza: ['haz_oro'], disparo_perforante: ['haz_oro'], pilar: ['espiga'], enredadera: ['liana'] };
 function precargarPfx() {
+  imgPfx('cofre'); imgPfx('botin');   // cofres (v0.40)
   for (const id in J.hab) { if (PFX_LANZAR[id]) imgPfx(PFX_LANZAR[id]); if (PFX_GOLPE[id]) imgPfx(PFX_GOLPE[id]); for (const k of PFX_BUCLES[id] || []) imgPfx(k); }
+}
+// cofre de pixelfx: cerrado (primer cuadro), con haz dorado encima para verlo de lejos
+function cofrePfx(x, y, s = 1) {
+  if (!pfxListo('cofre')) return false;
+  if (pfxListo('botin')) { ctx.globalAlpha = 0.75; pfxBucle('botin', x, y + 2, 0, x * 0.01, s); ctx.globalAlpha = 1; }
+  return cuadroPfx('cofre', 0, x, y + 4 + Math.sin(J.tb * 3) * 0.8, s);
 }
 function dibujarPfx() {
   precargarPfx();

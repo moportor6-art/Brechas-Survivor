@@ -19,6 +19,7 @@ function dirApunte(p, r) {
   return l ? [dx / l, dy / l] : [1, 0];
 }
 function apuntar(p, r) {
+  r *= st.alcanceProy();   // mejora Alcance
   const mira = typeof MANDO !== 'undefined' && MANDO.mira && MANDO.mira[0];
   if (mira && (mira[0] || mira[1])) return { x: p.x + mira[0] * 100, y: p.y + mira[1] * 100 };   // stick derecho: apuntas tú
   const m = ajustes.apuntado || 'auto', l = Math.hypot(p.fx, p.fy);

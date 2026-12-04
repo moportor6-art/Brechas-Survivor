@@ -127,6 +127,7 @@ function portal(x, y, c) {
   for (let i = 0; i < 2; i++) particulas(x + azar(-14, 14), y - azar(0, 44), c, 1, 10);
 }
 function cofre(x, y) {
+  if (cofrePfx(x, y, 1.1)) return;   // cofre de jefe: más grande, de pixelfx (v0.40)
   const im = imgIcono('treasure');
   if (im.complete && im.naturalWidth) {   // cofre con tesoro (PokéBonk), con brillo que late
     ctx.globalAlpha = 0.35 + Math.sin(J.tb * 5) * 0.2; ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(x, y - 8, 17, 10, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;

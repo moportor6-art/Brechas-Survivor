@@ -342,6 +342,12 @@ def talisman_ic():   # talismán con burbuja de barrera
     g = lienzo(); sombrear(g, lambda x, y: elipse(16, 16, 13, 13)(x, y) and not elipse(16, 16, 11, 11)(x, y), 16, 16, 13, 13, 'aAL')
     sombrear(g, poligono([(16, 8), (22, 16), (16, 24), (10, 16)]), 16, 16, 6, 8, 'bBC'); contorno(g); pon(g, [(15, 11), (14, 13)], 'L'); return g
 
+def rebote_ic():   # proyectil que rebota en zigzag entre dos golpes
+    g = lienzo()
+    for (x0, y0, x1, y1) in [(3, 26, 12, 8), (12, 8, 21, 24), (21, 24, 28, 6)]: linea(g, x0, y0, x1, y1, 'a', 2)
+    for cx, cy in [(12, 8), (21, 24)]: sombrear(g, elipse(cx, cy, 3.5, 3.5), cx, cy, 4, 4, 'WWw')
+    sombrear(g, elipse(27, 6, 3, 3), 27, 6, 3, 3, 'bBC'); contorno(g); pon(g, [(11, 7), (20, 23)], 'L'); return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -395,6 +401,7 @@ ICONOS = {
     'x-hueso': (hueso, '#b8ae9a', '#ffffff', '#ffffff'),
     'x-alma': (alma, '#7a3ad8', '#c090ff', '#f0e0ff'),
     'x-gancho': (gancho_ic, '#8a8a98', '#a01818', '#ffffff'),
+    'o-rebote': (rebote_ic, '#c8a040', '#8ad8ff', '#ffffff'),
     'o-carcaj': (carcaj_ic, '#7a4a28', '#c84a2a', '#ffe0b0'),
     'o-caliz': (caliz_ic, '#c89a30', '#a01828', '#fff4c0'),
     'o-piedra': (piedra_ic, '#6a6a78', '#4a4a58', '#ffffff'),

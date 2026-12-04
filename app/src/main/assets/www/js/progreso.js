@@ -15,6 +15,8 @@ const MEJORAS_PERM = {
   coraza: { nombre: 'Coraza', txt: n => `+${n} armadura`, max: 3, precio: 120 },
   precision: { nombre: 'Precisión', txt: n => `+${2 * n}% crítico`, max: 5, precio: 80 },
   recuperacion: { nombre: 'Recuperación', txt: n => `+${(0.1 * n).toFixed(1)} vida/s`, max: 5, precio: 90 },
+  alcance_proy: { nombre: 'Alcance', txt: n => `+${10 * n}% alcance de proyectiles`, max: 5, precio: 90 },
+  rebote: { nombre: 'Rebote', txt: n => `Proyectiles rebotan a ${n} enemigo${n > 1 ? 's' : ''} más`, max: 3, precio: 250 },
   relanzar: { nombre: 'Más opciones', txt: n => `+${n} relanzar y +${n} saltar por partida`, max: 2, precio: 150 },
   segunda_vida: { nombre: 'Segunda vida', txt: n => (n ? 'Revives una vez con media vida' : 'Revivir una vez por partida'), max: 1, precio: 600 },
 };

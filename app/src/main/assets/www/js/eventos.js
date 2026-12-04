@@ -71,7 +71,7 @@ function sueloPaso(dt) {
   for (const o of J.suelo) {
     o.t += dt;
     const quien = [J.p].concat(J.coop && J.p2 && !J.p2.caido ? [J.p2] : []);
-    if (J.modo === 'juego' && quien.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 18)) { o.ok = true; texto(o.x, o.y - 24, SUELO[o.tipo].nombre, '#ffe27a', true); SUELO[o.tipo].fn(); }
+    if (J.modo === 'juego' && quien.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 18)) { o.ok = true; texto(o.x, o.y - 24, SUELO[o.tipo].nombre, '#ffe27a', true); if (o.tipo === 'cofrecito') pfx('cofre', o.x, o.y + 4, { siempre: true, s: 0.9 }); SUELO[o.tipo].fn(); }
   }
   J.suelo = J.suelo.filter(o => !o.ok && o.t < 90);
 }
@@ -79,7 +79,8 @@ function dibujarSuelo() {
   if (!J.suelo) return;
   for (const o of J.suelo) {
     if (!enPantalla(o.x, o.y, 20)) continue;
-    const b = Math.sin(J.tb * 3 + o.x) * 1.5, s = o.tipo === 'cofrecito' ? 24 : 18;
+    const b = Math.sin(J.tb * 3 + o.x) * 1.5, s = o.tipo === 'cofrecito' ? 34 : 26;   // (v0.40: antes 24 y 18, se veían enanos)
+    if (o.tipo === 'cofrecito' && cofrePfx(o.x, o.y, 0.9)) continue;   // cofre de élite de pixelfx
     sombra(o.x, o.y + 2, s * 0.35, s * 0.14);
     ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.5 + Math.sin(J.tb * 5) * 0.2; ctx.drawImage(brillo(o.tipo === 'bomba' ? '#ff3a2a' : '#ffe27a'), o.x - s, o.y - s * 0.9 + b - s * 0.4, s * 2, s * 2); ctx.globalAlpha = 1;
     if (o.t > 80 && Math.floor(J.tb * 8) % 2) continue;   // parpadea antes de desaparecer

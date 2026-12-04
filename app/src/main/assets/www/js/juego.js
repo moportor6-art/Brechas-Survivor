@@ -349,9 +349,9 @@ function usarHabilidades(dt) {
       }
     } else if (d.tipo === 'boomerang') {   // Pícaro: van al más cercano y vuelven
       const obj = apuntar(p, 320); if (!obj) { H.t = 0.2; continue; }
-      const a0 = Math.atan2(obj.y - p.y, obj.x - p.x);
+      const a0 = Math.atan2(obj.y - p.y, obj.x - p.x), ida = Math.max(0.6, Math.min(1.3, Math.hypot(obj.x - p.x, obj.y - p.y) / d.vel + 0.15));   // llega hasta el enemigo (antes 0.45 s: ~110 px)
       for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.35;
-        J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, vel: d.vel, v: 2.2, ida: 0.45, vuelve: true, dueno: p, dano, elem: d.elem, perfora: 99, tam: 5, tocados: new Set(), daga: !d.cruz && !d.escudoVis, cruz: !!d.cruz, escudo: !!d.escudoVis, bloquea: !!ex.bloquea }); }
+        J.proy.push({ id, x: p.x, y: p.y - 18, vx: Math.cos(a) * d.vel, vy: Math.sin(a) * d.vel, vel: d.vel, v: 2.2 + ida, ida, rebotes: (d.rebotes || 0) + (ex.rebotes || 0), vuelve: true, dueno: p, dano, elem: d.elem, perfora: 99, tam: 5, tocados: new Set(), daga: !d.cruz && !d.escudoVis, cruz: !!d.cruz, escudo: !!d.escudoVis, bloquea: !!ex.bloquea }); }
     } else if (d.tipo === 'enredadera') {   // Druida: lianas a los más cercanos, los atrapan y te curan
       const vivos = J.enem.filter(e => !e.muerto && Math.hypot(e.x - p.x, e.y - p.y) < 230).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
       if (!vivos.length) { H.t = 0.2; continue; }
@@ -478,6 +478,7 @@ function aliados(dt) {
 }
 function moverProyectiles(dt) {
   for (const q of J.proy) {
+    if (!q.alc) { q.alc = 1; const k = st.alcanceProy(); q.v *= k; if (q.ida) q.ida *= k; if (q.rebotes === undefined && !q.busca && !q.grav) q.rebotes = 0; q.rebotes += mej('rebote'); }   // alcance y rebote (v0.40)
     q.v -= dt;
     if (q.busca) {
       const e = enemigoCercano(q.x, q.y, 260);
@@ -497,6 +498,7 @@ function moverProyectiles(dt) {
       q.tocados.add(e);
       if (q.radio) { golpearEntorno(q.x, q.y + 18, q.radio * 0.7, q.elem, 0.6); sonar('op_boom', { vol: 0.35, min: 110 }); vfx(E2K[q.elem] + '_impact_01', q.x, q.y, q.radio / 30); particulas(q.x, q.y, ELEMENTOS[q.elem].color, 8, 90); cerca(q.x, q.y + 18, q.radio, o => golpear(o, q.dano, q.elem, q.id)); q.v = 0; return; }
       golpear(e, q.dano, q.elem, q.id);
+      if (rebotar(q, e)) return;   // rebota al siguiente enemigo (escudo, mejora Rebote)
       if (q.busca && q.id === 'murcielagos' && Math.random() < 0.3) curar(1);   // solo los murciélagos curan
       if (q.perfora-- <= 0) q.v = 0;
     });
@@ -592,7 +594,7 @@ function enBrecha(dt) {
     for (let i = 0; i < (anom('horda') ? 6 : 3); i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(MUNDOS[J.mundo].esbirros || ['esqueleto', 'goblin', 'zombi']), x, y); }
   }
   anomaliaPaso(dt); aberrantePaso();
-  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(aberrante() ? (premioAberrante(), opcionesAberrantes()) : opcionesRecompensa()); }
+  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { pfx('cofre', J.cofre.x, J.cofre.y + 4, { siempre: true, s: 1.1 }); J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(aberrante() ? (premioAberrante(), opcionesAberrantes()) : opcionesRecompensa()); }
 }
 function opcionesRecompensa() {
   const evo = Object.keys(J.hab).filter(id => J.hab[id].nivel >= MAX_NIVEL && !J.hab[id].evo && nObj(EVOLUCIONES[id].obj) > 0).map(id => ({ tipo: 'evo', id }));
@@ -658,7 +660,7 @@ function paso(dt) {
   recoger(dt);
   actualizarInteractivos(dt);
   sueloPaso(dt);
-  if (J.cofre && J.mundo === 'pradera' && J.modo === 'juego' && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
+  if (J.cofre && J.mundo === 'pradera' && J.modo === 'juego' && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { pfx('cofre', J.cofre.x, J.cofre.y + 4, { siempre: true, s: 1.1 }); J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
   for (const t of J.textos) { t.v -= dt; t.y -= 26 * dt; }
   J.textos = J.textos.filter(t => t.v > 0);
   const fr = Math.pow(0.92, dt * 60);   // mismo frenado a 30, 60 o 120 fps

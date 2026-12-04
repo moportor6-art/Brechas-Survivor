@@ -187,6 +187,12 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.40 — Alcance, rebote y cofres
+- Escudo, Cruz y Dagas (bumerán) solo llegaban a ~110 px antes de volver: ahora llegan hasta el enemigo al que apuntan.
+- El **Escudo arrojadizo rebota** de verdad entre 3 enemigos (su evolución, 5) antes de volver; su descripción ya lo decía.
+- Mejoras permanentes nuevas: **Alcance** (+10% alcance de proyectiles y de apuntado por nivel, máx. 5) y **Rebote** (los proyectiles rebotan a 1-3 enemigos más). Se ven en la pausa.
+- Cofres más grandes: el de élite y el de jefe usan el cofre de pixelfx (×2.4) con un haz dorado encima, y se abren con su animación al recogerlos. Los demás objetos del suelo pasan de 18 a 26 px.
+
 ## v0.39 — Estadísticas que faltaban y auto-apuntado
 - **Esquiva unificada**: personaje (Monje) + Capa sombría + mutaciones + mejora Reflejos en una sola tirada, con **tope de 60%**.
 - 7 pasivas nuevas (iconos con PixelHand): **Carcaj ligero** (+10% velocidad de proyectil), **Cáliz carmesí** (robo de vida 1% del daño, máx. 4/s), **Piedra de afilar** (+15% daño crítico), **Herradura** (+10% suerte: más monedas y oro, y a veces 4 opciones al subir), **Sello del cazador** (+12% daño a élites y jefes), **Coraza de espinas** (devuelve daño a quien te toca) y **Talismán de barrera** (escudo de 10 por nivel que se recarga tras 8 s sin golpes).

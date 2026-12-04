@@ -12,8 +12,20 @@ Object.assign(st, {
   elite: () => nObj('sello') * OBJETOS.sello.val,
   espinas: () => nObj('coraza_espinas') * OBJETOS.coraza_espinas.val,
   barreraMax: () => nObj('talisman') * OBJETOS.talisman.val,
+  alcanceProy: () => 1 + 0.1 * mej('alcance_proy') + (J.bon.alcanceProy || 0),
   regen: () => nObj('corazon') * OBJETOS.corazon.val / 40 + 0.1 * mej('recuperacion'),
 });
+// rebote: al golpear salta al enemigo más cercano que aún no tocó (devuelve true si rebotó)
+function rebotar(q, e) {
+  if (!(q.rebotes > 0) || q.regreso) return false;
+  let sig = null, d = 200 * 200;
+  for (const o of J.enem) { if (o.muerto || o.brasero || o === e || q.tocados.has(o)) continue; const dx = o.x - q.x, dy = o.y - 18 - q.y, k = dx * dx + dy * dy; if (k < d) { d = k; sig = o; } }
+  if (!sig) return false;
+  q.rebotes--; const v = Math.hypot(q.vx, q.vy) || q.vel || 260, dx = sig.x - q.x, dy = sig.y - 18 - q.y, l = Math.hypot(dx, dy) || 1;
+  q.vx = dx / l * v; q.vy = dy / l * v; q.v = Math.max(q.v, 0.6); if (q.ida !== undefined) q.ida = Math.max(q.ida, l / v + 0.1);
+  if (q.perfora !== undefined && q.perfora < 1) q.perfora = 1;   // no se gasta al rebotar
+  particulas(q.x, q.y, '#fff2c8', 4, 60); return true;
+}
 // ¿esquivas este golpe? (una sola tirada para todo)
 function tiraEsquiva(p) {
   if (Math.random() >= st.esquiva()) return false;
@@ -53,7 +65,7 @@ function statsExtra(stat, pc) {
   return stat(ICONO_OBJ.capa, 'Esquiva', Math.round(st.esquiva() * 100) + '%' + (st.esquiva() >= TOPE_ESQUIVA ? ' (tope)' : ''))
     + stat(ICONO_OBJ.corazon, 'Regeneración', st.regen().toFixed(1) + '/s')
     + stat(ICONO_OBJ.vela, 'Duración', pc(nObj('vela') * OBJETOS.vela.val)) + stat(ICONO_OBJ.pergamino, 'Cantidad', '+' + st.cantidad())
-    + stat(ICONO_OBJ.carcaj, 'Vel. proyectil', pc(st.velProy() - 1)) + stat(ICONO_OBJ.caliz, 'Robo de vida', (st.robo() * 100).toFixed(1) + '%')
+    + stat(ICONO_OBJ.carcaj, 'Vel. proyectil', pc(st.velProy() - 1)) + stat('research', 'Alcance', pc(st.alcanceProy() - 1)) + stat('mission', 'Rebotes', '+' + mej('rebote')) + stat(ICONO_OBJ.caliz, 'Robo de vida', (st.robo() * 100).toFixed(1) + '%')
     + stat(ICONO_OBJ.herradura, 'Suerte', pc(st.suerte())) + stat(ICONO_OBJ.sello, 'Daño a élites', pc(st.elite()))
     + stat(ICONO_OBJ.coraza_espinas, 'Espinas', pc(st.espinas())) + stat(ICONO_OBJ.talisman, 'Barrera', `${Math.round(J.p.barrera || 0)}/${st.barreraMax()}`);
 }
