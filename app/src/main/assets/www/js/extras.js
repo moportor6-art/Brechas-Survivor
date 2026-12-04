@@ -13,6 +13,11 @@ function vibrar(ms, fuerza = 0.6) {
 
 // Apuntado: auto (al más cercano, como siempre), semi (al más cercano delante de ti; si no hay, hacia donde miras)
 // y manual (siempre hacia donde miras, como en Vampire Survivors). Lo usan proyectiles, flechas, dagas y el tajo.
+// dirección unitaria hacia el objetivo (según el modo de apuntado); sin objetivo, hacia donde miras (v0.39)
+function dirApunte(p, r) {
+  const o = apuntar(p, r); let dx = o ? o.x - p.x : p.fx, dy = o ? o.y - p.y : p.fy; const l = Math.hypot(dx, dy);
+  return l ? [dx / l, dy / l] : [1, 0];
+}
 function apuntar(p, r) {
   const mira = typeof MANDO !== 'undefined' && MANDO.mira && MANDO.mira[0];
   if (mira && (mira[0] || mira[1])) return { x: p.x + mira[0] * 100, y: p.y + mira[1] * 100 };   // stick derecho: apuntas tú

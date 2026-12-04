@@ -173,6 +173,14 @@ const OBJETOS = {
   anillo:    { nombre: 'Anillo de ámbar', desc: '+experiencia', val: 0.08, txt: v => `+${Math.round(v * 100)}% experiencia` },
   calavera:  { nombre: 'Calavera maldita', desc: '+enemigos, +oro y experiencia', val: 0.1, txt: v => `+${Math.round(v * 100)}% enemigos, oro y experiencia` },
   capa:      { nombre: 'Capa sombría', desc: '+esquiva', val: 0.06, txt: v => `${Math.round(v * 100)}% de esquivar golpes` },
+  // v0.39: estadísticas que faltaban (lógica en estadisticas.js)
+  carcaj:    { nombre: 'Carcaj ligero', desc: '+velocidad de proyectil', val: 0.1, txt: v => `+${Math.round(v * 100)}% velocidad de proyectil` },
+  caliz:     { nombre: 'Cáliz carmesí', desc: 'robo de vida', val: 0.01, txt: v => `Robas ${(v * 100).toFixed(0)}% del daño como vida (máx. 4/s)` },
+  piedra:    { nombre: 'Piedra de afilar', desc: '+daño crítico', val: 0.15, txt: v => `+${Math.round(v * 100)}% daño crítico` },
+  herradura: { nombre: 'Herradura', desc: '+suerte', val: 0.1, txt: v => `+${Math.round(v * 100)}% suerte: más oro y a veces 4 opciones` },
+  sello:     { nombre: 'Sello del cazador', desc: '+daño a élites y jefes', val: 0.12, txt: v => `+${Math.round(v * 100)}% daño a élites y jefes` },
+  coraza_espinas: { nombre: 'Coraza de espinas', desc: 'devuelve daño', val: 0.25, txt: v => `Quien te golpea recibe ${Math.round(v * 300)}% del daño +4` },
+  talisman:  { nombre: 'Talismán de barrera', desc: 'escudo que se recarga', val: 10, txt: v => `Barrera de ${v} que se recarga tras 8 s sin golpes` },
   colmillo:  { nombre: 'Colmillo', desc: 'cura al matar', val: 0.02, txt: v => `${Math.round(v * 100)}% de curarte 2 al matar` },
   // v0.32: pasivos exclusivos (solo le salen a su personaje; los de las clases con habilidad propia la evolucionan)
   rosa_vientos: { exclusivo: 'caminante', nombre: 'Rosa de los vientos', val: 0.15, txt: v => `Al caminar cargas el tajo: hasta +${Math.round(v * 100)}% daño` },

@@ -115,7 +115,7 @@ function alPausar() {
     + stat('st-charm', 'Vida', `${Math.ceil(p.vida)}/${Math.round(p.vidaMax)}`) + stat('c-knuckle', 'Daño', pc(st.dano() - 1)) + stat('u-hourglass', 'Recarga', pc(-(1 - st.cd())))
     + stat('research', 'Área', pc(st.area() - 1)) + stat('dash', 'Velocidad', Math.round(st.vel())) + stat('u-clover', 'Crítico', Math.round(st.crit() * 100) + '% ×' + st.critX().toFixed(1))
     + stat('c-lodestone', 'Imán', Math.round(st.iman())) + stat('st-shield', 'Armadura', (J.obj.armadura || 0) * OBJETOS.armadura.val + (J.armBase || 0))
-    + stat('gold', 'Oro', '×' + (J.mulOro || 1).toFixed(2)) + stat('map-boss', 'Bajas', J.kills) + stat('maldicion', 'Maldición', J.maldicion || 0);
+    + statsExtra(stat, pc) + stat('gold', 'Oro', '×' + (J.mulOro || 1).toFixed(2)) + stat('map-boss', 'Bajas', J.kills) + stat('maldicion', 'Maldición', J.maldicion || 0);
   pantalla('pausa');
 }
 function seguir() { if (J && J.modo === 'pausa') { J.modo = 'juego'; pantalla(null); } }

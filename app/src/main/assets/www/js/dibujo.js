@@ -91,7 +91,7 @@ function dibujar() {
   brilloUniones();
   for (const q of J.proy) if (q.flecha) dibujarFlecha(q.x, q.y, Math.atan2(q.vy, q.vx));
   for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q); else if (q.escudo) dibujarEscudoArma(q);
-  dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos(); dibujarGuardian(); dibujarUniones();
+  dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos(); dibujarGuardian(); dibujarUniones(); dibujarBarrera();
   for (const q of J.proy) if (q.busca && BUSCA_VIS.has(q.id)) dibujarBuscador(q);
   for (const q of J.proy) { if (PROY_DIBUJO[q.id]) { PROY_DIBUJO[q.id](q); continue; } if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   dibujarPfx();   // efectos de pixelfx

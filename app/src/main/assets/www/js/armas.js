@@ -13,7 +13,7 @@ const ARMAS = {
     }
   },
   latigo(id, H, d, n, dano, area, ex, p) {   // horizontal, al frente y (desde nivel 2) atrás
-    const largo = valorHab(id, 'largo') * area * (ex.largo || 1), lado = p.fx < 0 ? -1 : 1;
+    const largo = valorHab(id, 'largo') * area * (ex.largo || 1), o = apuntar(p, largo + 40), lado = o ? (o.x < p.x ? -1 : 1) : (p.fx < 0 ? -1 : 1);   // del lado del enemigo
     for (let k = 0; k < n; k++) {
       const s = k === 0 ? lado : -lado;
       J.retrasos.push({ t: k * 0.15, fn: () => {
@@ -28,7 +28,7 @@ const ARMAS = {
   },
   hacha(id, H, d, n, dano, area, ex, p) {   // arco con gravedad: sube y cae atravesando
     for (let i = 0; i < n; i++) {
-      const vx = (i % 2 ? -1 : 1) * azar(40, 110) + (p.fx || 0) * 40;
+      const o = apuntar(p, 320), lado = o ? Math.sign(o.x - p.x) || 1 : (p.fx || 0), vx = (i % 2 ? -1 : 1) * azar(40, 110) + lado * 60;   // se inclinan hacia los enemigos
       J.proy.push({ id, x: p.x, y: p.y - 24, vx, vy: azar(-360, -300), grav: 720, v: 1.7, dano, elem: d.elem, perfora: 99, tam: (ex.grande ? 9 : 6) * Math.sqrt(area), radio: 0, tocados: new Set(), hacha: true, giro: (vx > 0 ? 1 : -1) * 14 });
     }
   },
@@ -124,7 +124,8 @@ const ARMAS = {
     if (J.zonas.length > 60) J.zonas.shift();
   },
   haz(id, H, d, n, dano, area, ex, p) {   // rayo lunar que gira
-    J.zonas.push({ tipo: 'haz', id, sigue: p, a: Math.atan2(p.fy, p.fx), largo: valorHab(id, 'largo') * area * (ex.largo || 1), dano, elem: d.elem, v: dur(d, ex), v0: dur(d, ex), tick: 0, doble: !!ex.doble });
+    const [hx, hy] = dirApunte(p, 300);
+    J.zonas.push({ tipo: 'haz', id, sigue: p, a: Math.atan2(hy, hx), largo: valorHab(id, 'largo') * area * (ex.largo || 1), dano, elem: d.elem, v: dur(d, ex), v0: dur(d, ex), tick: 0, doble: !!ex.doble });
     vfx('light_charge_01', 0, 0, 0.8, { sigue: p, dy: -18 });
   },
 };

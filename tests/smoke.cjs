@@ -617,6 +617,30 @@ async function main() {
     return mal.length ? mal : true;
   });
   if (v37 !== true) fail.push('v0.37: no cargan ' + JSON.stringify(v37));
+  // v0.39: estadísticas nuevas y auto-apuntado
+  const v39 = await page.evaluate(async () => {
+    const o = {}, espera = ms => new Promise(r => setTimeout(r, ms));
+    perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null); J.hab = {}; J.p.vida = J.p.vidaMax = 1000; J.p.inv = 0;
+    J.obj.capa = 5; J.bon.esquiva = 1; o.topeEsquiva = st.esquiva() === 0.6; J.obj = {}; J.bon.esquiva = 0;
+    J.obj.talisman = 1; J.barreraT = 0; await espera(200); o.barrera = J.p.barrera === 10;
+    const z = crearEnemigo('zombi', J.p.x + 300, J.p.y); z.vida = z.vidaMax = 1e5; z.dano = 6; J.p.inv = 0; tocarJugador(z);
+    o.absorbe = J.p.vida === 1000 && J.p.barrera === 4;
+    J.obj = { coraza_espinas: 1 }; J.p.barrera = 0; J.p.inv = 0; tocarJugador(z); o.espinas = z.vida < 1e5;
+    J.obj = { caliz: 5 }; J.p.vida = 500; golpear(z, 400, 'fuego', 'tajo'); await espera(1200); o.robo = J.p.vida > 500;
+    J.obj = { piedra: 2 }; o.critX = Math.abs(st.critX() - 2.3) < 1e-6;
+    J.obj = { sello: 1 }; const el = crearEnemigo('zombi', J.p.x + 300, J.p.y + 40); el.afijo = 'veloz'; el.vida = el.vidaMax = 1e5; J.danoPor = {}; golpear(el, 100, 'fuego', 'x'); o.sello = Math.round(1e5 - el.vida) >= 112;
+    J.obj = { herradura: 10 }; o.cuatro = opcionesNivel().length === 4; J.obj = {};
+    J.obj = { carcaj: 5 }; J.proy.push({ id: 't', x: J.p.x, y: J.p.y, vx: 100, vy: 0, v: 1, dano: 0, elem: 'fuego', tam: 1, perfora: 99, radio: 0, tocados: new Set() });
+    const q = J.proy[J.proy.length - 1], x0 = q.x; await espera(300); o.velProy = (q.x - x0) > 40; J.obj = {};
+    o.panel = typeof statsExtra(() => 'x', v => v) === 'string';
+    // auto-apuntado: miras a la izquierda, el enemigo está a la derecha → la lanza le da
+    for (const e of J.enem) e.muerto = true; J.enem = [];
+    ajustes.apuntado = 'auto'; const objetivo = crearEnemigo('zombi', J.p.x + 90, J.p.y); objetivo.vida = objetivo.vidaMax = 1e5;
+    J.p.fx = -1; J.p.fy = 0; J.hab = { lanza: { nivel: 1, t: 0, evo: false } }; await espera(400); o.lanzaApunta = objetivo.vida < 1e5;
+    J.hab = { ola: { nivel: 1, t: 0, evo: false } }; objetivo.vida = 1e5; J.p.fx = -1; await espera(400); o.olaApunta = objetivo.vida < 1e5;
+    J.hab = {}; return o;
+  });
+  for (const [k, v] of Object.entries(v39)) if (!v) fail.push('v0.39: ' + k);
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

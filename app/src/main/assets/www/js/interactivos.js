@@ -52,7 +52,7 @@ function actualizarInteractivos(dt) {
   for (const m of J.monedas) {
     const d = Math.hypot(p.x - m.x, p.y - 12 - m.y);
     if (d < im) { m.x += (p.x - m.x) * Math.min(1, dt * 9); m.y += (p.y - 12 - m.y) * Math.min(1, dt * 9); }
-    if (d < 12) { m.ok = true; const v = m.v * (J.mulOro || 1); J.oro += v; J.oroGanado = (J.oroGanado || 0) + v; sonar('coin', { vol: 0.35, min: 40 }); }
+    if (d < 12) { m.ok = true; const v = m.v * (J.mulOro || 1) * (1 + st.suerte() * 0.5); J.oro += v; J.oroGanado = (J.oroGanado || 0) + v; sonar('coin', { vol: 0.35, min: 40 }); }
   }
   J.monedas = J.monedas.filter(m => !m.ok);
   // rendimiento: con más de 150 monedas en el suelo, las sobrantes se suman a la más cercana (no se pierde oro)

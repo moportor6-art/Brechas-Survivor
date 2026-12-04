@@ -11,6 +11,11 @@ const MEJORAS_PERM = {
   fortuna: { nombre: 'Fortuna', txt: n => `+${12 * n}% oro`, max: 5, precio: 70 },
   atraccion: { nombre: 'Atracción', txt: n => `+${15 * n}% alcance para recoger`, max: 3, precio: 50 },
   presteza: { nombre: 'Presteza', txt: n => `-${3 * n}% recarga`, max: 5, precio: 90 },
+  reflejos: { nombre: 'Reflejos', txt: n => `+${2 * n}% esquiva`, max: 5, precio: 90 },
+  coraza: { nombre: 'Coraza', txt: n => `+${n} armadura`, max: 3, precio: 120 },
+  precision: { nombre: 'Precisión', txt: n => `+${2 * n}% crítico`, max: 5, precio: 80 },
+  recuperacion: { nombre: 'Recuperación', txt: n => `+${(0.1 * n).toFixed(1)} vida/s`, max: 5, precio: 90 },
+  relanzar: { nombre: 'Más opciones', txt: n => `+${n} relanzar y +${n} saltar por partida`, max: 2, precio: 150 },
   segunda_vida: { nombre: 'Segunda vida', txt: n => (n ? 'Revives una vez con media vida' : 'Revivir una vez por partida'), max: 1, precio: 600 },
 };
 const precioMejora = (id, n) => Math.round(MEJORAS_PERM[id].precio * Math.pow(n + 1, 1.5));
@@ -100,6 +105,7 @@ function aplicarMejoras() {
   J.p.vidaMax += 10 * m('vigor'); J.p.vida = J.p.vidaMax;
   J.bon.dano += 0.05 * m('poder'); J.bon.vel += 0.04 * m('celeridad'); J.bon.xp += 0.06 * m('sabiduria'); J.bon.cd += 0.03 * m('presteza');
   J.bon.iman = 0.15 * m('atraccion'); J.mulOro = 1 + 0.12 * m('fortuna'); J.p.extra = m('segunda_vida');
+  J.armBase = (J.armBase || 0) + m('coraza'); J.bon.crit += 0.02 * m('precision'); J.cargas.rerrolar += m('relanzar'); J.cargas.saltar += m('relanzar');   // (v0.39; Reflejos y Recuperación van en st)
 }
 
 // al terminar (o al salir al menú): guarda el oro y las estadísticas; devuelve lo que hay que contar en pantalla

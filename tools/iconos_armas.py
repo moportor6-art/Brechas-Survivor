@@ -313,6 +313,35 @@ def guardian_ic():   # calavera con arco detrás
     sombrear(g, elipse(14, 14, 8, 8), 14, 14, 8, 8, 'WWw'); sombrear(g, poligono([(9, 19), (19, 19), (18, 25), (10, 25)]), 14, 22, 5, 3, 'WWw')
     contorno(g); pon(g, [(11, 14), (12, 14), (16, 14), (17, 14), (14, 18), (12, 23), (14, 23), (16, 23)], 'o'); return g
 
+def carcaj_ic():   # carcaj de cuero con plumas
+    g = lienzo(); sombrear(g, poligono([(10, 10), (20, 8), (23, 28), (13, 30)]), 16, 19, 6, 10, 'bBC')
+    for x0 in (12, 16, 20): linea(g, x0, 10, x0 - 2, 2, 'W'); pon(g, [(x0 - 3, 2), (x0 - 1, 2), (x0 - 2, 1)], 'a')
+    contorno(g); linea(g, 11, 14, 21, 12, 'a'); return g
+def caliz_ic():    # cáliz dorado con sangre
+    g = lienzo(); sombrear(g, poligono([(7, 5), (25, 5), (21, 15), (11, 15)]), 16, 10, 9, 5, 'bBC')
+    linea(g, 16, 15, 16, 24, 'B', 2); sombrear(g, elipse(16, 26, 7, 2.5), 16, 26, 7, 3, 'bBC'); contorno(g)
+    for x in range(9, 24): pon(g, [(x, 6)], 'a')
+    pon(g, [(13, 7), (13, 8), (19, 7)], 'a'); pon(g, [(9, 8), (10, 9)], 'L'); return g
+def piedra_ic():   # piedra de afilar y hoja con chispa
+    g = lienzo(); sombrear(g, poligono([(4, 20), (22, 16), (26, 22), (8, 27)]), 15, 21, 10, 4, 'bBC')
+    sombrear(g, poligono([(12, 4), (16, 2), (20, 16), (17, 17)]), 16, 10, 4, 7, 'WWw'); contorno(g)
+    pon(g, [(22, 12), (24, 10), (23, 14), (25, 13)], 'L'); return g
+def herradura_ic():   # herradura dorada
+    g = lienzo(); sombrear(g, lambda x, y: elipse(16, 14, 11, 11)(x, y) and not elipse(16, 14, 6.5, 6.5)(x, y) and not (abs(x - 16) < 6 and y > 17), 16, 14, 11, 11, 'bBC'); contorno(g)
+    for x, y in [(7, 12), (25, 12), (9, 20), (23, 20), (12, 5), (20, 5)]: pon(g, [(x, y)], 'o')
+    pon(g, [(9, 7), (10, 6)], 'L'); return g
+def sello_ic():    # sello de lacre con calavera
+    g = lienzo(); sombrear(g, elipse(16, 16, 12, 12), 16, 16, 12, 12, 'aAA'); contorno(g)
+    sombrear(g, elipse(16, 14, 5, 5), 16, 14, 5, 5, 'WWw'); pon(g, [(14, 14), (18, 14), (15, 19), (17, 19), (16, 19)], 'o'); pon(g, [(9, 9), (10, 8)], 'L'); return g
+def espinas_ic():  # coraza con púas
+    g = lienzo(); sombrear(g, poligono([(8, 6), (24, 6), (26, 20), (16, 29), (6, 20)]), 16, 16, 10, 11, 'bBC')
+    for x, y, dx, dy in [(6, 10, -4, -2), (26, 10, 4, -2), (5, 18, -4, 1), (27, 18, 4, 1), (16, 29, 0, 3), (11, 6, -1, -4), (21, 6, 1, -4)]:
+        sombrear(g, poligono([(x - 1, y - 1), (x + 1, y + 1), (x + dx, y + dy)]), x, y, 3, 3, 'WWw')
+    contorno(g); linea(g, 16, 8, 16, 26, 'a'); return g
+def talisman_ic():   # talismán con burbuja de barrera
+    g = lienzo(); sombrear(g, lambda x, y: elipse(16, 16, 13, 13)(x, y) and not elipse(16, 16, 11, 11)(x, y), 16, 16, 13, 13, 'aAL')
+    sombrear(g, poligono([(16, 8), (22, 16), (16, 24), (10, 16)]), 16, 16, 6, 8, 'bBC'); contorno(g); pon(g, [(15, 11), (14, 13)], 'L'); return g
+
 # nombre: (diseño, cuerpo, acento, brillo)
 ICONOS = {
     'w-agua': (agua_bendita, '#8a96a8', '#3a88d8', '#ffffff'),
@@ -366,6 +395,13 @@ ICONOS = {
     'x-hueso': (hueso, '#b8ae9a', '#ffffff', '#ffffff'),
     'x-alma': (alma, '#7a3ad8', '#c090ff', '#f0e0ff'),
     'x-gancho': (gancho_ic, '#8a8a98', '#a01818', '#ffffff'),
+    'o-carcaj': (carcaj_ic, '#7a4a28', '#c84a2a', '#ffe0b0'),
+    'o-caliz': (caliz_ic, '#c89a30', '#a01828', '#fff4c0'),
+    'o-piedra': (piedra_ic, '#6a6a78', '#4a4a58', '#ffffff'),
+    'o-herradura': (herradura_ic, '#d8a830', '#6a4a10', '#fff4c0'),
+    'o-sello': (sello_ic, '#8a2020', '#a82828', '#ffd8c8'),
+    'o-espinas': (espinas_ic, '#6a5a48', '#3a2a18', '#e8e0cc'),
+    'o-talisman': (talisman_ic, '#2a6aa0', '#8ad8ff', '#ffffff'),
     'w-bendicion': (bendicion_ic, '#e8c890', '#ffd84a', '#fff8d0'),
     'x-vinculo': (vinculo_ic, '#d8a830', '#ffe27a', '#ffffff'),
     'x-guardian': (guardian_ic, '#8a6a40', '#a0784a', '#e8e0cc'),

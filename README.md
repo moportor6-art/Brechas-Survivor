@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.39 — Estadísticas que faltaban y auto-apuntado
+- **Esquiva unificada**: personaje (Monje) + Capa sombría + mutaciones + mejora Reflejos en una sola tirada, con **tope de 60%**.
+- 7 pasivas nuevas (iconos con PixelHand): **Carcaj ligero** (+10% velocidad de proyectil), **Cáliz carmesí** (robo de vida 1% del daño, máx. 4/s), **Piedra de afilar** (+15% daño crítico), **Herradura** (+10% suerte: más monedas y oro, y a veces 4 opciones al subir), **Sello del cazador** (+12% daño a élites y jefes), **Coraza de espinas** (devuelve daño a quien te toca) y **Talismán de barrera** (escudo de 10 por nivel que se recarga tras 8 s sin golpes).
+- Pausa: ahora muestra esquiva, regeneración, duración, cantidad, velocidad de proyectil, robo de vida, suerte, daño a élites, espinas y barrera.
+- Mejoras permanentes nuevas: **Reflejos** (+2% esquiva), **Coraza** (+1 armadura), **Precisión** (+2% crítico), **Recuperación** (+0.1 vida/s) y **Más opciones** (+1 relanzar y +1 saltar).
+- **Auto-apuntado revisado arma por arma**: la Lanza de luz (y su versión en cruz), la Ola, el Rayo lunar, el Látigo y las Hachas iban hacia donde mirabas; ahora siguen el modo de apuntado (automático: al enemigo más cercano).
+
 ## v0.38 — Auditoría de diseño, arma por arma
 - Se revisaron las 54 armas en 6 cuadros cada una. 22 seguían con aros, líneas o círculos de canvas; ahora usan pixelfx:
   - Esquirla: lanza de hielo que estalla en esquirlas. Nube tóxica: nube venenosa real. Aura sagrada: escudo divino.
