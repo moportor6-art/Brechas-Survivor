@@ -84,9 +84,10 @@ function dibujar() {
   for (const hs of J.coop && J.p2 && !J.p2.caido ? [J.hab, J.p2.hab] : [J.hab]) for (const id in hs) if (hs[id].pos) for (const [x, y, a] of hs[id].pos)
     if (HABILIDADES[id].icono_orb) pintarIcono(HABILIDADES[id].icono_orb, x - 13, y - 13 + Math.sin(J.tb * 4 + a) * 2, 26); else
     if (!spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15) % 8), x, y, 0.62 * (hs[id].evo ? 1.3 : 1), a + 1.57)) cuchilla(x, y, a, ELEMENTOS[HABILIDADES[id].elem].color);
+  brilloUniones();
   for (const q of J.proy) if (q.flecha) dibujarFlecha(q.x, q.y, Math.atan2(q.vy, q.vx));
   for (const q of J.proy) if (q.daga) daga(q.x, q.y, J.tb * 18 + q.tam); else if (q.cruz) dibujarCruz(q); else if (q.hacha) dibujarHacha(q); else if (q.escudo) dibujarEscudoArma(q);
-  dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos(); dibujarGuardian();
+  dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos(); dibujarGuardian(); dibujarUniones();
   for (const q of J.proy) if (q.busca && BUSCA_VIS.has(q.id)) dibujarBuscador(q);
   for (const q of J.proy) { if (PROY_DIBUJO[q.id]) { PROY_DIBUJO[q.id](q); continue; } if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
   if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }
@@ -215,8 +216,8 @@ function hud() {
   });
   ctx.drawImage(cI, P.x + 46, P.y + 22, 160, 16);
   hudPiezaFin('info'); hudPieza('habilidades');
-  const habs = Object.keys(J.hab), fH = habs.map(id => id + J.hab[id].nivel + J.hab[id].evo + !!sinergiaDe(id)).join();
-  const cH = hudCache('hab', fH, habs.length * 24 + 2, 24, g => { let ok = true, x = 1; for (const id of habs) { ok = icono(x, 1, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].evo ? '★' : J.hab[id].nivel, sinergiaDe(id), ICONO_HAB[id], g) && ok; x += 24; } return ok; });
+  const habs = Object.keys(J.hab).filter(id => !J.hab[id].absorbida), fH = habs.map(id => id + J.hab[id].nivel + J.hab[id].evo + !!sinergiaDe(id) + (J.hab[id].unionId ?? '')).join();
+  const cH = hudCache('hab', fH, habs.length * 24 + 2, 24, g => { let ok = true, x = 1; for (const id of habs) { ok = icono(x, 1, ELEMENTOS[HABILIDADES[id].elem].color, J.hab[id].union ? '∞' : J.hab[id].evo ? '★' : J.hab[id].nivel, J.hab[id].union ? unionDe(J.hab[id]).color : sinergiaDe(id), ICONO_HAB[id], g) && ok; x += 24; } return ok; });
   if (habs.length) ctx.drawImage(cH, 7, 60, cH.w, 24);
   hudPiezaFin('habilidades'); hudPieza('objetos');
   const objs = Object.keys(J.obj), rels = [...J.rel], arcs = [...(J.arcanas || [])], fO = objs.map(id => id + J.obj[id]).join() + '|' + rels.join() + '|' + arcs.join();
@@ -270,7 +271,7 @@ function vidaBajoPies() {
 // casilla del HUD: fondo con el color, el icono propio y el nivel abajo a la derecha (★ = evolucionada)
 function icono(x, y, c, t, marco, img, g = ctx) {   // casilla redondeada: borde del color del elemento, icono y nivel
   g.fillStyle = 'rgba(10,5,6,.8)'; g.beginPath(); g.roundRect ? g.roundRect(x, y, 22, 22, 4) : g.rect(x, y, 22, 22); g.fill();
-  g.strokeStyle = marco ? '#ffffff' : c; g.lineWidth = marco ? 2 : 1.5; g.stroke();
+  g.strokeStyle = marco ? (typeof marco === 'string' ? marco : '#ffffff') : c; g.lineWidth = marco ? 2 : 1.5; g.stroke();
   let ok = true; if (img) ok = pintarIcono(img, x + 2, y + 2, 18, g);
   if (t !== '' && t != null) { g.font = 'bold 9px monospace'; g.textAlign = 'right'; g.strokeStyle = '#000'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeText(t, x + 22, y + 22); g.fillStyle = t === '★' ? '#ffd84a' : '#fff'; g.fillText(t, x + 22, y + 22); }
   return ok;

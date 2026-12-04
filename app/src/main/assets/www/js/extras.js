@@ -290,21 +290,42 @@ const LORE = {
 
 // ─── v0.23: uniones de armas y eventos de mapa ───
 // Unión (como en VS): dos armas evolucionadas se funden. La segunda deja libre su hueco y la primera pega ×2.2.
-const UNIONES = [
-  { a: 'hacha', b: 'cruz', nombre: 'Juicio de acero', desc: 'El Hacha absorbe a la Cruz: ×2.2 de daño y un hueco de arma libre.' },
-  { a: 'relampago', b: 'haz', nombre: 'Tormenta lunar', desc: 'El Relámpago absorbe al Haz: ×2.2 de daño y un hueco de arma libre.' },
-  { a: 'agua_bendita', b: 'espinas', nombre: 'Campo consagrado', desc: 'El Agua bendita absorbe a las Espinas: ×2.2 de daño y un hueco de arma libre.' },
-  { a: 'latigo', b: 'drenar', nombre: 'Látigo sanguinario', desc: 'El Látigo absorbe a los Colmillos: ×2.2 de daño y un hueco de arma libre.' },
-  { a: 'granada', b: 'grimorio', nombre: 'Biblioteca en llamas', desc: 'La Granada absorbe al Grimorio: ×2.2 de daño y un hueco de arma libre.' },
+const FIRMA_TXT = { tajos: 'cortes en cruz sobre los más fuertes', tormenta: 'rayos del cielo sobre 6 enemigos', remolino: 'un remolino que arrastra y tritura',
+  lluvia: 'una lluvia de 8 impactos', nova: 'dos ondas que empujan a todo', pilar: 'una columna que aplasta y aturde al más fuerte' };
+const UNIONES = [   // (v0.36) el orden se conserva: el compendio guarda el índice
+  { a: 'hacha', b: 'cruz', nombre: 'Juicio de acero', color: '#e8e0ff', firma: 'tajos', elem: 'luz' },
+  { a: 'relampago', b: 'haz', nombre: 'Tormenta lunar', color: '#9ad8ff', firma: 'tormenta', elem: 'rayo' },
+  { a: 'agua_bendita', b: 'espinas', nombre: 'Campo consagrado', color: '#9fe0ff', firma: 'remolino', elem: 'luz' },
+  { a: 'latigo', b: 'drenar', nombre: 'Látigo sanguinario', color: '#ff3a4a', firma: 'tajos', elem: 'sombra' },
+  { a: 'bola_fuego', b: 'grimorio', nombre: 'Biblioteca en llamas', color: '#ff8a2e', firma: 'lluvia', elem: 'fuego' },
+  { a: 'tajo', b: 'filo_cruzado', nombre: 'Danza de mil filos', color: '#e8f0ff', firma: 'tajos', elem: 'viento' },
+  { a: 'meteoro', b: 'nova_helada', nombre: 'Cometa de escarcha', color: '#bfefff', firma: 'lluvia', elem: 'hielo' },
+  { a: 'escudo', b: 'martillo_sagrado', nombre: 'Bastión sagrado', color: '#ffe27a', firma: 'nova', elem: 'luz' },
+  { a: 'lluvia_flechas', b: 'flecha_explosiva', nombre: 'Lluvia incendiaria', color: '#ffb040', firma: 'lluvia', elem: 'fuego' },
+  { a: 'esqueletos', b: 'calavera_aullante', nombre: 'Legión aullante', color: '#c8b0ff', firma: 'nova', elem: 'sombra' },
+  { a: 'torbellino', b: 'grito_guerra', nombre: 'Huracán de guerra', color: '#ffcf8a', firma: 'remolino', elem: 'viento' },
+  { a: 'dagas', b: 'bomba_humo', nombre: 'Danza de sombras', color: '#8a7aa8', firma: 'tajos', elem: 'sombra' },
+  { a: 'enredadera', b: 'espinas', nombre: 'Jardín de espinas', color: '#8be04e', firma: 'pilar', elem: 'veneno' },
+  { a: 'cancion', b: 'tambor', nombre: 'Gran sinfonía', color: '#ffd84a', firma: 'nova', elem: 'viento' },
+  { a: 'bendicion', b: 'aura_sagrada', nombre: 'Santuario vivo', color: '#fff2a8', firma: 'pilar', elem: 'luz' },
+  { a: 'rafaga_punos', b: 'corte_viento', nombre: 'Puño del vendaval', color: '#d8f8ff', firma: 'remolino', elem: 'viento' },
+  { a: 'frasco_acido', b: 'nube', nombre: 'Plaga alquímica', color: '#a8f04a', firma: 'lluvia', elem: 'veneno' },
+  { a: 'totem', b: 'halcon', nombre: 'Tótem de las bestias', color: '#9ad8ff', firma: 'tormenta', elem: 'rayo' },
+  { a: 'ballesta', b: 'cruz', nombre: 'Cruzada', color: '#fff2c8', firma: 'pilar', elem: 'luz' },
+  { a: 'hacha', b: 'latigo', nombre: 'Matadero', color: '#c02030', firma: 'tajos', elem: 'sombra' },
+  { a: 'grimorio', b: 'nova_helada', nombre: 'Grimorio glacial', color: '#a8c8ff', firma: 'pilar', elem: 'hielo' },
 ];
-const opcionesUnion = () => UNIONES.map((u, i) => ({ u, i })).filter(({ u }) => J.hab[u.a] && J.hab[u.b] && J.hab[u.a].evo && J.hab[u.b].evo && !J.hab[u.a].union
-  && !sinergiaDe(u.a) && !sinergiaDe(u.b)).map(({ i }) => ({ tipo: 'union', id: i }));
-function aplicarUnion(i) {
-  const u = UNIONES[i]; delete J.hab[u.b]; J.hab[u.a].union = u.nombre;
+for (const u of UNIONES) u.desc = `${HABILIDADES[u.a].nombre} y ${HABILIDADES[u.b].nombre} se funden: las dos siguen atacando (×1.5), liberas un hueco de arma y cada 7 s: ${FIRMA_TXT[u.firma]}.`;
+const libreUnion = id => J.hab[id] && J.hab[id].evo && !J.hab[id].union && !J.hab[id].absorbida && !sinergiaDe(id);
+const opcionesUnion = () => UNIONES.map((u, i) => ({ u, i })).filter(({ u }) => libreUnion(u.a) && libreUnion(u.b)).map(({ i }) => ({ tipo: 'union', id: i }));
+function aplicarUnion(i) {   // la segunda queda absorbida: sigue atacando pero ya no ocupa hueco
+  const u = UNIONES[i]; J.hab[u.b].absorbida = u.a; J.hab[u.a].union = u.nombre; J.hab[u.a].unionId = i; J.hab[u.a].firmaT = 2;
   J.stats.uniones = (J.stats.uniones || 0) + 1; (perfil.comp.union = perfil.comp.union || {})[i] = 1;
-  sonar('fusion'); sonar('op_evolve'); vfx('light_column_01', J.p.x, J.p.y, 1.4); texto(J.p.x, J.p.y - 70, 'Unión: ' + u.nombre, '#ffd84a', true); vibrar(200, 1);
+  sonar('fusion'); sonar('op_evolve'); vfx('light_column_01', J.p.x, J.p.y, 1.4); texto(J.p.x, J.p.y - 70, 'Unión: ' + u.nombre, u.color, true); vibrar(200, 1);
+  J.marcas.push({ tipo: 'onda', x: J.p.x, y: J.p.y - 6, r: 160, color: u.color, v: 0.6, max: 0.6 });
 }
-const multUnion = H => (H.union ? 2.2 : 1);
+const multUnion = H => (H.union || H.absorbida ? 1.5 : 1);
+const huecosHab = () => Object.keys(J.hab).filter(id => !J.hab[id].absorbida).length;
 
 // Eventos de mapa: desde el minuto 4, cada ~5 min, unos segundos con reglas distintas y mejor botín (solo en el mapa).
 const EVENTOS_MAPA = {

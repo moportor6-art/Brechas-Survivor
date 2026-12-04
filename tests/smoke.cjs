@@ -420,7 +420,7 @@ async function main() {
   const v23 = await page.evaluate(async () => {
     const o = {}; perfil.mapa = 'pradera'; nuevaPartida('caminante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
     J.hab.hacha = { nivel: 5, t: 0, evo: true }; J.hab.cruz = { nivel: 5, t: 0, evo: true }; const ops = opcionesRecompensa(); o.unionSale = ops[0].tipo === 'union';
-    aplicarOpcion(ops[0]); o.union = !J.hab.cruz && J.hab.hacha.union === 'Juicio de acero';
+    aplicarOpcion(ops[0]); o.union = J.hab.cruz.absorbida === 'hacha' && J.hab.hacha.union === 'Juicio de acero';
     J.t = 241; await new Promise(r => setTimeout(r, 200)); o.evento = !!J.evMapa;
     J.evMapa = { id: 'luna', t: 30 }; const e = crearEnemigo('zombi', J.p.x + 300, J.p.y); J.evMapa = null; const e2 = crearEnemigo('zombi', J.p.x + 300, J.p.y); o.luna = e.vidaMax > e2.vidaMax * 1.4;
     J.evMapa = { id: 'oro', t: 30 }; const m0 = J.monedas.length; e2.vida = 1; golpear(e2, 99, 'fuego'); o.oro = J.monedas.length > m0;
@@ -588,6 +588,23 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v35)) if (!v) fail.push('v0.35: ' + k);
+  // v0.36: uniones de verdad (las dos atacan, hueco libre, firma propia y brillo)
+  const v36 = await page.evaluate(async () => {
+    const o = {}; perfil.mapa = 'pradera'; nuevaPartida('esqueleto'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    J.hab = { hacha: { nivel: 5, t: 0, evo: true }, cruz: { nivel: 5, t: 0, evo: true } }; aplicarUnion(0);
+    o.hueco = huecosHab() === 1;
+    for (let i = 0; i < 12; i++) { const e = crearEnemigo('zombi', J.p.x + azar(-150, 150), J.p.y + azar(-100, 100)); e.vida = e.vidaMax = 1e6; }
+    J.danoPor = {}; J.hab.hacha.firmaT = 0.1; await new Promise(r => setTimeout(r, 2500));
+    o.dosAtacan = J.danoPor.hacha > 0 && J.danoPor.cruz > 0; o.firma = J.danoPor.union > 0;
+    const puede = (pj, id) => PERSONAJES[pj].habilidad === id || (!HABILIDADES[id].propia && aprende(pj, id));
+    const nadie = UNIONES.filter(u => !Object.keys(PERSONAJES).some(pj => puede(pj, u.a) && puede(pj, u.b))).map(u => u.nombre);
+    o.alcanzables = !nadie.length || nadie;
+    o.todasClases = Object.keys(PERSONAJES).every(pj => UNIONES.some(u => puede(pj, u.a) && puede(pj, u.b)));
+    for (const u of UNIONES) { J.hab = {}; J.hab[u.a] = { nivel: 5, t: 0, evo: true }; J.hab[u.b] = { nivel: 5, t: 0, evo: true }; J.hab[u.a].union = u.nombre; J.hab[u.a].unionId = UNIONES.indexOf(u); FIRMAS[u.firma](u, 50); }
+    await new Promise(r => setTimeout(r, 1500)); o.firmasOk = true;
+    return o;
+  });
+  for (const [k, v] of Object.entries(v36)) if (v !== true) fail.push('v0.36: ' + k + ' ' + JSON.stringify(v));
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

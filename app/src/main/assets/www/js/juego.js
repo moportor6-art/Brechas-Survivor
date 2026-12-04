@@ -525,7 +525,7 @@ function recoger(dt) {
 }
 function opcionesNivel() {
   const ops = [];
-  const nh = Object.keys(J.hab).length, no = Object.keys(J.obj).length;
+  const nh = huecosHab(), no = Object.keys(J.obj).length;
   for (const id in HABILIDADES) if (!J.desterrados.has('hab:' + id) && !(reto('solo_arma') && !J.hab[id]) && (J.hab[id] || HABILIDADES[id].propia || aprende(J.pj, id)) && (!HABILIDADES[id].propia || HABILIDADES[id].propia === J.pj || id === J.legado) && (J.hab[id] ? J.hab[id].nivel < MAX_NIVEL : nh < MAX_HAB)) ops.push({ tipo: 'hab', id });
   for (const id in OBJETOS) if (!J.desterrados.has('obj:' + id) && (!OBJETOS[id].exclusivo || OBJETOS[id].exclusivo === J.pj) && (J.obj[id] ? J.obj[id] < MAX_NIVEL : no < MAX_OBJ)) ops.push({ tipo: 'obj', id });
   const out = [];
@@ -592,7 +592,7 @@ function enBrecha(dt) {
 }
 function opcionesRecompensa() {
   const evo = Object.keys(J.hab).filter(id => J.hab[id].nivel >= MAX_NIVEL && !J.hab[id].evo && nObj(EVOLUCIONES[id].obj) > 0).map(id => ({ tipo: 'evo', id }));
-  const libres = Object.keys(J.hab).filter(id => !sinergiaDe(id) && J.hab[id].nivel >= 2), sin = [];
+  const libres = Object.keys(J.hab).filter(id => !sinergiaDe(id) && !J.hab[id].absorbida && J.hab[id].nivel >= 2), sin = [];
   for (let i = 0; i < libres.length; i++) for (let k = i + 1; k < libres.length; k++) sin.push({ tipo: 'sin', a: libres[i], b: libres[k] });
   const rel = Object.keys(RELIQUIAS).filter(id => !J.rel.has(id)).map(id => ({ tipo: 'rel', id }));
   const out = [];
@@ -644,7 +644,7 @@ function paso(dt) {
   moverEnemigos(dt * ritmoEnemigos());
   if (J.modo !== 'juego') return;
   usarHabilidades(dt);
-  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt); exclusivosPaso(dt); conductasPaso(dt); guardianPaso(dt);
+  armasPaso(dt); arcanasPaso(dt); familiarPaso(dt); entornoPaso(dt); exclusivosPaso(dt); unionesPaso(dt); conductasPaso(dt); guardianPaso(dt);
   if (J.coop) coopPaso(dt);
   aliados(dt);
   for (const r of J.retrasos) if ((r.t -= dt) <= 0) r.fn();

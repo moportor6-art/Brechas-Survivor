@@ -187,6 +187,12 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.36 — Uniones de verdad
+- Antes la unión solo daba ×2.2 al primer arma y borraba la segunda (sin cambio visual). Ahora **las dos siguen atacando** (×1.5 cada una) y la absorbida **no ocupa hueco**.
+- Cada unión tiene **golpe propio cada 7 s** (cortes en cruz, rayos del cielo, remolino, lluvia de impactos, ondas o columna) en su color.
+- Diseño: los proyectiles de las armas unidas brillan con el color de la unión, dos emblemas giran a tu alrededor (más brillantes cuando el golpe está listo) y el HUD muestra un solo icono con ∞ y marco del color.
+- De 5 uniones (2 imposibles de conseguir) a **21**: al menos una por clase. Juicio de acero y Biblioteca en llamas se corrigieron para que se puedan lograr.
+
 ## v0.35 — Brechas aberrantes y mutaciones
 - Desde la 2.ª brecha, un 30% sale **aberrante** (nunca dos seguidas): **Entraña viva**, **Vacío estelar** o **Colmena carmesí**, cada una con su tinte.
 - Dentro no hay jefe al llegar: hay **3 núcleos** que paren aberraciones. Al romperlos sale la aberración madre: **Corazón de la brecha**, **Devorador del vacío** o **Reina de la colmena**.

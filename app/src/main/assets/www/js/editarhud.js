@@ -23,7 +23,7 @@
     { id: 'reloj', name: 'Reloj / brecha', r: () => { const w = ancho(hudTitulo(), J.mundo === 'pradera' ? 'bold 17px monospace' : 'bold 12px monospace') + 26; return [W() / 2 - w / 2, 14, w, 26]; } },
     { id: 'vida', name: 'Retrato, nivel y vida', r: () => [6, 14 + hudDY(), 200 + (J.p.bloqueo || 0) * 11, 42] },
     { id: 'info', name: 'Bajas, brechas y oro', r: () => [52, 36 + hudDY(), 150, 16] },
-    { id: 'habilidades', name: 'Habilidades', r: () => [6, 60 + hudDY(), Math.max(1, Object.keys(J.hab).length) * 24 + 4, 24] },
+    { id: 'habilidades', name: 'Habilidades', r: () => [6, 60 + hudDY(), Math.max(1, J ? huecosHab() : 1) * 24 + 4, 24] },
     { id: 'objetos', name: 'Objetos y reliquias', r: () => [6, 86 + hudDY(), Math.max(1, Object.keys(J.obj).length + J.rel.size) * 24 + 4, 24] },
     { id: 'dps', name: 'Daño por segundo', r: () => [6, 114 + hudDY(), 92, 18] },
     { id: 'fps', name: 'Contador de FPS', r: () => (esVertical() ? [6, 138 + hudDY(), 54, 18] : [W() - 170, 14, 54, 18]) },
