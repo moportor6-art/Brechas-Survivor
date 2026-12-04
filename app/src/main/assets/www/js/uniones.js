@@ -21,7 +21,7 @@ const FIRMAS = {
     const v = vivosPantalla(); for (let i = 0; i < 6 && v.length; i++) {
       const e = v.splice(Math.floor(Math.random() * v.length), 1)[0], { x, y } = e;
       J.marcas.push({ tipo: 'lanza', x: x + 24, y: y - 300, x2: x, y2: y - 10, color: u.color, v: 0.3, max: 0.3 });
-      vfx(E2K[u.elem] + '_impact_01', x, y - 12, 1.1); cerca(x, y, 42, o => golpear(o, d * 2, u.elem, 'union'));
+      pfx('rayo', x, y, { siempre: true }); cerca(x, y, 42, o => golpear(o, d * 2, u.elem, 'union'));
     }
     cam.temblor = Math.max(cam.temblor, 0.15); sonar('op_thunder', { vol: 0.6 });
   },
@@ -51,6 +51,7 @@ const FIRMAS = {
     const e = vivosPantalla().sort((a, b) => b.vidaMax - a.vidaMax)[0]; if (!e) return;
     J.marcas.push({ tipo: 'zona', x: e.x, y: e.y, r: 60, color: u.color, v: 0.4, max: 0.4 });
     J.retrasos.push({ t: 0.4, fn: () => {
+      pfx('pilar', e.x, e.y, { siempre: true });
       vfx(E2K[u.elem] === 'rock' || E2K[u.elem] === 'water' ? E2K[u.elem] + '_column_01' : 'light_column_01', e.x, e.y, 1.6); cam.temblor = Math.max(cam.temblor, 0.25);
       cerca(e.x, e.y, 64, o => { golpear(o, d * (o === e ? 5 : 2), u.elem, 'union'); if (o.jefe) o.lento = 2; else o.aturdido = Math.max(o.aturdido || 0, 1.5); });
     } });

@@ -188,8 +188,18 @@ function dibujarZonas(suelo) {
     }
   }
 }
-// hacha y cruz (dibujadas en código, como las flechas y dagas)
+// ─── v0.37: proyectiles en pixel art (tools/proyectiles.py + PixelHand, assets/proy). Si la imagen no cargó, queda el dibujo de antes ───
+const IMG_PROY = {};
+function spr(n, x, y, a = 0, cuadro = 0, s = 1, voltear = false) {
+  const im = IMG_PROY[n] || (IMG_PROY[n] = Object.assign(new Image(), { src: 'assets/proy/' + n + '.png' }));
+  if (!im.complete || !im.naturalWidth) return false;
+  const l = im.naturalHeight, nc = Math.max(1, Math.round(im.naturalWidth / l)), c = Math.floor(cuadro) % nc;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); if (voltear && Math.cos(a) < 0) ctx.scale(1, -1);
+  ctx.drawImage(im, c * l, 0, l, l, -l * s / 2, -l * s / 2, l * s, l * s); ctx.restore(); return true;
+}
+// hacha y cruz (antes dibujadas en código; ahora sprite, y el código queda de respaldo)
 function dibujarHacha(q) {
+  if (spr('hacha', q.x, q.y, J.tb * q.giro, 0, 1.4 * q.tam / 6)) return;
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * q.giro); const s = q.tam / 6 * ESC_ARMA;
   ctx.fillStyle = '#1a1424'; ctx.fillRect(-1.6 * s, -7.6 * s, 3.2 * s, 15.2 * s);
   ctx.fillStyle = '#5a3a22'; ctx.fillRect(-1 * s, -7 * s, 2 * s, 14 * s);
@@ -198,6 +208,7 @@ function dibujarHacha(q) {
   ctx.restore();
 }
 function dibujarCruz(q) {
+  if (spr('cruz', q.x, q.y, J.tb * 12, 0, 1.5)) return;
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 12); ctx.scale(ESC_ARMA, ESC_ARMA);
   ctx.fillStyle = '#1a1424'; ctx.fillRect(-2.5, -8, 5, 16); ctx.fillRect(-6, -3.5, 12, 5);
   ctx.fillStyle = '#e8ecf4'; ctx.fillRect(-1.5, -7, 3, 14); ctx.fillRect(-5, -2.5, 10, 3);
@@ -209,8 +220,11 @@ const BUSCA_VIS = new Set(['murcielagos', 'enjambre', 'halcon']);
 // murciélagos (hoja del monstruo, chiquita), avispas (a mano) y el halcón (cuervo dorado): antes eran bolitas de color
 function dibujarBuscador(q) {
   const a = Math.atan2(q.vy, q.vx);
+  if (q.id === 'halcon' && pfxBucle('halcon', q.x, q.y, 0, q.tam, 1, q.vx < 0)) return;
+  if (q.id === 'murcielagos' && pfxBucle('murcielago', q.x, q.y, 0, q.tam, 0.8, q.vx < 0)) return;
   if (q.id === 'halcon') return dibujarHalcon(q);
   if (q.id === 'murcielagos') { dibujarPJ('m_murcielago', q.x, q.y + 12, Math.abs(q.vx) > Math.abs(q.vy) ? (q.vx > 0 ? 'der' : 'izq') : q.vy > 0 ? 'abajo' : 'arriba', 1 + Math.floor(J.tb * 12 + q.tam) % 4, 1.25); return; }
+  if (spr('avispa', q.x, q.y, a, J.tb * 30 + q.tam, 1.15, true)) return;
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a); ctx.scale(1.7, 1.7);
   const ala = Math.sin(J.tb * 60) * 2;
   ctx.fillStyle = 'rgba(230,240,255,.8)'; ctx.beginPath(); ctx.ellipse(-1, -3 - ala * 0.5, 3, 2 + ala * 0.3, 0, 0, 6.28); ctx.fill();
@@ -221,6 +235,7 @@ function dibujarBuscador(q) {
   ctx.restore();
 }
 function dibujarEscudoArma(q) {   // escudo de la Caballera girando: plata con cruz dorada
+  if (spr('escudo', q.x, q.y, J.tb * 10, 0, 1.5)) return;
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 10); ctx.scale(ESC_ARMA, ESC_ARMA);
   ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(7, -5); ctx.lineTo(6, 3); ctx.lineTo(0, 9); ctx.lineTo(-6, 3); ctx.lineTo(-7, -5); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c8ccd8'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(6, -4.5); ctx.lineTo(5, 2.5); ctx.lineTo(0, 7.5); ctx.lineTo(-5, 2.5); ctx.lineTo(-6, -4.5); ctx.closePath(); ctx.fill();
@@ -236,6 +251,7 @@ const MARCAS_EXTRA = {
     ctx.globalAlpha = 0.35 * t; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(k.x, k.y, 6 + 10 * t, 3 + 4 * t, 0, 0, 6.28); ctx.fill();   // sombra que crece
     const g = ctx.createLinearGradient(x, y, x - 55, y - 120); g.addColorStop(0, 'rgba(255,170,60,.9)'); g.addColorStop(1, 'rgba(255,90,20,0)');
     ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineCap = 'round'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 55, y - 120); ctx.stroke();
+    if (spr('meteoro', x, y, 1.14, J.tb * 12, 1.3)) return;
     ctx.fillStyle = '#ffb040'; ctx.beginPath(); ctx.arc(x, y, 13, 0, 6.28); ctx.fill();
     ctx.fillStyle = '#5a3020'; ctx.beginPath(); ctx.arc(x + 1.5, y + 1.5, 10, 0, 6.28); ctx.fill();
     ctx.fillStyle = '#ff7a2a'; ctx.fillRect(x - 3, y - 2, 3, 3); ctx.fillRect(x + 3, y + 3, 3, 3); ctx.fillRect(x - 1, y + 5, 2, 2);
@@ -254,6 +270,7 @@ const MARCAS_EXTRA = {
     const p = J.p, t = Math.min(1, (1 - f) * 1.6), a1 = k.a, a2 = a1 + 6.28 * t, cx = p.x, cy = p.y - 12;
     ctx.globalAlpha = 0.45 * Math.min(1, f * 2); ctx.fillStyle = '#e8dcc8'; ctx.beginPath(); ctx.arc(cx, cy, k.r, a1, a2); ctx.arc(cx, cy, k.r * 0.62, a2, a1, true); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = Math.min(1, f * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, k.r, a1, a2); ctx.stroke();
+    if (spr('hacha', cx + Math.cos(a2) * k.r * 0.8, cy + Math.sin(a2) * k.r * 0.8, a2 + 2.4, 0, 1.4)) return;
     ctx.save(); ctx.translate(cx + Math.cos(a2) * k.r * 0.8, cy + Math.sin(a2) * k.r * 0.8); ctx.rotate(a2 + 1.57); ctx.scale(1.6, 1.6);   // la hoja del hacha en la punta
     ctx.fillStyle = '#5a3a22'; ctx.fillRect(-1, -2, 2, 10); ctx.fillStyle = '#c8ccd4'; ctx.beginPath(); ctx.moveTo(1, -2); ctx.quadraticCurveTo(8, 0, 6, 7); ctx.lineTo(1, 4); ctx.fill(); ctx.restore();
   },
@@ -276,10 +293,11 @@ const MARCAS_EXTRA = {
   martillo(k, f) {   // martillo de luz que cae del cielo y golpea
     const t = Math.min(1, (1 - f) * 3.5), y = k.y - 18 - 90 * (1 - t), x = k.x;
     ctx.globalAlpha = Math.min(1, f * 2.5);
+    if (!spr('martillo', x, y - 10, -0.5 * (1 - t), 0, 1.7)) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5 * (1 - t)); ctx.scale(2.8, 2.8);
     ctx.fillStyle = '#1a1424'; ctx.fillRect(-1.6, -14, 3.2, 15); ctx.fillRect(-8, -1, 16, 9);
     ctx.fillStyle = '#8a6a3a'; ctx.fillRect(-1, -13, 2, 13); ctx.fillStyle = '#e8d080'; ctx.fillRect(-7, 0, 14, 7); ctx.fillStyle = '#fff6c8'; ctx.fillRect(-7, 0, 14, 2);
-    ctx.restore();
+    ctx.restore(); }
     if (t >= 1) { ctx.globalAlpha = f; ctx.strokeStyle = '#fff2a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, k.y, k.r * (1.3 - f * 0.5), k.r * 0.5 * (1.3 - f * 0.5), 0, 0, 6.28); ctx.stroke(); }
   },
   flechas(k, f) {   // flechas que caen del cielo en la zona y quedan clavadas
@@ -288,6 +306,7 @@ const MARCAS_EXTRA = {
       const ox = Math.cos(i * 2.4 + k.x) * k.r * 0.7, oy = Math.sin(i * 2.4 + k.y) * k.r * 0.45, t = Math.min(1, (1 - f) * 4 - i * 0.12);
       if (t <= 0) continue;
       const x = k.x + ox + 30 * (1 - t), y = k.y + oy - 140 * (1 - t);
+      if (spr('flecha', x, y, 1.85, 0, 1.1)) continue;
       ctx.save(); ctx.translate(x, y); ctx.rotate(1.85); ctx.scale(1.4, 1.4);
       ctx.fillStyle = '#1a1424'; ctx.fillRect(-13, -1.6, 19, 3.2); ctx.fillStyle = '#7a5230'; ctx.fillRect(-12, -1, 18, 2);
       ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2);
@@ -304,7 +323,7 @@ const MARCAS_EXTRA = {
       const a = k.a + (i - 1.5) * 0.28, d = k.r * (0.3 + 0.7 * Math.min(1, t * 3 - i * 0.25)); if (d <= k.r * 0.3) continue;
       const x = k.x + Math.cos(a) * d, y = k.y + Math.sin(a) * d * 0.8;
       ctx.globalAlpha = Math.min(1, f * 2.5) * 0.5; ctx.strokeStyle = '#ffe8c0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(k.x + Math.cos(a) * k.r * 0.25, k.y + Math.sin(a) * k.r * 0.2); ctx.lineTo(x, y); ctx.stroke();
-      ctx.globalAlpha = Math.min(1, f * 2.5); ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.28); ctx.fill();
+      ctx.globalAlpha = Math.min(1, f * 2.5); if (spr('puno', x, y, a, 0, 1.1)) continue; ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.28); ctx.fill();
       ctx.fillStyle = '#c88a5a'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.fill(); ctx.fillStyle = '#e8b088'; ctx.fillRect(x - 3, y - 4, 6, 2);
     }
   },
@@ -319,8 +338,11 @@ const MARCAS_EXTRA = {
 };
 // Proyectiles con forma propia (en vez de la bolita del elemento)
 const PROY_DIBUJO = {
+  bola_fuego(q) { const a = Math.atan2(q.vy, q.vx); if (!pfxBucle('bola_fuego', q.x, q.y, a, q.tam)) bola(q.x, q.y, 5, '#ff6a2a'); },   // bola de fuego con estela (pixelfx)
   calavera_aullante(q) {
-    const a = Math.atan2(q.vy, q.vx); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1.6, 1.6);
+    const a = Math.atan2(q.vy, q.vx);
+    if (pfxBucle('calavera', q.x, q.y + 30, 0, q.tam, 1, q.vx < 0)) return;   // calavera en llamas de alma (pixelfx)
+    if (spr('calavera', q.x, q.y, a, J.tb * 10 + q.tam, 1.15, true)) return; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1.6, 1.6);
     ctx.globalAlpha = 0.5; ctx.strokeStyle = '#9a3ad8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-Math.cos(a) * 4, -Math.sin(a) * 4); ctx.lineTo(-Math.cos(a) * 14, -Math.sin(a) * 14); ctx.stroke(); ctx.globalAlpha = 1;   // estela
     ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.arc(0, -1, 6.5, 0, 6.28); ctx.fill(); ctx.fillRect(-4.5, 2, 9, 5);
     ctx.fillStyle = '#e8e0cc'; ctx.beginPath(); ctx.arc(0, -1, 5.5, 0, 6.28); ctx.fill(); ctx.fillRect(-3.5, 2, 7, 4);
@@ -330,18 +352,21 @@ const PROY_DIBUJO = {
     ctx.restore();
   },
   huesos_rotos(q) {   // astilla de hueso girando (Osario)
+    if (spr('hueso', q.x, q.y, J.tb * 16 + q.tam, 0, 1.15)) return;
     ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(J.tb * 16 + q.tam); ctx.scale(1.5, 1.5);
     ctx.fillStyle = '#1a1424'; ctx.fillRect(-5, -1.6, 10, 3.2); ctx.fillStyle = '#e8e0cc'; ctx.fillRect(-4.5, -1, 9, 2);
     ctx.beginPath(); ctx.arc(-4.5, -1, 1.6, 0, 6.28); ctx.arc(-4.5, 1, 1.6, 0, 6.28); ctx.arc(4.5, -1, 1.6, 0, 6.28); ctx.arc(4.5, 1, 1.6, 0, 6.28); ctx.fill();
     ctx.restore();
   },
-  corte_viento(q) {   // media luna de viento que vuela
-    const a = Math.atan2(q.vy, q.vx); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a);
+  corte_viento(q) {   // media luna de viento que vuela (VFX de KanaWorks)
+    const a = Math.atan2(q.vy, q.vx);
+    if (spriteVfx('wind_slash_01', 10 + (Math.floor(J.tb * 15 + q.tam) % 8), q.x, q.y, 0.75, a)) return; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a);
     ctx.globalAlpha = 0.85; ctx.fillStyle = '#bff0ff'; ctx.beginPath(); ctx.arc(0, 0, 14, -1.3, 1.3); ctx.arc(-6, 0, 13, 1.2, -1.2, true); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 14, -1.3, 1.3); ctx.stroke();
     ctx.restore();
   },
   nota_cortante(q) {   // corchea brillante
+    if (spr('nota', q.x, q.y, Math.sin(J.tb * 10 + q.tam) * 0.3, 0, 1.25)) return;
     ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.sin(J.tb * 10 + q.tam) * 0.3); ctx.scale(1.5, 1.5);
     ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.ellipse(-2, 4, 4.5, 3.5, -0.4, 0, 6.28); ctx.fill(); ctx.fillRect(1, -9, 2.6, 13); ctx.fillRect(1, -9, 7, 3);
     ctx.fillStyle = '#b090ff'; ctx.beginPath(); ctx.ellipse(-2, 4, 3.5, 2.5, -0.4, 0, 6.28); ctx.fill(); ctx.fillRect(1.6, -8, 1.4, 12); ctx.fillRect(1.6, -8, 6, 1.6);
@@ -351,6 +376,7 @@ const PROY_DIBUJO = {
 };
 function dibujarHalcon(q) {   // halcón en picada: alas que baten, pico amarillo
   const a = Math.atan2(q.vy, q.vx), ala = Math.sin(J.tb * 22 + q.tam) * 5;
+  if (spr('halcon', q.x, q.y, a, J.tb * 14 + q.tam, 1.1, true)) return;
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(a); ctx.scale(1.5, 1.5);
   ctx.fillStyle = '#1a1424'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-1, -9 - ala); ctx.lineTo(3, 0); ctx.lineTo(-1, 9 + ala); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#8a6a40'; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-1, -8 - ala); ctx.lineTo(2, 0); ctx.lineTo(-1, 8 + ala); ctx.closePath(); ctx.fill();

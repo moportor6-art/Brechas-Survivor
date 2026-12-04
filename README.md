@@ -187,6 +187,13 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.37 — Efectos de pixelfx y proyectiles en pixel art
+- **pixelfx** (github.com/patch-gg/pixelfx, MIT): 23 efectos exportados con `tools/pixelfx_exportar.py` (recortados y con menos cuadros, 3.7 MB).
+  - Proyectiles: Calavera aullante = calavera en llamas de alma (morada), murciélagos, halcón y bola de fuego con estela.
+  - Al lanzar: tajo, doble corte, giro del torbellino, ráfaga de dagas, latigazo, nova de escarcha, curación, nube de humo, invocación de esqueletos y golpe de martillo del sísmico.
+  - Al golpear: rayo del cielo, castigo sagrado, púas de tierra, explosiones, estallido oscuro, espinas, salpicadura y chispas de impacto. Los golpes de unión usan el pilar sagrado y el rayo.
+- Las piezas que se dibujaban con figuras de canvas (hueso, nota, hacha, cruz, escudo, daga, flecha, cuchilla, puño, martillo, meteoro, avispa) ahora son sprites hechos con PixelHand (`tools/proyectiles.py`); el corte de viento usa el VFX de KanaWorks. El dibujo antiguo queda solo de respaldo.
+
 ## v0.36 — Uniones de verdad
 - Antes la unión solo daba ×2.2 al primer arma y borraba la segunda (sin cambio visual). Ahora **las dos siguen atacando** (×1.5 cada una) y la absorbida **no ocupa hueco**.
 - Cada unión tiene **golpe propio cada 7 s** (cortes en cruz, rayos del cielo, remolino, lluvia de impactos, ondas o columna) en su color.
@@ -348,4 +355,5 @@ Música (pendiente de confirmar procedencia).
   lista completa en `app/src/main/assets/www/CREDITOS-LPC.md`. Las hojas derivadas se comparten con la misma licencia.
 - Arte del mundo: entornos de PokéBonk (Charcher), con permiso del autor; ver `app/src/main/assets/www/CREDITOS-MUNDO.md`.
 - Efectos: KanaWorks_AI (@KanaWorks_AI), https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx, con permiso del autor.
+- Efectos: pixelfx (Patch y Hugo Duprez, MIT), https://github.com/patch-gg/pixelfx: `tools/pixelfx_exportar.py` los exporta a `assets/pfx`.
 - Código del juego: moportor6-art.

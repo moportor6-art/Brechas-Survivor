@@ -605,6 +605,18 @@ async function main() {
     return o;
   });
   for (const [k, v] of Object.entries(v36)) if (v !== true) fail.push('v0.36: ' + k + ' ' + JSON.stringify(v));
+  // v0.37: proyectiles en pixel art (assets/proy) en vez de figuras de canvas
+  const v37 = await page.evaluate(async () => {
+    const ids = ['calavera', 'hueso', 'nota', 'halcon', 'avispa', 'hacha', 'cruz', 'escudo', 'daga', 'flecha', 'cuchilla', 'puno', 'martillo', 'meteoro'];
+    for (const n of ids) spr(n, 0, 0); await new Promise(r => setTimeout(r, 800));
+    for (const k in PFX_DATOS) imgPfx(k); await new Promise(r => setTimeout(r, 800));
+    const mal = ids.filter(n => !spr(n, -999, -999)).concat(Object.keys(PFX_DATOS).filter(k => !cuadroPfx(k, 0, -999, -999, 1)));
+    perfil.mapa = 'pradera'; nuevaPartida('nigromante'); pantalla(null); J.p.vida = J.p.vidaMax = 1e9;
+    const una = Object.keys(PFX_DATOS).filter(k => !PFX_DATOS[k].loop); for (const k of una) pfx(k, J.p.x, J.p.y, { siempre: true }); const n = J.pfx.length; await new Promise(r => setTimeout(r, 1500));
+    if (n !== una.length || J.pfx.length) mal.push('pfx no se reproducen/terminan');
+    return mal.length ? mal : true;
+  });
+  if (v37 !== true) fail.push('v0.37: no cargan ' + JSON.stringify(v37));
   // puente de OhMyGame: solo existe con ?ohmygamePlaytest=1; la misma semilla repite el mismo mapa
   if (await page.evaluate(() => typeof globalThis.__OHMYGAME_PLAYTEST__ !== 'undefined')) fail.push('puente OhMyGame activo sin el parámetro');
   await page.goto(base + '?ohmygamePlaytest=1'); await sleep(1000);

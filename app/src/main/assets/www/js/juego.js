@@ -62,7 +62,7 @@ function golpear(e, dano, elem, id, opt = {}) {
   if (crit) { dano *= st.critX(); if (id) trasCritico(e); }
   if (e.jefe && elem === 'luz') dano *= 1.3;
   dano = Math.max(1, Math.round(dano));
-  contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e); golpeGuardian(id);
+  contarDano(e, dano, id); e.vida -= dano; e.flash = 0.08; sangreGolpe(e); golpeGuardian(id); pfxGolpe(e, id);
   if (ajustes.numeros) texto(e.x, e.y - 30 * (e.escala || 1), crit ? dano + '!' : String(dano), crit ? '#ffd84a' : '#fff', crit);
   if (crit && !opt.sinEfecto) arcanaCritico(e, dano, id);
   if (ajustes.dps) { J.dpsLog = J.dpsLog || []; J.dpsLog.push([J.tb, dano]); }
@@ -328,7 +328,7 @@ function usarHabilidades(dt) {
     if (H.t > 0) continue;
     H.t = valorHab(id, 'cd') * st.cd() * (J.balada > 0 ? 0.6 : 1);
     if (arc('eco_arcano') && Math.random() < 0.25) H.t = 0.18;   // Eco arcano: se repite enseguida
-    dano *= multExclusivo(id); alLanzar(id, H);   // pasivos exclusivos (exclusivos.js)
+    dano *= multExclusivo(id); alLanzar(id, H); pfxLanzar(id);   // pasivos exclusivos (exclusivos.js)
     sonar(SONIDO_HAB[id] || { cadena: 'op_thunder', lanza: 'op_laser', ola: 'shot_water', pilar: 'shot_rock', tajo: 'op_slash', escudo: 'shot_fairy', flecha: 'shot_flying', invocar: 'shot_dark', torbellino: 'op_slash', meteoro: 'shot_beam', boomerang: 'shot_poison', enredadera: 'shot_water', cancion: 'op_thunder' }[d.tipo] || SONIDO_ELEM[d.elem], { vol: 0.35, min: 90 });
     const n = (d.n ? valorHab(id, 'n') : 1) + (ex.n || 0) + (id === 'esqueletos' ? nEx('filacteria') : 0) + (['proyectil', 'cadena', 'buscador'].includes(d.tipo) ? st.extra() : 0) + (d.n ? st.cantidad() : 0);
     if (ARMAS[d.tipo]) { ARMAS[d.tipo](id, H, d, n, dano, area, ex, p); continue; }   // armas nuevas (armas.js)
@@ -571,7 +571,7 @@ function entrarBrecha() {
   const m = J.portal.mundo; J.anom = J.portal.anom || 'estable';
   J.guardado = { enem: J.enem, gemas: J.gemas, monedas: J.monedas, x: J.p.x, y: J.p.y, mapa: J.mapa };
   J.monedas = [];
-  J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.portal = null;
+  J.enem = []; J.gemas = []; J.proy = []; J.balas = []; J.vfx = []; J.pfx = []; J.retrasos = []; J.portal = null;
   J.mundo = m; J.mapa = generarMapa(J.mapa.semilla + '|' + m + J.brechaIdx, MUNDOS[m].bioma || m);
   [J.p.x, J.p.y] = J.mapa.inicio; cam.x = J.p.x; cam.y = J.p.y;
   for (const a of J.aliados) { a.x = J.p.x + azar(-20, 20); a.y = J.p.y + azar(-10, 10); } llevarP2();
@@ -607,7 +607,7 @@ function opcionesRecompensa() {
 }
 function salirBrecha() {
   const g = J.guardado;
-  J.enem = g.enem; J.gemas = g.gemas; J.monedas = g.monedas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.retrasos = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
+  J.enem = g.enem; J.gemas = g.gemas; J.monedas = g.monedas; J.mapa = g.mapa; J.proy = []; J.balas = []; J.vfx = []; J.pfx = []; J.retrasos = []; J.p.x = g.x; J.p.y = g.y; cam.x = g.x; cam.y = g.y;
   J.mundo = 'pradera'; J.anom = null; J.guardado = null; J.brechas++; J.brechaIdx++; J.p.inv = 2;
   J.sigBrecha = J.t + AJUSTES_PARTIDA.cadaBrecha;
   aviso('Vuelves a ' + (MAPAS[J.mapa.id] || MAPAS.pradera).nombre);

@@ -90,6 +90,7 @@ function dibujar() {
   dibujarZonas(false); dibujarSinergiasFx(); dibujarExclusivos(); dibujarGuardian(); dibujarUniones();
   for (const q of J.proy) if (q.busca && BUSCA_VIS.has(q.id)) dibujarBuscador(q);
   for (const q of J.proy) { if (PROY_DIBUJO[q.id]) { PROY_DIBUJO[q.id](q); continue; } if (q.flecha || q.daga || q.cruz || q.hacha || q.escudo || (q.busca && BUSCA_VIS.has(q.id))) continue; const an = PROY_VFX[q.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb + q.tam), q.x, q.y, q.tam / 7, Math.atan2(q.vy, q.vx))) bola(q.x, q.y, q.tam, ELEMENTOS[q.elem].color); }
+  dibujarPfx();   // efectos de pixelfx
   if (ajustes.daltonico) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; for (const b of J.balas) { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 6.28); ctx.stroke(); } }
   for (const b of J.balas) { const an = PROY_VFX[b.elem]; if (!an || !spriteVfx(an, cuadroVfx(an, J.tb), b.x, b.y, 0.38, Math.atan2(b.vy, b.vx))) bola(b.x, b.y, 4, b.color); }
   dibujarVfx(false);
@@ -134,9 +135,10 @@ function cofre(x, y) {
   ctx.strokeStyle = '#ffd84a'; ctx.globalAlpha = 0.5 + Math.sin(J.tb * 5) * 0.4; ctx.strokeRect(x - 12, y - 16, 24, 18); ctx.globalAlpha = 1;
 }
 function dibujarFlecha(x, y, a) {   // (antes se llamaba igual que el indicador de la brecha y quedaba tapada: las flechas no se veían)
+ if (spr('flecha', x, y, a, 0, 1.2)) return;
  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(ESC_ARMA * 0.85, ESC_ARMA * 0.85); ctx.fillStyle = '#1a1424'; ctx.fillRect(-13, -1.6, 19, 3.2); ctx.fillStyle = '#7a5230'; ctx.fillRect(-12, -1, 18, 2); ctx.fillStyle = '#d9d9e0'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(5, -3); ctx.lineTo(5, 3); ctx.fill(); ctx.fillStyle = '#e8e2d0'; ctx.fillRect(-13, -3, 4, 2); ctx.fillRect(-13, 1, 4, 2); ctx.restore(); }
 function bola(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.4, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1; }
-function cuchilla(x, y, a, c) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.57); ctx.scale(1.5, 1.5); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 0); ctx.lineTo(0, 9); ctx.lineTo(-2, 0); ctx.fill(); ctx.restore(); }
+function cuchilla(x, y, a, c) { if (spr('cuchilla', x, y, a, 0, 1.4)) return; ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.57); ctx.scale(1.5, 1.5); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4, 0); ctx.lineTo(0, 9); ctx.lineTo(-2, 0); ctx.fill(); ctx.restore(); }
 function marca(k) {
   const f = k.v / k.max;
   ctx.globalAlpha = Math.min(1, f * 1.5); ctx.strokeStyle = k.color; ctx.fillStyle = k.color;
@@ -345,6 +347,7 @@ function minimapa() {
 // daga del Pícaro: gira en el aire (dibujada en código, como las flechas)
 const ESC_ARMA = 1.8;   // tamaño de las armas que se lanzan (antes se veían enanas junto a un personaje de ~50 px)
 function daga(x, y, a) {
+  if (spr('daga', x, y, a, 0, 1.3)) return;
   ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(ESC_ARMA, ESC_ARMA);
   ctx.strokeStyle = '#1a1424'; ctx.lineWidth = 1; ctx.fillStyle = '#d8dde6'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(0, -2.2); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-5, -1.5, 5, 3); ctx.strokeRect(-5, -1.5, 5, 3); ctx.fillStyle = '#8be04e'; ctx.fillRect(-1, -3, 2, 6);
