@@ -45,7 +45,7 @@ const ARMAS = {
       if (d.vfxG) vfx(d.vfxG, x, y + (d.blanco === 'yo' ? 0 : 4), r / (d.blanco === 'yo' ? 70 : 40));
       if (d.marca) J.marcas.push({ tipo: d.marca, x, y: y + 2, r, n: 4, v: d.marcaDur || 0.5, max: d.marcaDur || 0.5 });
       if (d.entorno) golpearEntorno(x, y, r, d.elem, d.entorno);
-      if (d.blanco === 'yo') { J.marcas.push({ tipo: 'onda', x, y: y - 6, r, color: d.colorOnda || ELEMENTOS[d.elem].color, v: 0.4, max: 0.4 }); particulas(x, y - 6, ELEMENTOS[d.elem].color, 10, r * 1.4); }
+      if (d.blanco === 'yo') { if (!pfxListo(PFX_LANZAR[id])) J.marcas.push({ tipo: 'onda', x, y: y - 6, r, color: d.colorOnda || ELEMENTOS[d.elem].color, v: 0.4, max: 0.4 }); particulas(x, y - 6, ELEMENTOS[d.elem].color, 10, r * 1.4); }
       cerca(x, y - 10, r, e => { golpear(e, dano, d.elem, id); if (e.jefe) return;
         if (d.aturde) e.aturdido = Math.max(e.aturdido || 0, d.aturde * (ex.aturde || 1));
         if (d.lento) e.lento = Math.max(e.lento || 0, d.lento * (ex.lento || 1));
@@ -61,7 +61,8 @@ const ARMAS = {
     const largo = valorHab(id, 'largo') * area * (ex.largo || 1), a0 = Math.atan2(obj.y - p.y, obj.x - p.x);
     const tiro = () => { for (const a of ex.abanico ? [a0 - 0.25, a0, a0 + 0.25] : [a0]) {
       const x2 = p.x + Math.cos(a) * largo, y2 = p.y - 18 + Math.sin(a) * largo;
-      J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2, y2, color: d.colorLinea, v: 0.22, max: 0.22 });
+      if (id === 'disparo_perforante' && pfxListo('haz_oro')) pfxRayoUna('haz_oro', p.x, p.y - 18, a, largo, 0.55, 0.25);   // flecha de luz (pixelfx)
+      else if (!(id === 'estocada' && pfxListo('estoque'))) J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2, y2, color: d.colorLinea, v: 0.22, max: 0.22 });
       vfx(E2K[d.elem] + '_slash_01' in VFX_IDX ? E2K[d.elem] + '_slash_01' : 'wind_slash_01', p.x + Math.cos(a) * 30, p.y - 18 + Math.sin(a) * 30, 0.7, { rot: a });
       for (const e of J.enem) { if (e.muerto || e.brasero) continue; const t = (e.x - p.x) * Math.cos(a) + (e.y - p.y) * Math.sin(a);
         if (t > 0 && t < largo && Math.abs(-(e.x - p.x) * Math.sin(a) + (e.y - p.y) * Math.cos(a)) < d.ancho + e.radio) golpear(e, dano, d.elem, id); }
@@ -80,7 +81,7 @@ const ARMAS = {
   },
   cono(id, H, d, n, dano, area, ex, p) {   // embestida: golpe en cono hacia delante que lanza lejos
     const r = valorHab(id, 'radio') * area * (ex.radio || 1), o = apuntar(p, r * 1.8), a0 = o ? Math.atan2(o.y - p.y, o.x - p.x) : Math.atan2(p.fy, p.fx);
-    J.marcas.push(d.marcaCono ? { tipo: d.marcaCono, x: p.x, y: p.y - 18, r, a: a0, v: 0.3, max: 0.3 } : { tipo: 'tajo', x: p.x, y: p.y - 12, r, a: a0, color: '#e8c890', v: 0.3, max: 0.3 });
+    if (d.marcaCono || !pfxListo(PFX_LANZAR[id])) J.marcas.push(d.marcaCono ? { tipo: d.marcaCono, x: p.x, y: p.y - 18, r, a: a0, v: 0.3, max: 0.3 } : { tipo: 'tajo', x: p.x, y: p.y - 12, r, a: a0, color: '#e8c890', v: 0.3, max: 0.3 });
     particulas(p.x + Math.cos(a0) * r * 0.5, p.y + Math.sin(a0) * r * 0.5, '#a08868', 14, r * 1.6); if (d.elem === 'roca') golpearEntorno(p.x + Math.cos(a0) * r * 0.6, p.y + Math.sin(a0) * r * 0.6, r * 0.6, 'roca', 1); cam.temblor = Math.max(cam.temblor, 0.1);
     cerca(p.x, p.y - 10, r, e => { const da = Math.abs(((Math.atan2(e.y - p.y, e.x - p.x) - a0 + 9.42) % 6.28) - 3.14);
       if (da < 0.9) { golpear(e, dano, d.elem, id); if (!e.jefe) { empujar(e, 40); if (ex.aturde) e.aturdido = Math.max(e.aturdido || 0, ex.aturde); } } });
@@ -101,7 +102,7 @@ const ARMAS = {
   drenar(id, H, d, n, dano, area, ex, p) {   // colmillos: mordisco con cura
     const vivos = J.enem.filter(e => !e.muerto && !e.brasero && Math.hypot(e.x - p.x, e.y - p.y) < 160 * area).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     for (const e of vivos.slice(0, n)) {
-      J.marcas.push({ tipo: 'linea', x: p.x, y: p.y - 18, x2: e.x, y2: e.y - 16, color: '#9a1a2a', v: 0.35, max: 0.35 });
+      if (!pfxListo('drenar')) J.marcas.push({ tipo: 'linea', x: p.x, y: p.y - 18, x2: e.x, y2: e.y - 16, color: '#9a1a2a', v: 0.35, max: 0.35 });
       J.marcas.push({ tipo: 'mordisco', x: e.x, y: e.y - 20, v: 0.35, max: 0.35 }); golpear(e, dano, d.elem, id); curar(dano * 0.06 * (ex.cura || 1));
     }
     if (!vivos.length) H.t = 0.25;
@@ -180,6 +181,7 @@ function dibujarZonas(suelo) {
     } else if (!suelo && z.tipo === 'haz') {
       const p = z.sigue, a0 = Math.min(1, z.v * 3, (z.v0 - z.v) * 6);
       for (const a of z.doble ? [z.a, z.a + Math.PI] : [z.a]) {
+        if (pfxRayo('haz_lunar', p.x, p.y - 18, a, z.largo, 1, J.tb, a0)) continue;   // rayo lunar (pixelfx)
         const x2 = p.x + Math.cos(a) * z.largo, y2 = p.y - 18 + Math.sin(a) * z.largo;
         ctx.globalAlpha = a0 * 0.45; ctx.strokeStyle = '#b8ccff'; ctx.lineWidth = 12;   // luz de luna: blanca azulada ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 18); ctx.lineTo(x2, y2); ctx.stroke();
         ctx.globalAlpha = a0; ctx.strokeStyle = '#f4f8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x, p.y - 18); ctx.lineTo(x2, y2); ctx.stroke();
@@ -257,6 +259,7 @@ const MARCAS_EXTRA = {
     ctx.fillStyle = '#ff7a2a'; ctx.fillRect(x - 3, y - 2, 3, 3); ctx.fillRect(x + 3, y + 3, 3, 3); ctx.fillRect(x - 1, y + 5, 2, 2);
   },
   rocas(k, f) {   // picos de piedra que brotan del suelo y se desmoronan
+    if (pfxListo('espiga')) { if (!k.pfx) { k.pfx = 1; pfx('espiga', k.x, k.y, { siempre: true, s: Math.max(0.7, (k.r || 40) / 50) }); } return; }   // púas de tierra (pixelfx)
     const sube = Math.min(1, (1 - f) * 6), cae = f < 0.35 ? f / 0.35 : 1;
     ctx.globalAlpha = cae;
     for (let i = 0; i < (k.n || 4); i++) {
@@ -267,6 +270,7 @@ const MARCAS_EXTRA = {
     }
   },
   giro(k, f) {   // torbellino: el hacha da la vuelta completa alrededor del bárbaro
+    if (pfxListo('giro')) return;   // el giro lo dibuja pixelfx (pfxLanzar)
     const p = J.p, t = Math.min(1, (1 - f) * 1.6), a1 = k.a, a2 = a1 + 6.28 * t, cx = p.x, cy = p.y - 12;
     ctx.globalAlpha = 0.45 * Math.min(1, f * 2); ctx.fillStyle = '#e8dcc8'; ctx.beginPath(); ctx.arc(cx, cy, k.r, a1, a2); ctx.arc(cx, cy, k.r * 0.62, a2, a1, true); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = Math.min(1, f * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, k.r, a1, a2); ctx.stroke();
@@ -275,6 +279,7 @@ const MARCAS_EXTRA = {
     ctx.fillStyle = '#5a3a22'; ctx.fillRect(-1, -2, 2, 10); ctx.fillStyle = '#c8ccd4'; ctx.beginPath(); ctx.moveTo(1, -2); ctx.quadraticCurveTo(8, 0, 6, 7); ctx.lineTo(1, 4); ctx.fill(); ctx.restore();
   },
   liana(k, f) {   // enredadera: liana verde que ondula con hojitas
+    if (pfxListo('liana')) { if (!k.pfx) { k.pfx = 1; pfx('liana', k.x, k.y + 8, { siempre: true, voltear: k.x2 < k.x }); } return; }   // látigo de liana (pixelfx)
     const dx = k.x2 - k.x, dy = k.y2 - k.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, t = Math.min(1, (1 - f) * 4);
     const punto = s => { const w = Math.sin(s * 10 + k.x) * 6 * (1 - s * 0.5); return [k.x + dx * s * t + nx * w, k.y + dy * s * t + ny * w]; };
     ctx.globalAlpha = Math.min(1, f * 2); ctx.lineCap = 'round';
@@ -282,6 +287,7 @@ const MARCAS_EXTRA = {
     ctx.fillStyle = '#5fd36b'; for (let i = 2; i < 12; i += 3) { const [x, y] = punto(i / 12); ctx.beginPath(); ctx.ellipse(x + 3, y - 2, 3.5, 1.8, 0.6, 0, 6.28); ctx.fill(); }
   },
   mordisco(k, f) {   // colmillos que se cierran sobre el enemigo
+    if (pfxListo('drenar')) return;   // robo de vida de pixelfx (pfxLanzar)
     const c = Math.min(1, (1 - f) * 4), g = 12 * (1 - c), x = k.x, y = k.y;
     ctx.globalAlpha = Math.min(1, f * 2.5);
     for (const s of [-1, 1]) for (const ox of [-5, 5]) {   // arriba y abajo
@@ -338,6 +344,7 @@ const MARCAS_EXTRA = {
 };
 // Proyectiles con forma propia (en vez de la bolita del elemento)
 const PROY_DIBUJO = {
+  esquirla(q) { const a = Math.atan2(q.vy, q.vx); if (!pfxBucle('esquirla', q.x, q.y, a, q.tam)) spriteVfx('ice_impact_03', 0, q.x, q.y, 0.3, a); },   // lanza de hielo (pixelfx)
   bola_fuego(q) { const a = Math.atan2(q.vy, q.vx); if (!pfxBucle('bola_fuego', q.x, q.y, a, q.tam)) bola(q.x, q.y, 5, '#ff6a2a'); },   // bola de fuego con estela (pixelfx)
   calavera_aullante(q) {
     const a = Math.atan2(q.vy, q.vx);

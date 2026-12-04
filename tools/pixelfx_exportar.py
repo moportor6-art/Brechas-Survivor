@@ -6,6 +6,8 @@ Uso: python3 tools/pixelfx_exportar.py <carpeta de pixelfx> <carpeta www>"""
 import json, math, os, subprocess, sys, tempfile
 from PIL import Image
 
+LUNA = ['#0a1020', '#1a2a50', '#3a5a9a', '#7a9ad8', '#b8d0ff', '#e0ecff', '#ffffff']
+ORO = ['#2a1a04', '#6a4a10', '#b08020', '#f0c040', '#ffe080', '#fff4c8', '#ffffff']
 MORADO = ['#1a0a2a', '#3a1060', '#6a20a0', '#9a3ad8', '#c070ff', '#d8a0ff', '#ecd0ff', '#f8ecff', '#ffffff']
 # clave: (efecto, opciones, paso, segundos que dura en el juego (None = su duración), escala)
 EFECTOS = {
@@ -32,6 +34,26 @@ EFECTOS = {
     'martillo': ('melee/hammer-smash', {}, 2, 0.6, 1.1),
     'oscura': ('shadow/dark-explosion', {}, 4, 0.8, 0.45),
     'chispa': ('impacts/hit-spark', {}, 1, 0.3, 0.8),
+    # v0.38: auditoría de las armas que seguían con aros, líneas y círculos de canvas
+    'haz_lunar': ('arcane/arcane-beam', {'palette': LUNA}, 2, None, 1.0),
+    'haz_oro': ('arcane/arcane-beam', {'palette': ORO}, 2, None, 1.0),
+    'esquirla': ('ice/ice-lance', {}, 2, None, 0.7),
+    'hielo_rompe': ('ice/ice-shatter', {}, 3, 0.6, 0.6),
+    'nube': ('nature/poison-cloud', {}, 4, None, 1.0),
+    'liana': ('nature/vine-whip', {}, 2, 0.5, 1.0),
+    'raices': ('nature/root-snare', {}, 3, 0.8, 0.8),
+    'runas': ('arcane/rune-circle', {}, 4, 0.8, 1.0),
+    'drenar': ('shadow/life-steal', {}, 3, 0.6, 1.0),
+    'temblor': ('impacts/ground-slam', {}, 3, 0.7, 0.8),
+    'trueno': ('lightning/thunderclap', {}, 2, 0.7, 0.8),
+    'bendicion': ('holy/blessing', {}, 3, 0.9, 1.1),
+    'cura_area': ('holy/heal-aoe', {}, 3, 0.8, 0.8),
+    'acido': ('nature/acid-splash', {}, 3, 0.7, 0.6),
+    'escudo_divino': ('holy/divine-shield', {}, 3, None, 1.0),
+    'estoque': ('melee/thrust', {}, 1, 0.35, 1.2),
+    'golpe_pesado': ('melee/heavy-cleave', {}, 2, 0.5, 1.1),
+    'contundente': ('impacts/blunt-hit', {}, 1, 0.35, 0.7),
+    'orbe': ('arcane/arcane-orb', {}, 3, None, 0.35),
 }
 
 def main():

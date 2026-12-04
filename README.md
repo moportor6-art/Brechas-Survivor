@@ -187,6 +187,17 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.38 — Auditoría de diseño, arma por arma
+- Se revisaron las 54 armas en 6 cuadros cada una. 22 seguían con aros, líneas o círculos de canvas; ahora usan pixelfx:
+  - Esquirla: lanza de hielo que estalla en esquirlas. Nube tóxica: nube venenosa real. Aura sagrada: escudo divino.
+  - Rayo lunar: haz lunar azulado que gira. Lanza de luz y Disparo perforante: haz dorado.
+  - Pilar y Golpe sísmico: púas de tierra (sin los triángulos grises). Torbellino: solo el giro de pixelfx.
+  - Enredadera: látigo de liana y raíces que atrapan. Drenar: robo de vida (sin línea ni colmillos de canvas).
+  - Canción: círculo de runas. Acorde: trueno. Grito de guerra y Tambor: golpe de tierra. Bendición: columna de bendición. Balada: anillo de curación.
+  - Frasco de ácido: salpicadura de ácido. Estocada: estocada. Embestida: tajo pesado y golpe contundente. Grimorio: orbe arcano bajo cada libro.
+- Los efectos se cargan solo para las armas que llevas (todo junto ocuparía ~110 MB de memoria en el móvil).
+- Corregido: el límite para no amontonar efectos usaba el reloj de la partida anterior y a veces los bloqueaba.
+
 ## v0.37 — Efectos de pixelfx y proyectiles en pixel art
 - **pixelfx** (github.com/patch-gg/pixelfx, MIT): 23 efectos exportados con `tools/pixelfx_exportar.py` (recortados y con menos cuadros, 3.7 MB).
   - Proyectiles: Calavera aullante = calavera en llamas de alma (morada), murciélagos, halcón y bola de fuego con estela.

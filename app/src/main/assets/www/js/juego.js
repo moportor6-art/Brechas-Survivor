@@ -361,7 +361,7 @@ function usarHabilidades(dt) {
       }
     } else if (d.tipo === 'cancion') {   // Bardo: onda que sale de ti (la evolución suena dos veces)
       const r = valorHab(id, 'radio') * area * (ex.radio || 1), onda = () => {
-        anillo(p.x, p.y, r, '#c79bff', 0.45); vfx('thunder_aura_01', 0, 0, r / 70, { sigue: p, dy: 4 });
+        if (!pfxListo('runas')) { anillo(p.x, p.y, r, '#c79bff', 0.45); vfx('thunder_aura_01', 0, 0, r / 70, { sigue: p, dy: 4 }); } else pfx('runas', p.x, p.y, { siempre: true, sigue: p, s: r / 60 });
         cerca(p.x, p.y - 10, r, e => { golpear(e, dano, d.elem, id); e.lento = Math.max(e.lento || 0, 1.2); });
       };
       onda(); if (H.evo) J.retrasos.push({ t: 0.45, fn: onda });
@@ -375,7 +375,8 @@ function usarHabilidades(dt) {
     } else if (d.tipo === 'lanza') {
       const largo = valorHab(id, 'largo') * area, dirs = ex.cruz ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[p.fx, p.fy]];
       for (const [fx, fy] of dirs) {
-        J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2: p.x + fx * largo, y2: p.y - 18 + fy * largo, color: ELEMENTOS.luz.color, v: 0.25, max: 0.25 });
+        if (pfxListo('haz_oro')) pfxRayoUna('haz_oro', p.x, p.y - 18, Math.atan2(fy, fx), largo, 1, 0.3);   // lanza de luz (pixelfx)
+        else J.marcas.push({ tipo: 'lanza', x: p.x, y: p.y - 18, x2: p.x + fx * largo, y2: p.y - 18 + fy * largo, color: ELEMENTOS.luz.color, v: 0.25, max: 0.25 });
         vfx('light_slash_01', p.x + fx * 26, p.y - 18 + fy * 26, 0.8, { rot: Math.atan2(fy, fx) }); vfx('light_impact_01', p.x + fx * largo, p.y - 18 + fy * largo, 0.8);
         for (const e of J.enem) {
           if (e.muerto) continue;
