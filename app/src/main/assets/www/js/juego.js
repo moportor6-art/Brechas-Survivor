@@ -595,7 +595,7 @@ function enBrecha(dt) {
     for (let i = 0; i < (anom('horda') ? 6 : 3); i++) { const [x, y] = puntoLibre(J.p.x, J.p.y, 220, 320); crearEnemigo(elegir(MUNDOS[J.mundo].esbirros || ['esqueleto', 'goblin', 'zombi']), x, y); }
   }
   anomaliaPaso(dt); aberrantePaso();
-  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { pfx('cofre', J.cofre.x, J.cofre.y + 4, { siempre: true, s: 1.1 }); J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(aberrante() ? (premioAberrante(), opcionesAberrantes()) : opcionesRecompensa()); }
+  if (J.cofre && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { pfx('cofre', J.cofre.x, J.cofre.y + 4, { siempre: true, s: 0.75 }); J.cofre = null; sonar('chest'); premioAnomalia(); mostrarRecompensa(aberrante() ? (premioAberrante(), opcionesAberrantes()) : opcionesRecompensa()); }
 }
 function opcionesRecompensa() {
   const evo = Object.keys(J.hab).filter(id => J.hab[id].nivel >= MAX_NIVEL && !J.hab[id].evo && nObj(EVOLUCIONES[id].obj) > 0).map(id => ({ tipo: 'evo', id }));
@@ -661,7 +661,7 @@ function paso(dt) {
   recoger(dt);
   actualizarInteractivos(dt);
   sueloPaso(dt);
-  if (J.cofre && J.mundo === 'pradera' && J.modo === 'juego' && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { pfx('cofre', J.cofre.x, J.cofre.y + 4, { siempre: true, s: 1.1 }); J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
+  if (J.cofre && J.mundo === 'pradera' && J.modo === 'juego' && Math.hypot(J.p.x - J.cofre.x, J.p.y - J.cofre.y) < 26) { pfx('cofre', J.cofre.x, J.cofre.y + 4, { siempre: true, s: 0.75 }); J.cofre = null; sonar('chest'); mostrarRecompensa(opcionesRecompensa()); }
   for (const t of J.textos) { t.v -= dt; t.y -= 26 * dt; }
   J.textos = J.textos.filter(t => t.v > 0);
   const fr = Math.pow(0.92, dt * 60);   // mismo frenado a 30, 60 o 120 fps

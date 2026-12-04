@@ -187,6 +187,9 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.41.1
+- Cofres: los de pago del mapa (los que piden oro) vuelven a su dibujo y tamaño de siempre; en v0.40 habían heredado el cofre nuevo y salían gigantes. El cofre de jefe queda algo mayor que los de pago y el de élite, un poco menor.
+
 ## v0.41 — Agua bendita visible y balance del final
 - **Agua bendita** con pixelfx en dorado: el frasco vuela en arco, salpica al caer y deja un charco consagrado con ondas; su evolución (Fuente sagrada) lleva una fuente en el centro.
 - Balance (medido con partidas AFK simuladas):

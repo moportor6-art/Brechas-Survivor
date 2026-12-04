@@ -106,7 +106,7 @@ function dibujarCosa(o) {
     if (v && imgComun.complete) ctx.drawImage(imgComun, v[0], v[1], v[2], v[3], Math.round(o.x - v[2] / 2), Math.round(o.y - v[3]), v[2], v[3]);
   } else if (o.tipo === 'ataud') dibujarAtaud(o);
   else if (o.tipo === 'mercader') dibujarPJ('mercader', o.x, o.y, 'abajo', 0);
-  else { ctx.save(); ctx.translate(o.x, o.y); ctx.scale(1.7, 1.7); cofre(0, 0); ctx.restore(); }
+  else { ctx.save(); ctx.translate(o.x, o.y); ctx.scale(1.7, 1.7); cofre(0, 0, true); ctx.restore(); }
   ctx.globalAlpha = 1;
   if (o.prog > 0) {   // barra circular de activación
     ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.beginPath();
