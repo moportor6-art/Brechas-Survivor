@@ -9,7 +9,8 @@ const ARMAS = {
     for (let i = 0; i < n; i++) {
       const e = vivos.length ? vivos[Math.floor(Math.random() * vivos.length)] : null;
       const x = e ? e.x : p.x + azar(-90, 90), y = e ? e.y : p.y + azar(-70, 70);
-      J.retrasos.push({ t: 0.3 + i * 0.12, fn: () => { vfx(d.elem === 'veneno' ? 'poison_impact_01' : 'light_impact_01', x, y - 8, 0.8); if (d.elem === 'veneno') golpearEntorno(x, y, r, 'veneno', 0.3); J.zonas.push({ tipo: 'charco', id, x, y, r, dano, elem: d.elem, v: dur(d, ex), tick: 0, sigue: ex.sigue ? p : null, ox: x - p.x, oy: y - p.y }); } });
+      if (d.elem === 'luz') pfxVuelo('frasco_santo', p.x, p.y - 20, x, y, 0.3 + i * 0.12);   // el frasco vuela en arco (pixelfx)
+      J.retrasos.push({ t: 0.3 + i * 0.12, fn: () => { if (d.elem === 'luz') pfx('agua_santa', x, y, { siempre: true, s: r / 45 }); vfx(d.elem === 'veneno' ? 'poison_impact_01' : 'light_impact_01', x, y - 8, 0.8); if (d.elem === 'veneno') golpearEntorno(x, y, r, 'veneno', 0.3); J.zonas.push({ tipo: 'charco', id, x, y, r, dano, elem: d.elem, v: dur(d, ex), tick: 0, sigue: ex.sigue ? p : null, ox: x - p.x, oy: y - p.y }); } });
     }
   },
   latigo(id, H, d, n, dano, area, ex, p) {   // horizontal, al frente y (desde nivel 2) atrás
@@ -158,7 +159,13 @@ function dibujarZonas(suelo) {
     if (suelo && z.tipo === 'charco') {
       const a = Math.min(1, z.v * 2) * (0.55 + Math.sin(J.tb * 9 + z.x) * 0.1);
       const cz = z.elem === 'luz' ? '#ffe27a' : ELEMENTOS[z.elem].color;   // agua bendita dorada, ácido verde…
+      if (z.elem === 'luz' && pfxListo('charco_santo')) {   // charco consagrado: ondas doradas (pixelfx); la evolución, con su fuente
+        ctx.imageSmoothingEnabled = true; ctx.globalAlpha = Math.min(1, z.v * 2) * 0.4; ctx.drawImage(brillo(cz), z.x - z.r, z.y - z.r * 0.55, z.r * 2, z.r * 1.1); ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = Math.min(1, z.v * 2); pfxBucle('charco_santo', z.x, z.y + 4, 0, z.x * 0.01, z.r / 58);
+        if (z.sigue) pfxBucle('fuente', z.x, z.y + 6, 0, z.y * 0.01, 0.9); ctx.globalAlpha = 1;
+      } else {
       ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.drawImage(brillo(cz), z.x - z.r, z.y - z.r * 0.55, z.r * 2, z.r * 1.1); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+      }
       if (Math.random() < 0.25) particulas(z.x + azar(-z.r, z.r) * 0.7, z.y + azar(-z.r, z.r) * 0.35, z.elem === 'luz' ? '#fff2a8' : cz, 1, 25);
     } else if (suelo && z.tipo === 'puas') {
       ctx.globalAlpha = Math.min(1, z.v * 2); let s = z.semilla;

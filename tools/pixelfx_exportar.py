@@ -57,6 +57,11 @@ EFECTOS = {
     # v0.40: cofres (el primer cuadro es el cofre cerrado; al recogerlo se abre) y haz de botín
     'cofre': ('pickups/chest-open', {}, 3, 1.4, 2.4),
     'botin': ('pickups/loot-beam', {'palette': ORO}, 3, None, 0.55),
+    # v0.41: agua bendita dorada (frasco en vuelo, salpicadura, charco consagrado y la fuente de su evolución)
+    'frasco_santo': ('water/water-orb', {'palette': ORO, 'radius': 9}, 3, None, 0.8),
+    'agua_santa': ('water/splash', {'palette': ORO, 'stone': False}, 2, 0.6, 1.0),
+    'charco_santo': ('water/ripples', {'palette': ORO}, 2, None, 1.0),
+    'fuente': ('water/fountain', {'palette': ORO}, 3, None, 0.5),
 }
 
 def main():

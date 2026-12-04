@@ -25,7 +25,7 @@ function pfxBucle(k, x, y, rot = 0, fase = 0, s = 1, voltear = false) {
   return cuadroPfx(k, Math.floor(((J.tb + fase) / D.dur % 1) * D.n), x, y, s, rot, voltear);
 }
 // precarga solo lo de las armas que llevas (todo junto ocuparía ~110 MB de memoria en el móvil)
-const PFX_BUCLES = { calavera_aullante: ['calavera'], murcielagos: ['murcielago'], halcon: ['halcon'], bola_fuego: ['bola_fuego'], esquirla: ['esquirla'], nube: ['nube'],
+const PFX_BUCLES = { agua_bendita: ['frasco_santo', 'agua_santa', 'charco_santo', 'fuente'], calavera_aullante: ['calavera'], murcielagos: ['murcielago'], halcon: ['halcon'], bola_fuego: ['bola_fuego'], esquirla: ['esquirla'], nube: ['nube'],
   aura_sagrada: ['escudo_divino'], grimorio: ['orbe'], haz: ['haz_lunar'], lanza: ['haz_oro'], disparo_perforante: ['haz_oro'], pilar: ['espiga'], enredadera: ['liana'] };
 function precargarPfx() {
   imgPfx('cofre'); imgPfx('botin');   // cofres (v0.40)
@@ -41,8 +41,9 @@ function dibujarPfx() {
   precargarPfx();
   const L = J.pfx; if (!L || !L.length) return;
   for (let i = L.length - 1; i >= 0; i--) {
-    const f = L[i], D = PFX_DATOS[f.k], t = (J.tb - f.t0) / (f.rayo ? f.rayo.dur : D.dur);
+    const f = L[i], D = PFX_DATOS[f.k], t = (J.tb - f.t0) / (f.rayo ? f.rayo.dur : f.vuelo ? f.vuelo.dur : D.dur);
     if (t >= 1 || t < 0) { L.splice(i, 1); continue; }
+    if (f.vuelo) { const v = f.vuelo; cuadroPfx(f.k, Math.floor((J.tb * 12) % D.n), v.x0 + (v.x1 - v.x0) * t, v.y0 + (v.y1 - v.y0) * t - Math.sin(t * Math.PI) * 50 + 40, 0.6); continue; }
     if (f.rayo) { pfxRayo(f.k, f.x, f.y, f.rayo.a, f.rayo.largo, f.rayo.grosor, J.tb - f.t0, Math.min(1, (1 - t) * 4)); continue; }
     const x = f.sigue ? f.sigue.x : f.x, y = f.sigue ? f.sigue.y : f.y;
     cuadroPfx(f.k, Math.floor(t * D.n), x, y, f.s, f.rot, f.voltear);
@@ -57,6 +58,9 @@ function pfxRayo(k, x, y, a, largo, grosor = 1, t = J.tb, alfa = 1) {
   ctx.save(); ctx.globalAlpha *= alfa; ctx.translate(x, y); ctx.rotate(a); ctx.scale(sx, grosor);
   ctx.drawImage(im, (c % D.col) * D.w, Math.floor(c / D.col) * D.h, D.w, D.h, -RAYO_PFX.ini, -RAYO_PFX.fila, D.w, D.h); ctx.restore(); return true;
 }
+function pfxVuelo(k, x0, y0, x1, y1, dur) {   // algo que vuela en arco de (x0,y0) a (x1,y1)
+  (J.pfx || (J.pfx = [])).push({ k, x: x0, y: y0, t0: J.tb, vuelo: { x0, y0, x1, y1, dur } }); imgPfx(k);
+}
 function pfxRayoUna(k, x, y, a, largo, grosor, dur) {   // rayo que dura un momento y se apaga
   (J.pfx || (J.pfx = [])).push({ k, x, y, t0: J.tb, rayo: { a, largo, grosor, dur } });
 }
@@ -70,5 +74,5 @@ function pfxLanzar(id) {
 }
 // al golpear: el impacto propio del arma sobre el enemigo
 const PFX_GOLPE = { esquirla: 'hielo_rompe', frasco_acido: 'acido', enredadera: 'raices', embestida: 'contundente', relampago: 'rayo', martillo_sagrado: 'smite', golpe_sismico: 'espiga', bola_fuego: 'explosion', granada: 'explosion', flecha_explosiva: 'explosion', meteoro: 'explosion',
-  calavera_aullante: 'oscura', espinas: 'espinas', agua_bendita: 'agua', ola: 'agua', cuchillas: 'chispa', flecha: 'chispa', disparo_perforante: 'chispa', ballesta: 'chispa', cadena: 'chispa' };
+  calavera_aullante: 'oscura', espinas: 'espinas', ola: 'agua', cuchillas: 'chispa', flecha: 'chispa', disparo_perforante: 'chispa', ballesta: 'chispa', cadena: 'chispa' };
 function pfxGolpe(e, id) { const k = PFX_GOLPE[id]; if (k) pfx(k, e.x, e.y, { s: k === 'chispa' ? 0.8 : 1, voltear: e.x < J.p.x }); }

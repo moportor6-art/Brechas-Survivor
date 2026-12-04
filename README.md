@@ -187,6 +187,14 @@ Rediseño reuniendo lo mejor de los ports (PokéSurvivor, One Piece, DBZ y Poké
   los archivos distintos. La APK completa se pide únicamente cuando cambia de verdad la parte nativa (Java,
   recursos, Gradle). Compatible con la build 20: desde ella, las siguientes ya llegan por archivos.
 
+## v0.41 — Agua bendita visible y balance del final
+- **Agua bendita** con pixelfx en dorado: el frasco vuela en arco, salpica al caer y deja un charco consagrado con ondas; su evolución (Fuente sagrada) lleva una fuente en el centro.
+- Balance (medido con partidas AFK simuladas):
+  - **Escudo de los santos**: el escudo que vuelve solo te cubre una vez cada 5 s (antes: 266 bloqueos en 3 min y ninguna muerte quieto).
+  - **Armadura**: cada golpe hace al menos el 35% de su daño (antes podía quedar en 1).
+  - **Daño enemigo**: en la segunda mitad de cada modo sube poco a poco hasta +50% al final (Normal: desde el minuto 7:30).
+  - Resultado: la misma Caballera quieta pasa de 0 a 6-8 muertes en 3 min al final; el principio de la partida no cambia.
+
 ## v0.40 — Alcance, rebote y cofres
 - Escudo, Cruz y Dagas (bumerán) solo llegaban a ~110 px antes de volver: ahora llegan hasta el enemigo al que apuntan.
 - El **Escudo arrojadizo rebota** de verdad entre 3 enemigos (su evolución, 5) antes de volver; su descripción ya lo decía.

@@ -148,7 +148,7 @@ function crearEnemigo(tipo, x, y, opt = {}) {
   const d = ENEMIGOS[tipo], M = MALD(J.maldicion || 0), MO = MODOS[J.modoJuego] || MODOS.normal;
   // la vida crece lineal y, pasados los 10 min, cada vez más rápido (si no, al final todo muere de un golpe)
   const f = (1 + J.t / 60 * 0.22 + Math.pow(Math.max(0, J.t - 600) / 60, 1.35) * 0.12) * M.vida * MO.vida * (evMapa('luna') ? 1.5 : 1);
-  const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * M.dano * MO.dano, vel: d.vel * azar(0.9, 1.1) * M.vel * (MO.vel || 1),
+  const e = { tipo, hoja: d.hoja, x, y, vida: d.vida * f * (opt.vidaX || 1), dano: d.dano * (1 + J.t / 600) * (1 + Math.max(0, J.t / MO.dur - 0.5)) * M.dano * MO.dano,   /* 2.ª mitad del modo: hasta +50% al final */ vel: d.vel * azar(0.9, 1.1) * M.vel * (MO.vel || 1),
     xp: d.xp * (opt.xpX || 1), radio: d.radio * (opt.escala || 1), escala: (opt.escala || 1) * (d.escala || 1), mov: d.mov, fase: Math.random() * 6.28, paso: Math.random() * 9, dir: 'abajo', flash: 0 };
   e.vidaMax = e.vida;
   iniciarConducta(e); iniciarAberracion(e);
@@ -220,7 +220,8 @@ function tocarJugador(e) {
   if (p.inv > 0) return;
   if (tiraEsquiva(p)) return;   // esquiva unificada: Monje + Capa sombría + mutaciones + Reflejos (estadisticas.js)
   if (p.bloqueo > 0) { p.bloqueo--; alBloquear(); p.inv = 0.4; vfx('light_impact_01', 0, 0, 0.7, { sigue: p, dy: -20 }); sonar('break', { vol: 0.6 }); return; }   // escudo de la Caballera
-  const d = absorberBarrera(Math.max(1, e.dano * (arc('tiempo_quebrado') ? 1.2 : 1) - nObj('armadura') * OBJETOS.armadura.val - J.armBase - exArmadura()));
+  const bruto = e.dano * (arc('tiempo_quebrado') ? 1.2 : 1);   // la armadura resta, pero cada golpe hace al menos el 35% (antes podía quedar en 1)
+  const d = absorberBarrera(Math.max(1, bruto * 0.35, bruto - nObj('armadura') * OBJETOS.armadura.val - J.armBase - exArmadura()));
   espinasReflejo(e, d); if (d <= 0) { p.inv = 0.4; return; }
   p.vida -= d; p.inv = 0.5; cam.temblor = 0.15; sonar('hurt', { vol: 0.7 }); vibrar(40, 0.4); alRecibirDano();
   texto(p.x, p.y - 44, '-' + Math.round(d), '#ff5a5a');
@@ -488,7 +489,7 @@ function moverProyectiles(dt) {
       if (!q.regreso) { q.regreso = true; q.tocados.clear(); }
       const o = q.dueno || J.p, dx = o.x - q.x, dy = o.y - 18 - q.y, l = Math.hypot(dx, dy) || 1;
       q.vx = dx / l * q.vel * 1.2; q.vy = dy / l * q.vel * 1.2;
-      if (l < 14) { q.v = 0; if (q.bloquea) o.bloqueo = Math.max(o.bloqueo || 0, 1); }   // el Escudo de los santos vuelve y te cubre
+      if (l < 14) { q.v = 0; if (q.bloquea && !(o.santosT > J.t)) { o.santosT = J.t + 5; o.bloqueo = Math.max(o.bloqueo || 0, 1); } }   // el Escudo de los santos vuelve y te cubre (como mucho cada 5 s: antes te hacía casi intocable)
     }
     if (q.grav) q.vy += q.grav * dt;   // hacha: cae
     const kv = q.grav ? 1 : st.velProy();   // Carcaj ligero
